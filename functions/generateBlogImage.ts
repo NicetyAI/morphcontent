@@ -35,8 +35,7 @@ Deno.serve(async (req) => {
     }
 
     const taskData = await response.json();
-    console.log('KIE AI Response:', JSON.stringify(taskData));
-    const taskId = taskData.data?.id || taskData.id || taskData.task_id;
+    const taskId = taskData.data?.taskId || taskData.data?.id || taskData.id || taskData.task_id || taskData.taskId;
 
     if (!taskId) {
       throw new Error(`No task ID returned from API. Response: ${JSON.stringify(taskData)}`);
