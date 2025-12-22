@@ -27,7 +27,9 @@ import {
   Sparkles,
   Image as ImageIcon,
   Upload,
-  X
+  X,
+  Save,
+  CheckCircle2
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
@@ -56,6 +58,8 @@ export default function BlogEditor() {
   const [isExporting, setIsExporting] = useState(false);
   const [revisingSection, setRevisingSection] = useState(null);
   const [outlineConfirmed, setOutlineConfirmed] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -71,8 +75,34 @@ export default function BlogEditor() {
   const industryVoiceGuide = getIndustryVoiceGuide(industry);
 
   useEffect(() => {
-    generateOutline();
+    const loadedPostId = params.get('loadedPostId');
+    if (loadedPostId) {
+      loadSavedPost(loadedPostId);
+    } else {
+      generateOutline();
+    }
   }, []);
+
+  const loadSavedPost = async (postId) => {
+    setIsGeneratingOutline(true);
+    try {
+      const posts = await base44.entities.SavedBlogPost.list();
+      const post = posts.find(p => p.id === postId);
+      
+      if (post && post.outline && post.sections) {
+        setOutline(post.outline);
+        setSections(post.sections);
+        setOutlineConfirmed(true);
+      } else {
+        generateOutline();
+      }
+    } catch (error) {
+      console.error('Failed to load saved post:', error);
+      generateOutline();
+    } finally {
+      setIsGeneratingOutline(false);
+    }
+  };
 
   const generateOutline = async () => {
     setIsGeneratingOutline(true);
@@ -380,6 +410,70 @@ Create an engaging visual that enhances the blog content.`;
     await navigator.clipboard.writeText(content);
   };
 
+  const handleSaveToLibrary = async () => {
+    setIsSaving(true);
+    try {
+      // Calculate total word count
+      const totalWords = getTotalWords();
+      
+      // Generate AI tags
+      const fullContent = getFullContent();
+      const { data: tagData } = await base44.functions.invoke('generateContentTags', {
+        title: blogTitle,
+        content: fullContent,
+        industry: industry
+      });
+
+      // Calculate average scores from all sections with KPIs
+      const sectionScores = await Promise.all(
+        outline.map(async (section) => {
+          if (!sections[section.id]) return null;
+          try {
+            const { data: kpis } = await base44.functions.invoke('analyzeContentKPIs', {
+              content: sections[section.id],
+              title: section.title
+            });
+            return kpis;
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      const validScores = sectionScores.filter(s => s !== null);
+      const avgReadability = validScores.length > 0 
+        ? Math.round(validScores.reduce((sum, s) => sum + s.readability_score, 0) / validScores.length)
+        : 0;
+      const avgSEO = validScores.length > 0
+        ? Math.round(validScores.reduce((sum, s) => sum + s.seo_score, 0) / validScores.length)
+        : 0;
+
+      // Save to database
+      await base44.entities.SavedBlogPost.create({
+        title: blogTitle,
+        content: fullContent,
+        outline: outline,
+        sections: sections,
+        industry: industry,
+        target_audience: targetAudience,
+        writing_tone: writingTone,
+        tags: tagData.tags || [],
+        word_count: totalWords,
+        seo_keywords: tagData.keywords || [],
+        readability_score: avgReadability,
+        seo_score: avgSEO
+      });
+
+      setShowSaveSuccess(true);
+      setTimeout(() => setShowSaveSuccess(false), 3000);
+    } catch (error) {
+      console.error('Failed to save to library:', error);
+      alert('Failed to save to library. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleExport = async (format) => {
     setIsExporting(true);
     try {
@@ -467,6 +561,25 @@ Create an engaging visual that enhances the blog content.`;
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {showSaveSuccess && (
+              <div className="flex items-center gap-2 text-green-600 text-sm font-medium">
+                <CheckCircle2 className="w-4 h-4" />
+                Saved to Library!
+              </div>
+            )}
+            <Button 
+              variant="outline" 
+              className="gap-2"
+              onClick={handleSaveToLibrary}
+              disabled={outline.length === 0 || Object.keys(sections).length === 0 || isSaving}
+            >
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {isSaving ? 'Saving...' : 'Save to Library'}
+            </Button>
             <Button 
               variant="outline" 
               className="gap-2"
