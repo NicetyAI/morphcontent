@@ -21,6 +21,8 @@ import {
   Eye,
   Download,
   Loader2,
+  Copy,
+  FileDown,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -52,6 +54,7 @@ export default function BlogEditor() {
   const [outline, setOutline] = useState([]);
   const [sections, setSections] = useState({});
   const [sectionImages, setSectionImages] = useState({});
+  const [sectionImagePrompts, setSectionImagePrompts] = useState({});
   const [isGeneratingOutline, setIsGeneratingOutline] = useState(true);
   const [isGeneratingAll, setIsGeneratingAll] = useState(false);
   const [generatingSection, setGeneratingSection] = useState(null);
@@ -244,6 +247,11 @@ Return only the content text, no JSON wrapper needed.`,
         ...prev,
         [sectionId]: response.url
       }));
+
+      setSectionImagePrompts(prev => ({
+        ...prev,
+        [sectionId]: promptData.detailed_prompt
+      }));
     } catch (error) {
       console.error('Failed to generate image:', error);
     } finally {
@@ -268,6 +276,11 @@ Return only the content text, no JSON wrapper needed.`,
 
   const removeImage = (sectionId) => {
     setSectionImages(prev => {
+      const updated = { ...prev };
+      delete updated[sectionId];
+      return updated;
+    });
+    setSectionImagePrompts(prev => {
       const updated = { ...prev };
       delete updated[sectionId];
       return updated;
@@ -785,18 +798,59 @@ Return only the content text, no JSON wrapper needed.`,
 
                         {/* Section Image */}
                         {sectionImages[section.id] ? (
-                          <div className="relative group">
-                            <img
-                              src={sectionImages[section.id]}
-                              alt={section.title}
-                              className="w-full rounded-lg shadow-md"
-                            />
-                            <button
-                              onClick={() => removeImage(section.id)}
-                              className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:bg-red-600"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
+                          <div className="space-y-3">
+                            <div className="relative group">
+                              <img
+                                src={sectionImages[section.id]}
+                                alt={section.title}
+                                className="w-full rounded-lg shadow-md"
+                              />
+                              <button
+                                onClick={() => removeImage(section.id)}
+                                className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:bg-red-600"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            {sectionImagePrompts[section.id] && (
+                              <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                <div className="flex items-center justify-between mb-2">
+                                  <p className="text-xs font-medium text-gray-700">AI Image Prompt</p>
+                                  <div className="flex gap-2">
+                                    <button
+                                      onClick={() => {
+                                        navigator.clipboard.writeText(sectionImagePrompts[section.id]);
+                                      }}
+                                      className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                                    >
+                                      <Copy className="w-3 h-3" />
+                                      Copy
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        const blob = new Blob([sectionImagePrompts[section.id]], { type: 'text/plain' });
+                                        const url = URL.createObjectURL(blob);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = `image-prompt-${section.title.substring(0, 20)}.txt`;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        URL.revokeObjectURL(url);
+                                        document.body.removeChild(a);
+                                      }}
+                                      className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                                    >
+                                      <FileDown className="w-3 h-3" />
+                                      Download
+                                    </button>
+                                  </div>
+                                </div>
+                                <p className="text-xs text-gray-600 leading-relaxed">
+                                  {sectionImagePrompts[section.id]}
+                                </p>
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <ImageGenerator
