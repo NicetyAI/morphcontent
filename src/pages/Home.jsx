@@ -3,14 +3,20 @@ import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { PenLine, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import WritingEditor from '@/components/writing/WritingEditor';
 import WritingStats from '@/components/writing/WritingStats';
 import SuggestionPanel from '@/components/writing/SuggestionPanel';
+import PlagiarismPanel from '@/components/writing/PlagiarismPanel';
 
 export default function Home() {
   const [text, setText] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [plagiarismResults, setPlagiarismResults] = useState([]);
+  const [isCheckingPlagiarism, setIsCheckingPlagiarism] = useState(false);
+  const [overallSimilarityScore, setOverallSimilarityScore] = useState(null);
+  const [activeTab, setActiveTab] = useState('suggestions');
 
   const analyzeText = async () => {
     if (!text.trim() || text.trim().length < 10) return;
@@ -81,9 +87,128 @@ ${text}
     setSuggestions(prev => prev.filter(s => s.id !== suggestion.id));
   };
 
+  const checkPlagiarism = async () => {
+    if (!text.trim() || text.trim().length < 20) return;
+    
+    setIsCheckingPlagiarism(true);
+    setPlagiarismResults([]);
+    setOverallSimilarityScore(null);
+
+    try {
+      const response = await base44.integrations.Core.InvokeLLM({
+        prompt: `You are a plagiarism detection expert. Analyze the following text to detect potential plagiarism by checking if content matches or closely resembles existing online sources.
+
+For each section that appears to be potentially plagiarized or shows high similarity to existing content:
+1. Identify the specific text that matches
+2. Estimate similarity score (0-100%)
+3. Provide context about what it's similar to
+4. Suggest a unique rephrased version
+
+Provide a realistic assessment. Original content should score 0%. Only flag sections with genuine similarity.
+
+TEXT TO ANALYZE:
+"""
+${text}
+"""
+
+Analyze thoroughly and provide detailed results.`,
+        add_context_from_internet: true,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            overall_similarity: {
+              type: "number",
+              description: "Overall similarity score 0-100"
+            },
+            flagged_sections: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  flagged_text: { type: "string" },
+                  similarity_score: { type: "number" },
+                  source_context: { type: "string" },
+                  source_url: { type: "string" },
+                  rephrased_suggestion: { type: "string" }
+                },
+                required: ["flagged_text", "similarity_score", "rephrased_suggestion"]
+              }
+            }
+          },
+          required: ["overall_similarity", "flagged_sections"]
+        }
+      });
+
+      const results = (response.flagged_sections || []).map((r, i) => ({
+        ...r,
+        id: `plagiarism-${Date.now()}-${i}`
+      }));
+
+      setPlagiarismResults(results);
+      setOverallSimilarityScore(Math.round(response.overall_similarity || 0));
+    } catch (error) {
+      console.error('Plagiarism check failed:', error);
+      setOverallSimilarityScore(0);
+      setPlagiarismResults([]);
+    } finally {
+      setIsCheckingPlagiarism(false);
+    }
+  };
+
+  const rephraseSection = async (result) => {
+    if (result.rephrased_suggestion) {
+      // Apply existing suggestion
+      const newText = text.replace(result.flagged_text, result.rephrased_suggestion);
+      setText(newText);
+      setPlagiarismResults(prev => prev.filter(r => r.id !== result.id));
+      
+      // Recalculate overall score
+      const remainingResults = plagiarismResults.filter(r => r.id !== result.id);
+      if (remainingResults.length === 0) {
+        setOverallSimilarityScore(0);
+      } else {
+        const avgScore = Math.round(
+          remainingResults.reduce((sum, r) => sum + r.similarity_score, 0) / remainingResults.length
+        );
+        setOverallSimilarityScore(avgScore);
+      }
+    } else {
+      // Generate new rephrasing
+      try {
+        const response = await base44.integrations.Core.InvokeLLM({
+          prompt: `Rephrase the following text to make it completely original while preserving the meaning and key information. Make it natural and well-written.
+
+Original text: "${result.flagged_text}"
+
+Provide only the rephrased version, nothing else.`,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              rephrased: { type: "string" }
+            },
+            required: ["rephrased"]
+          }
+        });
+
+        const updatedResult = {
+          ...result,
+          rephrased_suggestion: response.rephrased
+        };
+
+        setPlagiarismResults(prev => 
+          prev.map(r => r.id === result.id ? updatedResult : r)
+        );
+      } catch (error) {
+        console.error('Rephrasing failed:', error);
+      }
+    }
+  };
+
   const clearText = () => {
     setText('');
     setSuggestions([]);
+    setPlagiarismResults([]);
+    setOverallSimilarityScore(null);
   };
 
   return (
@@ -143,7 +268,7 @@ ${text}
             </div>
           </motion.div>
 
-          {/* Suggestions Panel */}
+          {/* Analysis Panel - Tabs for Suggestions and Plagiarism */}
           <motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -151,13 +276,47 @@ ${text}
             className="lg:col-span-2"
           >
             <div className="h-full lg:sticky lg:top-24">
-              <SuggestionPanel
-                suggestions={suggestions}
-                isAnalyzing={isAnalyzing}
-                onApply={applySuggestion}
-                onAnalyze={analyzeText}
-                hasText={text.trim().length >= 10}
-              />
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
+                <TabsList className="grid w-full grid-cols-2 mb-4">
+                  <TabsTrigger value="suggestions" className="relative">
+                    Suggestions
+                    {suggestions.length > 0 && (
+                      <span className="absolute -top-1 -right-1 w-5 h-5 bg-indigo-500 text-white text-xs rounded-full flex items-center justify-center">
+                        {suggestions.length}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="plagiarism" className="relative">
+                    Plagiarism
+                    {overallSimilarityScore !== null && overallSimilarityScore > 0 && (
+                      <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                        !
+                      </span>
+                    )}
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="suggestions" className="h-[calc(100%-3rem)] mt-0">
+                  <SuggestionPanel
+                    suggestions={suggestions}
+                    isAnalyzing={isAnalyzing}
+                    onApply={applySuggestion}
+                    onAnalyze={analyzeText}
+                    hasText={text.trim().length >= 10}
+                  />
+                </TabsContent>
+
+                <TabsContent value="plagiarism" className="h-[calc(100%-3rem)] mt-0">
+                  <PlagiarismPanel
+                    results={plagiarismResults}
+                    isChecking={isCheckingPlagiarism}
+                    onCheck={checkPlagiarism}
+                    onRephrase={rephraseSection}
+                    hasText={text.trim().length >= 20}
+                    overallScore={overallSimilarityScore}
+                  />
+                </TabsContent>
+              </Tabs>
             </div>
           </motion.div>
         </div>
