@@ -35,7 +35,12 @@ Deno.serve(async (req) => {
     }
 
     const taskData = await response.json();
-    const taskId = taskData.data?.taskId || taskData.data?.id || taskData.id || taskData.task_id || taskData.taskId;
+    let taskId = taskData.data?.taskId || taskData.data?.id || taskData.id || taskData.task_id || taskData.taskId;
+    
+    // Handle case where taskId might be in nested data
+    if (!taskId && taskData.data) {
+      taskId = taskData.data.taskId || taskData.data.recordId;
+    }
 
     if (!taskId) {
       throw new Error(`No task ID returned from API. Response: ${JSON.stringify(taskData)}`);
