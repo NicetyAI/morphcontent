@@ -224,21 +224,15 @@ Return only the content text, no JSON wrapper needed.`,
   const generateImage = async (sectionId, sectionTitle, sectionContent, imageStyle = 'professional', aspectRatio = '16:9') => {
     setGeneratingImage(sectionId);
     try {
-      const prompt = `Create a ${imageStyle} style image for a blog post section titled "${sectionTitle}".
-      
-Content context: ${sectionContent.substring(0, 500)}
-
-Image requirements:
-- ${imageStyle} style (${imageStyle === 'professional' ? 'clean, corporate, business-appropriate' : imageStyle === 'creative' ? 'artistic, colorful, imaginative' : imageStyle === 'minimalist' ? 'simple, clean lines, lots of whitespace' : imageStyle === 'photorealistic' ? 'realistic photography style' : 'modern illustration style'})
-- Aspect ratio: ${aspectRatio}
-- High quality, visually appealing
-- Relevant to the content theme
-- No text overlays
-
-Create an engaging visual that enhances the blog content.`;
+      // First, generate a detailed image prompt following professional standards
+      const { data: promptData } = await base44.functions.invoke('generateDetailedImagePrompt', {
+        sectionTitle: sectionTitle,
+        sectionContent: sectionContent.substring(0, 800),
+        imageStyle: imageStyle
+      });
 
       const { data: response } = await base44.functions.invoke('generateBlogImage', {
-        prompt: prompt,
+        prompt: promptData.detailed_prompt,
         aspectRatio: aspectRatio
       });
 
