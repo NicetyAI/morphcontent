@@ -35,6 +35,7 @@ import { createPageUrl } from '@/utils';
 import ImageGenerator from '@/components/blog/ImageGenerator';
 import ExportDialog from '@/components/blog/ExportDialog';
 import RevisionTools from '@/components/blog/RevisionTools';
+import OutlineEditor from '@/components/blog/OutlineEditor';
 import { jsPDF } from 'jspdf';
 
 export default function BlogEditor() {
@@ -51,6 +52,7 @@ export default function BlogEditor() {
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [revisingSection, setRevisingSection] = useState(null);
+  const [outlineConfirmed, setOutlineConfirmed] = useState(false);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -108,6 +110,16 @@ Provide the outline as a JSON object with this structure:
     } finally {
       setIsGeneratingOutline(false);
     }
+  };
+
+  const handleConfirmOutline = (confirmedOutline) => {
+    setOutline(confirmedOutline);
+    setOutlineConfirmed(true);
+  };
+
+  const handleRegenerateOutline = async () => {
+    setIsGeneratingOutline(true);
+    await generateOutline();
   };
 
   const generateSection = async (section) => {
@@ -524,26 +536,33 @@ Create an engaging visual that enhances the blog content.`;
 
         {/* Blog Content Area */}
         <main className="flex-1 overflow-auto">
-          <div className="max-w-4xl mx-auto px-8 py-8">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-xl font-semibold text-gray-900">Blog Content</h2>
-              <Button
-                onClick={generateAllSections}
-                disabled={isGeneratingAll || isGeneratingOutline}
-                variant="outline"
-                className="gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                {isGeneratingAll ? 'Generating...' : 'Generate All'}
-              </Button>
+          {isGeneratingOutline ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <Loader2 className="w-10 h-10 text-indigo-500 animate-spin mb-4" />
+              <p className="text-gray-600">Generating AI-powered outline suggestions...</p>
             </div>
-
-            {isGeneratingOutline ? (
-              <div className="flex flex-col items-center justify-center py-20">
-                <Loader2 className="w-10 h-10 text-indigo-500 animate-spin mb-4" />
-                <p className="text-gray-600">Preparing your blog outline...</p>
+          ) : !outlineConfirmed ? (
+            <OutlineEditor
+              initialOutline={outline}
+              onConfirm={handleConfirmOutline}
+              onRegenerate={handleRegenerateOutline}
+              isRegenerating={isGeneratingOutline}
+            />
+          ) : (
+            <div className="max-w-4xl mx-auto px-8 py-8">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-xl font-semibold text-gray-900">Blog Content</h2>
+                <Button
+                  onClick={generateAllSections}
+                  disabled={isGeneratingAll}
+                  variant="outline"
+                  className="gap-2"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  {isGeneratingAll ? 'Generating...' : 'Generate All'}
+                </Button>
               </div>
-            ) : (
+
               <div className="space-y-12">
                 {outline.map((section, index) => (
                   <motion.div
@@ -620,9 +639,10 @@ Create an engaging visual that enhances the blog content.`;
                   </motion.div>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </main>
+
       </div>
 
       {/* Export Dialog */}
