@@ -61,15 +61,23 @@ Deno.serve(async (req) => {
 
       if (statusResponse.ok) {
         const statusData = await statusResponse.json();
+        console.log(`Poll ${attempts}: Status response:`, JSON.stringify(statusData));
+        
         const status = statusData.data?.status || statusData.status;
         
-        if (status === 'completed' || status === 'success') {
-          const imageUrl = statusData.data?.output?.url || statusData.data?.output || statusData.output?.url || statusData.output;
+        if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
+          const imageUrl = statusData.data?.output?.url || 
+                          statusData.data?.output || 
+                          statusData.data?.imageUrl ||
+                          statusData.data?.result?.url ||
+                          statusData.output?.url || 
+                          statusData.output ||
+                          statusData.imageUrl;
           if (imageUrl) {
             return Response.json({ url: imageUrl });
           }
-        } else if (status === 'failed' || status === 'error') {
-          throw new Error('Image generation failed');
+        } else if (status === 'failed' || status === 'error' || status === 'FAILED' || status === 'ERROR') {
+          throw new Error(`Image generation failed: ${JSON.stringify(statusData)}`);
         }
       }
       
