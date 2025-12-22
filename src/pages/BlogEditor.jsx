@@ -40,6 +40,7 @@ import RevisionTools from '@/components/blog/RevisionTools';
 import ContentEditingTools from '@/components/blog/ContentEditingTools';
 import OutlineEditor from '@/components/blog/OutlineEditor';
 import BlogKPIPanel from '@/components/blog/BlogKPIPanel';
+import ContentAnalysisDashboard from '@/components/blog/ContentAnalysisDashboard';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
@@ -717,6 +718,17 @@ Create an engaging visual that enhances the blog content.`;
                   {isGeneratingAll ? 'Generating...' : 'Generate All'}
                 </Button>
               </div>
+
+              {/* Content Strategy Dashboard */}
+              {Object.keys(sections).length > 0 && (
+                <div className="mb-8">
+                  <ContentAnalysisDashboard
+                    currentContent={getFullContent()}
+                    currentTitle={blogTitle}
+                    industry={industry}
+                  />
+                </div>
+              )}
 
               <div className="space-y-12">
                 {outline.map((section, index) => (
