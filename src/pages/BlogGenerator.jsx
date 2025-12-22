@@ -43,15 +43,11 @@ export default function BlogGenerator() {
   const handleSuggestTopics = async () => {
     setIsGeneratingSuggestions(true);
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Generate a creative and engaging blog post title suggestion. The title should be professional, compelling, and suitable for a business or technology blog. Provide only the title, nothing else.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            title: { type: "string" }
-          },
-          required: ["title"]
-        }
+      const { data: response } = await base44.functions.invoke('generateBlogContent', {
+        prompt: `Generate a creative and engaging blog post title suggestion. The title should be professional, compelling, and suitable for a business or technology blog. 
+
+Return as JSON: {"title": "Your Title Here"}`,
+        responseSchema: true
       });
       setBlogTitle(response.title);
     } catch (error) {
@@ -65,7 +61,7 @@ export default function BlogGenerator() {
     if (!blogTitle.trim()) return;
     setIsGeneratingSEO(true);
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
+      const { data: response } = await base44.functions.invoke('generateBlogContent', {
         prompt: `Based on this blog title: "${blogTitle}"
 Target Audience: ${targetAudience || 'general audience'}
 Tone: ${writingTone}
@@ -74,15 +70,10 @@ Generate:
 1. An SEO-friendly title (max 60 characters) optimized for search engines
 2. A compelling meta description (max 155 characters) that includes relevant keywords
 
-Make them engaging and click-worthy while being accurate to the topic.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            seo_title: { type: "string" },
-            meta_description: { type: "string" }
-          },
-          required: ["seo_title", "meta_description"]
-        }
+Make them engaging and click-worthy while being accurate to the topic.
+
+Return as JSON: {"seo_title": "...", "meta_description": "..."}`,
+        responseSchema: true
       });
       setSeoTitle(response.seo_title);
       setMetaDescription(response.meta_description);

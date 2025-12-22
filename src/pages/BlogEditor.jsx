@@ -67,7 +67,7 @@ export default function BlogEditor() {
   const generateOutline = async () => {
     setIsGeneratingOutline(true);
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
+      const { data: response } = await base44.functions.invoke('generateBlogContent', {
         prompt: `Generate a detailed blog post outline for the following topic:
 
 Title: "${blogTitle}"
@@ -79,18 +79,11 @@ Voice: ${voice}
 Create a comprehensive outline with 6-10 main sections (including Introduction and Conclusion).
 Each section should have a clear, descriptive title that guides the content.
 
-Provide the outline as an array of section titles only.`,
-        add_context_from_internet: contentSource === 'realtime',
-        response_json_schema: {
-          type: "object",
-          properties: {
-            sections: {
-              type: "array",
-              items: { type: "string" }
-            }
-          },
-          required: ["sections"]
-        }
+Provide the outline as a JSON object with this structure:
+{
+  "sections": ["Section Title 1", "Section Title 2", ...]
+}`,
+        responseSchema: true
       });
 
       const outlineData = response.sections.map((title, index) => ({
@@ -121,7 +114,7 @@ Provide the outline as an array of section titles only.`,
       const sectionIndex = outline.findIndex(s => s.id === section.id);
       const previousSections = outline.slice(0, sectionIndex).map(s => s.title).join(', ');
 
-      const response = await base44.integrations.Core.InvokeLLM({
+      const { data: response } = await base44.functions.invoke('generateBlogContent', {
         prompt: `Write the "${section.title}" section for a blog post with these specifications:
 
 Blog Title: "${blogTitle}"
@@ -137,15 +130,10 @@ Write comprehensive, engaging content for this section. Include:
 - Smooth transitions and logical flow
 - Professional formatting with paragraphs
 
-Make it informative, well-structured, and aligned with the tone and audience.`,
-        add_context_from_internet: contentSource === 'realtime',
-        response_json_schema: {
-          type: "object",
-          properties: {
-            content: { type: "string" }
-          },
-          required: ["content"]
-        }
+Make it informative, well-structured, and aligned with the tone and audience.
+
+Return only the content text, no JSON wrapper needed.`,
+        responseSchema: false
       });
 
       setSections(prev => ({
@@ -189,7 +177,7 @@ Image requirements:
 
 Create an engaging visual that enhances the blog content.`;
 
-      const response = await base44.integrations.Core.GenerateImage({
+      const { data: response } = await base44.functions.invoke('generateBlogImage', {
         prompt: prompt
       });
 
