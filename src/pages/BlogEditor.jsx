@@ -37,6 +37,7 @@ import ExportDialog from '@/components/blog/ExportDialog';
 import RevisionTools from '@/components/blog/RevisionTools';
 import ContentEditingTools from '@/components/blog/ContentEditingTools';
 import OutlineEditor from '@/components/blog/OutlineEditor';
+import BlogKPIPanel from '@/components/blog/BlogKPIPanel';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
@@ -619,6 +620,12 @@ Create an engaging visual that enhances the blog content.`;
 
                     {sections[section.id] ? (
                       <div className="space-y-6">
+                        {/* KPI Panel */}
+                        <BlogKPIPanel
+                          content={sections[section.id]}
+                          sectionTitle={section.title}
+                        />
+
                         {/* Content Editing Tools */}
                         <div className="pb-4 border-b border-gray-200 space-y-3">
                           <div className="flex items-center justify-between">
