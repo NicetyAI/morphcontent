@@ -41,6 +41,8 @@ export default function BlogGenerator() {
   const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
   const [isGeneratingSEO, setIsGeneratingSEO] = useState(false);
   const [isCreatingOutline, setIsCreatingOutline] = useState(false);
+  const [isGeneratingKeywords, setIsGeneratingKeywords] = useState(false);
+  const [suggestedKeywords, setSuggestedKeywords] = useState([]);
 
   const handleSuggestTopics = async () => {
     setIsGeneratingSuggestions(true);
@@ -83,6 +85,34 @@ Return as JSON: {"seo_title": "...", "meta_description": "..."}`,
       console.error('Failed to generate SEO:', error);
     } finally {
       setIsGeneratingSEO(false);
+    }
+  };
+
+  const handleGenerateKeywords = async () => {
+    if (!blogTitle.trim()) return;
+    setIsGeneratingKeywords(true);
+    try {
+      const { data: response } = await base44.functions.invoke('generateBlogContent', {
+        prompt: `Generate relevant SEO keywords for a blog post with the following details:
+
+Title: "${blogTitle}"
+Industry: ${industry || 'general'}
+Target Audience: ${targetAudience || 'general audience'}
+Tone: ${writingTone}
+
+Provide 8-12 highly relevant keywords and phrases that should be targeted for this blog post. Include:
+- Primary keywords (2-3 main terms)
+- LSI keywords (semantically related terms)
+- Long-tail keywords (specific phrases)
+
+Return as JSON: {"keywords": ["keyword1", "keyword2", ...]}`,
+        responseSchema: true
+      });
+      setSuggestedKeywords(response.keywords || []);
+    } catch (error) {
+      console.error('Failed to generate keywords:', error);
+    } finally {
+      setIsGeneratingKeywords(false);
     }
   };
 
@@ -343,6 +373,44 @@ Return as JSON: {"seo_title": "...", "meta_description": "..."}`,
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* Keyword Suggestions */}
+          <div className="border-t border-gray-200 pt-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <Label className="text-base font-semibold text-gray-900">
+                AI Keyword Suggestions
+              </Label>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGenerateKeywords}
+                disabled={!blogTitle.trim() || isGeneratingKeywords}
+                className="gap-2"
+              >
+                <Sparkles className="w-4 h-4" />
+                {isGeneratingKeywords ? 'Generating...' : 'Generate Keywords'}
+              </Button>
+            </div>
+
+            {suggestedKeywords.length > 0 && (
+              <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-200">
+                <p className="text-sm font-medium text-gray-700 mb-3">Recommended Keywords to Target:</p>
+                <div className="flex flex-wrap gap-2">
+                  {suggestedKeywords.map((keyword, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-purple-200 text-purple-700 rounded-full text-sm font-medium shadow-sm"
+                    >
+                      {keyword}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-3">
+                  These keywords will help optimize your content for search engines and target audience
+                </p>
               </div>
             )}
           </div>
