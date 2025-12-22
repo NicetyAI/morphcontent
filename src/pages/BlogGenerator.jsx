@@ -76,13 +76,15 @@ Generate:
 
 Make them engaging and click-worthy while being accurate to the topic.
 
-Return as JSON: {"seo_title": "...", "meta_description": "..."}`,
+You MUST return valid JSON with this exact structure:
+{"seo_title": "your title here", "meta_description": "your description here"}`,
         responseSchema: true
       });
-      setSeoTitle(response.seo_title);
-      setMetaDescription(response.meta_description);
+      setSeoTitle(response.seo_title || '');
+      setMetaDescription(response.meta_description || '');
     } catch (error) {
       console.error('Failed to generate SEO:', error);
+      alert('Failed to generate SEO suggestions. Please try again.');
     } finally {
       setIsGeneratingSEO(false);
     }
@@ -105,12 +107,14 @@ Provide 8-12 highly relevant keywords and phrases that should be targeted for th
 - LSI keywords (semantically related terms)
 - Long-tail keywords (specific phrases)
 
-Return as JSON: {"keywords": ["keyword1", "keyword2", ...]}`,
+You MUST return valid JSON with this exact structure:
+{"keywords": ["keyword1", "keyword2", "keyword3"]}`,
         responseSchema: true
       });
       setSuggestedKeywords(response.keywords || []);
     } catch (error) {
       console.error('Failed to generate keywords:', error);
+      alert('Failed to generate keywords. Please try again.');
     } finally {
       setIsGeneratingKeywords(false);
     }
