@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const { prompt, responseSchema } = await req.json();
 
     const message = await anthropic.messages.create({
-      model: "claude-3-5-sonnet-20240620",
+      model: "claude-sonnet-4-5-20250929",
       max_tokens: 4000,
       messages: [
         {
