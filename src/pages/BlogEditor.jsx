@@ -34,6 +34,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import ImageGenerator from '@/components/blog/ImageGenerator';
 import ExportDialog from '@/components/blog/ExportDialog';
+import RevisionTools from '@/components/blog/RevisionTools';
 import { jsPDF } from 'jspdf';
 
 export default function BlogEditor() {
@@ -49,6 +50,7 @@ export default function BlogEditor() {
   const [uploadingImage, setUploadingImage] = useState(null);
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [revisingSection, setRevisingSection] = useState(null);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -375,6 +377,22 @@ Create an engaging visual that enhances the blog content.`;
     }
   };
 
+  const handleRevision = async (sectionId, revisionType) => {
+    setRevisingSection(sectionId);
+    try {
+      const { data: result } = await base44.functions.invoke('reviseContent', {
+        content: sections[sectionId],
+        revisionType: revisionType
+      });
+      return result;
+    } catch (error) {
+      console.error('Revision failed:', error);
+      return null;
+    } finally {
+      setRevisingSection(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
@@ -541,6 +559,15 @@ Create an engaging visual that enhances the blog content.`;
 
                     {sections[section.id] ? (
                       <div className="space-y-6">
+                        {/* Revision Tools */}
+                        <div className="pb-4 border-b border-gray-200">
+                          <RevisionTools
+                            content={sections[section.id]}
+                            onRevise={(type) => handleRevision(section.id, type)}
+                            isProcessing={revisingSection === section.id}
+                          />
+                        </div>
+
                         {/* Section Image */}
                         {sectionImages[section.id] ? (
                           <div className="relative group">
