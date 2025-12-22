@@ -35,6 +35,7 @@ import { createPageUrl } from '@/utils';
 import ImageGenerator from '@/components/blog/ImageGenerator';
 import ExportDialog from '@/components/blog/ExportDialog';
 import RevisionTools from '@/components/blog/RevisionTools';
+import ContentEditingTools from '@/components/blog/ContentEditingTools';
 import OutlineEditor from '@/components/blog/OutlineEditor';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
@@ -407,11 +408,38 @@ Create an engaging visual that enhances the blog content.`;
     try {
       const { data: result } = await base44.functions.invoke('reviseContent', {
         content: sections[sectionId],
-        revisionType: revisionType
+        revisionType: revisionType,
+        industryVoice: industryVoiceGuide
       });
       return result;
     } catch (error) {
       console.error('Revision failed:', error);
+      return null;
+    } finally {
+      setRevisingSection(null);
+    }
+  };
+
+  const handleContentEdit = async (sectionId, operation, newContent) => {
+    if (operation === 'apply' && newContent) {
+      // Apply the edited content to the section
+      setSections(prev => ({
+        ...prev,
+        [sectionId]: newContent
+      }));
+      return { success: true };
+    }
+
+    setRevisingSection(sectionId);
+    try {
+      const { data: result } = await base44.functions.invoke('reviseContent', {
+        content: sections[sectionId],
+        revisionType: operation,
+        industryVoice: industryVoiceGuide
+      });
+      return result;
+    } catch (error) {
+      console.error('Content edit failed:', error);
       return null;
     } finally {
       setRevisingSection(null);
@@ -591,8 +619,23 @@ Create an engaging visual that enhances the blog content.`;
 
                     {sections[section.id] ? (
                       <div className="space-y-6">
+                        {/* Content Editing Tools */}
+                        <div className="pb-4 border-b border-gray-200 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Edit Content</p>
+                          </div>
+                          <ContentEditingTools
+                            content={sections[section.id]}
+                            onEdit={(operation, content) => handleContentEdit(section.id, operation, content)}
+                            isProcessing={revisingSection === section.id}
+                          />
+                        </div>
+
                         {/* Revision Tools */}
-                        <div className="pb-4 border-b border-gray-200">
+                        <div className="pb-4 border-b border-gray-200 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Analyze Content</p>
+                          </div>
                           <RevisionTools
                             content={sections[section.id]}
                             onRevise={(type) => handleRevision(section.id, type)}

@@ -14,11 +14,55 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { content, revisionType } = await req.json();
+    const { content, revisionType, industryVoice } = await req.json();
 
     let prompt = '';
     
-    if (revisionType === 'readability') {
+    if (revisionType === 'rewrite') {
+      prompt = `Rewrite the following content for better clarity and flow. Maintain the core message and key points, but improve sentence structure, transitions, and overall readability. Keep the same approximate length.
+
+${industryVoice ? `IMPORTANT: Maintain this industry voice and style:\n${industryVoice}\n\n` : ''}
+
+Content:
+"""
+${content}
+"""
+
+Return ONLY the rewritten content, no JSON wrapper.`;
+    } else if (revisionType === 'expand') {
+      prompt = `Expand the following content with more details, examples, and insights. Add depth without losing focus. Aim to increase length by 40-60%.
+
+${industryVoice ? `IMPORTANT: Maintain this industry voice and style:\n${industryVoice}\n\n` : ''}
+
+Content:
+"""
+${content}
+"""
+
+Return ONLY the expanded content, no JSON wrapper.`;
+    } else if (revisionType === 'shorten') {
+      prompt = `Condense the following content while preserving the key points and essential information. Make it more concise and direct. Reduce length by 30-40%.
+
+${industryVoice ? `IMPORTANT: Maintain this industry voice and style:\n${industryVoice}\n\n` : ''}
+
+Content:
+"""
+${content}
+"""
+
+Return ONLY the shortened content, no JSON wrapper.`;
+    } else if (revisionType === 'alternative') {
+      prompt = `Rewrite the following content using alternative phrasing, vocabulary, and sentence structures for improved impact. Maintain the core message but express it differently with stronger, more engaging language.
+
+${industryVoice ? `IMPORTANT: Maintain this industry voice and style:\n${industryVoice}\n\n` : ''}
+
+Content:
+"""
+${content}
+"""
+
+Return ONLY the alternative version, no JSON wrapper.`;
+    } else if (revisionType === 'readability') {
       prompt = `Analyze the readability of the following content and provide:
 1. A readability score (0-100) where 100 is most readable
 2. A brief assessment of the reading level
@@ -83,7 +127,7 @@ Return as JSON: {
 
     const message = await anthropic.messages.create({
       model: "claude-3-5-sonnet-20241022",
-      max_tokens: 2000,
+      max_tokens: 4000,
       messages: [
         {
           role: "user",
@@ -94,7 +138,12 @@ Return as JSON: {
 
     const responseContent = message.content[0].text;
     
-    // Parse JSON from response
+    // For content editing operations (rewrite, expand, shorten, alternative)
+    if (['rewrite', 'expand', 'shorten', 'alternative'].includes(revisionType)) {
+      return Response.json({ content: responseContent });
+    }
+    
+    // For analysis operations (readability, plagiarism, improvements, seo)
     const jsonMatch = responseContent.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
