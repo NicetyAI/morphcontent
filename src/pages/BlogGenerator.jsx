@@ -17,7 +17,9 @@ import {
   Bot, 
   Globe, 
   Link as LinkIcon,
-  Info
+  Info,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
@@ -29,6 +31,9 @@ export default function BlogGenerator() {
   const [targetAudience, setTargetAudience] = useState('');
   const [writingTone, setWritingTone] = useState('professional');
   const [blogLength, setBlogLength] = useState('medium');
+  const [voice, setVoice] = useState('reader');
+  const [wordsPerSection, setWordsPerSection] = useState('very-short');
+  const [showMoreSettings, setShowMoreSettings] = useState(false);
   const [seoTitle, setSeoTitle] = useState('');
   const [metaDescription, setMetaDescription] = useState('');
   const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
@@ -250,6 +255,69 @@ Make them engaging and click-worthy while being accurate to the topic.`,
                 <SelectItem value="comprehensive">Comprehensive (2500+ words)</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          {/* More Settings (Optional) */}
+          <div className="border border-gray-200 rounded-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowMoreSettings(!showMoreSettings)}
+              className="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-between"
+            >
+              <span className="text-base font-semibold text-gray-900">More Settings (Optional)</span>
+              {showMoreSettings ? (
+                <ChevronUp className="w-5 h-5 text-gray-600" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-gray-600" />
+              )}
+            </button>
+
+            {showMoreSettings && (
+              <div className="p-4 space-y-6 bg-white">
+                {/* Voice */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Label className="text-base font-semibold text-gray-900">Voice</Label>
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </div>
+                  <Select value={voice} onValueChange={setVoice}>
+                    <SelectTrigger className="h-11">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="auto">Auto</SelectItem>
+                      <SelectItem value="personal">Personal Voice (I, Me, My)</SelectItem>
+                      <SelectItem value="reader">Talk to the Reader (You, Your)</SelectItem>
+                      <SelectItem value="others">Describe Others (He, She, They)</SelectItem>
+                      <SelectItem value="collective">Collective Voice (We, Us, Our)</SelectItem>
+                      <SelectItem value="professional">Professional Voice (No Pronouns)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Words Per Section */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Label className="text-base font-semibold text-gray-900">Words Per Section</Label>
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </div>
+                  <Select value={wordsPerSection} onValueChange={setWordsPerSection}>
+                    <SelectTrigger className="h-11">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="very-short">Very Short (up to 300 words)</SelectItem>
+                      <SelectItem value="very-long">Very Long (up to 3000 words)</SelectItem>
+                      <SelectItem value="long">Long (up to 2000 words)</SelectItem>
+                      <SelectItem value="medium">Medium (up to 1000 words)</SelectItem>
+                      <SelectItem value="short">Short (up to 500 words)</SelectItem>
+                      <SelectItem value="2-paragraphs">2 Paragraphs (up to 100 words)</SelectItem>
+                      <SelectItem value="1-paragraph">1 Paragraph (up to 50 words)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* SEO Section */}
