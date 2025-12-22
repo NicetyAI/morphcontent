@@ -36,6 +36,7 @@ import ImageGenerator from '@/components/blog/ImageGenerator';
 import ExportDialog from '@/components/blog/ExportDialog';
 import RevisionTools from '@/components/blog/RevisionTools';
 import OutlineEditor from '@/components/blog/OutlineEditor';
+import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
 export default function BlogEditor() {
@@ -57,12 +58,15 @@ export default function BlogEditor() {
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
   const blogTitle = params.get('title') || 'Untitled Blog Post';
+  const industry = params.get('industry') || '';
   const targetAudience = params.get('audience') || '';
   const writingTone = params.get('tone') || 'professional';
   const blogLength = params.get('length') || 'medium';
   const voice = params.get('voice') || 'reader';
   const wordsPerSection = params.get('wordsPerSection') || 'very-short';
   const contentSource = params.get('source') || 'ai';
+  
+  const industryVoiceGuide = getIndustryVoiceGuide(industry);
 
   useEffect(() => {
     generateOutline();
@@ -80,8 +84,11 @@ Writing Tone: ${writingTone}
 Blog Length: ${blogLength}
 Voice: ${voice}
 
+${industryVoiceGuide ? `INDUSTRY VOICE GUIDE: ${industryVoiceGuide}` : ''}
+
 Create a comprehensive outline with 6-10 main sections (including Introduction and Conclusion).
 Each section should have a clear, descriptive title that guides the content.
+Consider the industry voice when structuring topics.
 
 Provide the outline as a JSON object with this structure:
 {
@@ -138,13 +145,19 @@ Voice: ${voice}
 Words Per Section: ${wordsPerSection}
 ${previousSections ? `Previous Sections: ${previousSections}` : ''}
 
+${industryVoiceGuide ? `CRITICAL - INDUSTRY VOICE REQUIREMENTS:
+${industryVoiceGuide}
+
+You MUST write in this specific industry voice. Match the vocabulary, sentence rhythm, tone, and personality described above. This is essential to make the content sound authentic and human, not AI-generated.` : ''}
+
 Write comprehensive, engaging content for this section. Include:
 - Clear explanations and insights
 - Relevant examples where appropriate
 - Smooth transitions and logical flow
 - Professional formatting with paragraphs
+${industryVoiceGuide ? '- Strict adherence to the industry voice guide above' : ''}
 
-Make it informative, well-structured, and aligned with the tone and audience.
+Make it informative, well-structured, and aligned with the tone, audience, and industry voice.
 
 Return only the content text, no JSON wrapper needed.`,
         responseSchema: false

@@ -24,10 +24,12 @@ import {
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { INDUSTRY_VOICES } from '@/components/blog/IndustryVoices';
 
 export default function BlogGenerator() {
   const [blogTitle, setBlogTitle] = useState('');
   const [contentSource, setContentSource] = useState('ai');
+  const [industry, setIndustry] = useState('');
   const [targetAudience, setTargetAudience] = useState('');
   const [writingTone, setWritingTone] = useState('professional');
   const [blogLength, setBlogLength] = useState('medium');
@@ -90,6 +92,7 @@ Return as JSON: {"seo_title": "...", "meta_description": "..."}`,
     // Build URL with all settings as query parameters
     const params = new URLSearchParams({
       title: blogTitle,
+      industry: industry,
       audience: targetAudience,
       tone: writingTone,
       length: blogLength,
@@ -200,6 +203,31 @@ Return as JSON: {"seo_title": "...", "meta_description": "..."}`,
                 </SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          {/* Industry Selection */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold text-gray-900">
+              Industry / Niche
+            </Label>
+            <Select value={industry} onValueChange={setIndustry}>
+              <SelectTrigger className="h-11">
+                <SelectValue placeholder="Select your industry" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(INDUSTRY_VOICES).map(([key, data]) => (
+                  <SelectItem key={key} value={key}>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{data.label}</span>
+                      <span className="text-xs text-gray-500">{data.description}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-sm text-gray-500">
+              Authentic industry voice makes content sound more human
+            </p>
           </div>
 
           {/* Target Audience */}
