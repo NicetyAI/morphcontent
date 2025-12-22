@@ -1,0 +1,180 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { 
+  ArrowLeft, 
+  ArrowRight, 
+  Sparkles, 
+  Bot, 
+  Globe, 
+  Link as LinkIcon,
+  Info
+} from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+
+export default function BlogGenerator() {
+  const [blogTitle, setBlogTitle] = useState('');
+  const [contentSource, setContentSource] = useState('ai');
+  const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
+  const [isCreatingOutline, setIsCreatingOutline] = useState(false);
+
+  const handleSuggestTopics = async () => {
+    setIsGeneratingSuggestions(true);
+    try {
+      const response = await base44.integrations.Core.InvokeLLM({
+        prompt: `Generate a creative and engaging blog post title suggestion. The title should be professional, compelling, and suitable for a business or technology blog. Provide only the title, nothing else.`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            title: { type: "string" }
+          },
+          required: ["title"]
+        }
+      });
+      setBlogTitle(response.title);
+    } catch (error) {
+      console.error('Failed to generate suggestions:', error);
+    } finally {
+      setIsGeneratingSuggestions(false);
+    }
+  };
+
+  const handleCreateOutline = async () => {
+    if (!blogTitle.trim()) return;
+    setIsCreatingOutline(true);
+    // TODO: Navigate to outline page or generate outline
+    setTimeout(() => {
+      setIsCreatingOutline(false);
+    }, 1000);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-4xl mx-auto px-6 py-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">AI Blog Writer</h1>
+          <p className="text-gray-500 text-lg">Easily create in-depth blog posts for any topic</p>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-6 py-12">
+        {/* Navigation Buttons */}
+        <div className="flex items-center justify-between mb-12">
+          <Link to={createPageUrl('Home')}>
+            <Button variant="outline" className="gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </Button>
+          </Link>
+          <Button 
+            className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+            disabled={!blogTitle.trim()}
+          >
+            Next
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+        </div>
+
+        {/* Form Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 space-y-8"
+        >
+          {/* Step 1: Blog Title */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold">
+                1
+              </div>
+              <h2 className="text-xl font-semibold text-gray-900">Enter Blog Title</h2>
+            </div>
+
+            <div className="space-y-3">
+              <Input
+                value={blogTitle}
+                onChange={(e) => setBlogTitle(e.target.value)}
+                placeholder="The Founder's Firewall: Using Shareholder Agreements to Prevent Partnership"
+                className="text-base h-12"
+              />
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSuggestTopics}
+                disabled={isGeneratingSuggestions}
+                className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 gap-2 -mt-1"
+              >
+                <Sparkles className="w-4 h-4" />
+                {isGeneratingSuggestions ? 'Generating...' : 'Suggest Blog Topics by AI'}
+              </Button>
+            </div>
+          </div>
+
+          {/* Content Source Selection */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Label className="text-base font-semibold text-gray-900">
+                Select the Content Source
+              </Label>
+              <Info className="w-4 h-4 text-gray-400" />
+            </div>
+
+            <Select value={contentSource} onValueChange={setContentSource}>
+              <SelectTrigger className="h-12 text-base">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ai" className="cursor-pointer py-3">
+                  <div className="flex items-center gap-3">
+                    <Bot className="w-4 h-4 text-gray-600" />
+                    <span>Create Blog Using AI</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="realtime" className="cursor-pointer py-3">
+                  <div className="flex items-center gap-3">
+                    <Globe className="w-4 h-4 text-blue-600" />
+                    <span>Create Blog Using Realtime Info</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="url" className="cursor-pointer py-3">
+                  <div className="flex items-center gap-3">
+                    <LinkIcon className="w-4 h-4 text-gray-600" />
+                    <span>Create Blog from URL</span>
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Create Outline Button */}
+          <Button
+            onClick={handleCreateOutline}
+            disabled={!blogTitle.trim() || isCreatingOutline}
+            className="w-full h-12 text-base bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-medium"
+          >
+            {isCreatingOutline ? 'Creating...' : 'Create Outline'}
+          </Button>
+        </motion.div>
+
+        {/* Help Text */}
+        <p className="text-center text-sm text-gray-400 mt-6">
+          AI-powered content generation • High-quality blog posts in minutes
+        </p>
+      </div>
+    </div>
+  );
+}
