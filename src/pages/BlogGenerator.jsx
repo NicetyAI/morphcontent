@@ -26,7 +26,13 @@ import { createPageUrl } from '@/utils';
 export default function BlogGenerator() {
   const [blogTitle, setBlogTitle] = useState('');
   const [contentSource, setContentSource] = useState('ai');
+  const [targetAudience, setTargetAudience] = useState('');
+  const [writingTone, setWritingTone] = useState('professional');
+  const [blogLength, setBlogLength] = useState('medium');
+  const [seoTitle, setSeoTitle] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
   const [isGeneratingSuggestions, setIsGeneratingSuggestions] = useState(false);
+  const [isGeneratingSEO, setIsGeneratingSEO] = useState(false);
   const [isCreatingOutline, setIsCreatingOutline] = useState(false);
 
   const handleSuggestTopics = async () => {
@@ -47,6 +53,38 @@ export default function BlogGenerator() {
       console.error('Failed to generate suggestions:', error);
     } finally {
       setIsGeneratingSuggestions(false);
+    }
+  };
+
+  const handleGenerateSEO = async () => {
+    if (!blogTitle.trim()) return;
+    setIsGeneratingSEO(true);
+    try {
+      const response = await base44.integrations.Core.InvokeLLM({
+        prompt: `Based on this blog title: "${blogTitle}"
+Target Audience: ${targetAudience || 'general audience'}
+Tone: ${writingTone}
+
+Generate:
+1. An SEO-friendly title (max 60 characters) optimized for search engines
+2. A compelling meta description (max 155 characters) that includes relevant keywords
+
+Make them engaging and click-worthy while being accurate to the topic.`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            seo_title: { type: "string" },
+            meta_description: { type: "string" }
+          },
+          required: ["seo_title", "meta_description"]
+        }
+      });
+      setSeoTitle(response.seo_title);
+      setMetaDescription(response.meta_description);
+    } catch (error) {
+      console.error('Failed to generate SEO:', error);
+    } finally {
+      setIsGeneratingSEO(false);
     }
   };
 
@@ -158,6 +196,114 @@ export default function BlogGenerator() {
                 </SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          {/* Target Audience */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold text-gray-900">
+              Target Audience
+            </Label>
+            <Input
+              value={targetAudience}
+              onChange={(e) => setTargetAudience(e.target.value)}
+              placeholder="e.g., Business owners, Tech professionals, Marketing managers"
+              className="h-11"
+            />
+            <p className="text-sm text-gray-500">
+              Specify who should read this blog post
+            </p>
+          </div>
+
+          {/* Writing Tone */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold text-gray-900">
+              Writing Tone
+            </Label>
+            <Select value={writingTone} onValueChange={setWritingTone}>
+              <SelectTrigger className="h-11">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="professional">Professional</SelectItem>
+                <SelectItem value="casual">Casual</SelectItem>
+                <SelectItem value="technical">Technical</SelectItem>
+                <SelectItem value="formal">Formal</SelectItem>
+                <SelectItem value="conversational">Conversational</SelectItem>
+                <SelectItem value="academic">Academic</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Blog Length */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold text-gray-900">
+              Desired Blog Post Length
+            </Label>
+            <Select value={blogLength} onValueChange={setBlogLength}>
+              <SelectTrigger className="h-11">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="short">Short (500-800 words)</SelectItem>
+                <SelectItem value="medium">Medium (800-1500 words)</SelectItem>
+                <SelectItem value="long">Long (1500-2500 words)</SelectItem>
+                <SelectItem value="comprehensive">Comprehensive (2500+ words)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* SEO Section */}
+          <div className="border-t border-gray-200 pt-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <Label className="text-base font-semibold text-gray-900">
+                SEO Optimization
+              </Label>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleGenerateSEO}
+                disabled={!blogTitle.trim() || isGeneratingSEO}
+                className="gap-2"
+              >
+                <Sparkles className="w-4 h-4" />
+                {isGeneratingSEO ? 'Generating...' : 'Generate SEO'}
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <Label className="text-sm text-gray-700 mb-2 block">
+                  SEO Title
+                </Label>
+                <Input
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder="Optimized title for search engines (max 60 chars)"
+                  className="h-11"
+                  maxLength={60}
+                />
+                <p className="text-xs text-gray-400 mt-1">
+                  {seoTitle.length}/60 characters
+                </p>
+              </div>
+
+              <div>
+                <Label className="text-sm text-gray-700 mb-2 block">
+                  Meta Description
+                </Label>
+                <textarea
+                  value={metaDescription}
+                  onChange={(e) => setMetaDescription(e.target.value)}
+                  placeholder="Brief description for search results (max 155 chars)"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  rows={3}
+                  maxLength={155}
+                />
+                <p className="text-xs text-gray-400 mt-1">
+                  {metaDescription.length}/155 characters
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Create Outline Button */}
