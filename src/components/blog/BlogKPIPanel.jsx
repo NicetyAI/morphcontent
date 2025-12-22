@@ -7,13 +7,24 @@ import {
   Search,
   BookOpen,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  Lightbulb,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 
 export default function BlogKPIPanel({ content, sectionTitle }) {
   const [kpis, setKpis] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showReadabilitySuggestions, setShowReadabilitySuggestions] = useState(false);
+  const [showSEOSuggestions, setShowSEOSuggestions] = useState(false);
 
   useEffect(() => {
     if (content) {
@@ -155,6 +166,90 @@ export default function BlogKPIPanel({ content, sectionTitle }) {
         </div>
       )}
 
+      {/* Readability Suggestions */}
+      {kpis?.readability_suggestions && kpis.readability_suggestions.length > 0 && (
+        <Collapsible
+          open={showReadabilitySuggestions}
+          onOpenChange={setShowReadabilitySuggestions}
+          className="mt-4 pt-4 border-t border-indigo-100"
+        >
+          <CollapsibleTrigger className="w-full flex items-center justify-between text-xs font-medium text-gray-700 hover:text-gray-900 transition-colors">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-indigo-600" />
+              <span>Readability Improvements ({kpis.readability_suggestions.length})</span>
+            </div>
+            {showReadabilitySuggestions ? (
+              <ChevronUp className="w-4 h-4 text-gray-500" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-gray-500" />
+            )}
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-3 space-y-2">
+            {kpis.readability_suggestions.map((suggestion, idx) => (
+              <div key={idx} className="flex items-start gap-2 bg-white rounded p-2 border border-blue-100">
+                <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-gray-700 leading-relaxed">{suggestion}</p>
+              </div>
+            ))}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+
+      {/* SEO Suggestions */}
+      {kpis?.seo_recommendations && kpis.seo_recommendations.length > 0 && (
+        <Collapsible
+          open={showSEOSuggestions}
+          onOpenChange={setShowSEOSuggestions}
+          className="mt-4 pt-4 border-t border-indigo-100"
+        >
+          <CollapsibleTrigger className="w-full flex items-center justify-between text-xs font-medium text-gray-700 hover:text-gray-900 transition-colors">
+            <div className="flex items-center gap-2">
+              <Search className="w-4 h-4 text-indigo-600" />
+              <span>SEO Recommendations ({kpis.seo_recommendations.length})</span>
+            </div>
+            {showSEOSuggestions ? (
+              <ChevronUp className="w-4 h-4 text-gray-500" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-gray-500" />
+            )}
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-3 space-y-3">
+            {kpis.seo_recommendations.map((recommendation, idx) => (
+              <div key={idx} className="flex items-start gap-2 bg-white rounded p-2 border border-green-100">
+                <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-gray-700 leading-relaxed">{recommendation}</p>
+              </div>
+            ))}
+            
+            {/* LSI Keywords */}
+            {kpis.lsi_keywords && kpis.lsi_keywords.length > 0 && (
+              <div className="bg-white rounded p-2 border border-green-100">
+                <p className="text-xs font-medium text-gray-700 mb-2 flex items-center gap-1">
+                  <Lightbulb className="w-3 h-3 text-green-600" />
+                  LSI Keywords to Include:
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {kpis.lsi_keywords.map((keyword, idx) => (
+                    <span key={idx} className="text-xs bg-green-50 text-green-700 px-2 py-1 rounded border border-green-200">
+                      {keyword}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Suggested Meta Description */}
+            {kpis.suggested_meta_description && (
+              <div className="bg-white rounded p-2 border border-green-100">
+                <p className="text-xs font-medium text-gray-700 mb-1">Suggested Meta Description:</p>
+                <p className="text-xs text-gray-600 italic leading-relaxed">"{kpis.suggested_meta_description}"</p>
+              </div>
+            )}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+
+      {/* Top Keywords */}
       {kpis?.top_keywords && kpis.top_keywords.length > 0 && (
         <div className="mt-4 pt-4 border-t border-indigo-100">
           <p className="text-xs font-medium text-gray-600 mb-2">Top Keywords</p>
