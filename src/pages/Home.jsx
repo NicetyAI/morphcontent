@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
-import { PenLine, Trash2 } from 'lucide-react';
+import { PenLine, Trash2, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import WritingEditor from '@/components/writing/WritingEditor';
 import WritingStats from '@/components/writing/WritingStats';
 import SuggestionPanel from '@/components/writing/SuggestionPanel';
@@ -347,17 +349,25 @@ Provide only the rephrased version, nothing else.`,
                 <p className="text-xs text-gray-500">AI Writing Assistant</p>
               </div>
             </div>
-            {text && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearText}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Clear
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              <Link to={createPageUrl('BlogGenerator')}>
+                <Button variant="outline" className="gap-2">
+                  <FileText className="w-4 h-4" />
+                  Blog Generator
+                </Button>
+              </Link>
+              {text && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearText}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Clear
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </header>
