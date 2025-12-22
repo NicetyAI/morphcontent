@@ -178,7 +178,8 @@ Image requirements:
 Create an engaging visual that enhances the blog content.`;
 
       const { data: response } = await base44.functions.invoke('generateBlogImage', {
-        prompt: prompt
+        prompt: prompt,
+        aspectRatio: aspectRatio
       });
 
       setSectionImages(prev => ({

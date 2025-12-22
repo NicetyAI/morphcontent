@@ -9,19 +9,23 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { prompt } = await req.json();
+    const { prompt, aspectRatio = '16:9' } = await req.json();
 
-    const response = await fetch('https://api.kie.ai/v1/images/generations', {
+    // Create the image generation task
+    const response = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
       },
       body: JSON.stringify({
-        prompt: prompt,
-        model: "nano-banana",
-        n: 1,
-        size: "1024x1024"
+        model: 'nano-banana-pro',
+        input: {
+          prompt: prompt,
+          aspect_ratio: aspectRatio,
+          resolution: '2K',
+          output_format: 'png'
+        }
       })
     });
 
@@ -30,12 +34,44 @@ Deno.serve(async (req) => {
       throw new Error(`KIE AI API error: ${error}`);
     }
 
-    const data = await response.json();
+    const taskData = await response.json();
+    const taskId = taskData.data?.id || taskData.id;
+
+    if (!taskId) {
+      throw new Error('No task ID returned from API');
+    }
+
+    // Poll for the result (max 60 seconds)
+    let attempts = 0;
+    const maxAttempts = 30;
     
-    // Return the image URL from the response
-    return Response.json({ 
-      url: data.data?.[0]?.url || data.url
-    });
+    while (attempts < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds between polls
+      
+      const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/getTask/${taskId}`, {
+        headers: {
+          'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
+        }
+      });
+
+      if (statusResponse.ok) {
+        const statusData = await statusResponse.json();
+        const status = statusData.data?.status || statusData.status;
+        
+        if (status === 'completed' || status === 'success') {
+          const imageUrl = statusData.data?.output?.url || statusData.data?.output || statusData.output?.url || statusData.output;
+          if (imageUrl) {
+            return Response.json({ url: imageUrl });
+          }
+        } else if (status === 'failed' || status === 'error') {
+          throw new Error('Image generation failed');
+        }
+      }
+      
+      attempts++;
+    }
+
+    throw new Error('Image generation timed out');
   } catch (error) {
     console.error('Image generation error:', error);
     return Response.json({ error: error.message }, { status: 500 });
