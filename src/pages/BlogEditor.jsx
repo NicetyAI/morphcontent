@@ -33,6 +33,8 @@ import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import ImageGenerator from '@/components/blog/ImageGenerator';
+import ExportDialog from '@/components/blog/ExportDialog';
+import { jsPDF } from 'jspdf';
 
 export default function BlogEditor() {
   const navigate = useNavigate();
@@ -45,6 +47,8 @@ export default function BlogEditor() {
   const [generatingSection, setGeneratingSection] = useState(null);
   const [generatingImage, setGeneratingImage] = useState(null);
   const [uploadingImage, setUploadingImage] = useState(null);
+  const [showExportDialog, setShowExportDialog] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -235,6 +239,153 @@ Create an engaging visual that enhances the blog content.`;
 
   const completedSections = outline.filter(s => s.completed).length;
 
+  const getFullContent = () => {
+    let content = `${blogTitle}\n\n`;
+    
+    outline.forEach((section) => {
+      if (sections[section.id]) {
+        content += `${section.title}\n\n`;
+        content += `${sections[section.id]}\n\n`;
+      }
+    });
+    
+    return content;
+  };
+
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    let y = 20;
+    const pageHeight = doc.internal.pageSize.height;
+    const margin = 20;
+    const maxWidth = 170;
+
+    // Title
+    doc.setFontSize(20);
+    doc.setFont(undefined, 'bold');
+    const titleLines = doc.splitTextToSize(blogTitle, maxWidth);
+    doc.text(titleLines, margin, y);
+    y += titleLines.length * 10 + 10;
+
+    // Sections
+    doc.setFontSize(12);
+    outline.forEach((section) => {
+      if (sections[section.id]) {
+        // Check if we need a new page
+        if (y > pageHeight - 40) {
+          doc.addPage();
+          y = 20;
+        }
+
+        // Section title
+        doc.setFont(undefined, 'bold');
+        const sectionTitleLines = doc.splitTextToSize(section.title, maxWidth);
+        doc.text(sectionTitleLines, margin, y);
+        y += sectionTitleLines.length * 7 + 5;
+
+        // Section content
+        doc.setFont(undefined, 'normal');
+        const paragraphs = sections[section.id].split('\n\n');
+        
+        paragraphs.forEach((paragraph) => {
+          const lines = doc.splitTextToSize(paragraph, maxWidth);
+          lines.forEach((line) => {
+            if (y > pageHeight - 20) {
+              doc.addPage();
+              y = 20;
+            }
+            doc.text(line, margin, y);
+            y += 7;
+          });
+          y += 5;
+        });
+        
+        y += 10;
+      }
+    });
+
+    doc.save(`${blogTitle.substring(0, 30)}.pdf`);
+  };
+
+  const exportToText = () => {
+    const content = getFullContent();
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${blogTitle.substring(0, 30)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
+  const exportToDOCX = async () => {
+    // Create HTML structure
+    let htmlContent = `
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <title>${blogTitle}</title>
+        </head>
+        <body>
+          <h1>${blogTitle}</h1>
+    `;
+
+    outline.forEach((section) => {
+      if (sections[section.id]) {
+        htmlContent += `<h2>${section.title}</h2>`;
+        const paragraphs = sections[section.id].split('\n\n');
+        paragraphs.forEach((p) => {
+          htmlContent += `<p>${p}</p>`;
+        });
+      }
+    });
+
+    htmlContent += '</body></html>';
+
+    // Create a blob and download
+    const blob = new Blob([htmlContent], { 
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${blogTitle.substring(0, 30)}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
+  const copyToClipboard = async () => {
+    const content = getFullContent();
+    await navigator.clipboard.writeText(content);
+  };
+
+  const handleExport = async (format) => {
+    setIsExporting(true);
+    try {
+      if (format === 'pdf') {
+        exportToPDF();
+      } else if (format === 'docx') {
+        await exportToDOCX();
+      } else if (format === 'txt') {
+        exportToText();
+      } else if (format === 'clipboard') {
+        await copyToClipboard();
+      }
+      
+      // Close dialog after a brief delay
+      setTimeout(() => {
+        setShowExportDialog(false);
+      }, format === 'clipboard' ? 1500 : 500);
+    } catch (error) {
+      console.error('Export failed:', error);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
@@ -255,11 +406,12 @@ Create an engaging visual that enhances the blog content.`;
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="gap-2">
-              <Eye className="w-4 h-4" />
-              Preview
-            </Button>
-            <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700">
+            <Button 
+              variant="outline" 
+              className="gap-2"
+              onClick={() => setShowExportDialog(true)}
+              disabled={outline.length === 0 || Object.keys(sections).length === 0}
+            >
               <Download className="w-4 h-4" />
               Export
             </Button>
@@ -456,6 +608,14 @@ Create an engaging visual that enhances the blog content.`;
           </div>
         </main>
       </div>
+
+      {/* Export Dialog */}
+      <ExportDialog
+        open={showExportDialog}
+        onClose={() => setShowExportDialog(false)}
+        onExport={handleExport}
+        isExporting={isExporting}
+      />
     </div>
   );
 }
