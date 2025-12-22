@@ -350,6 +350,12 @@ Provide only the rephrased version, nothing else.`,
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Link to={createPageUrl('ContentLibrary')}>
+                <Button variant="outline" className="gap-2">
+                  <FileText className="w-4 h-4" />
+                  Content Library
+                </Button>
+              </Link>
               <Link to={createPageUrl('BlogGenerator')}>
                 <Button variant="outline" className="gap-2">
                   <FileText className="w-4 h-4" />
