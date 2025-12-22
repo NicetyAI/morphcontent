@@ -201,7 +201,7 @@ Return only the content text, no JSON wrapper needed.`,
 
       setSections(prev => ({
         ...prev,
-        [section.id]: response.content
+        [section.id]: response
       }));
 
       setOutline(prev => prev.map(s => 
