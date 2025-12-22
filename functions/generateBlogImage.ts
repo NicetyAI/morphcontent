@@ -35,10 +35,11 @@ Deno.serve(async (req) => {
     }
 
     const taskData = await response.json();
-    const taskId = taskData.data?.id || taskData.id;
+    console.log('KIE AI Response:', JSON.stringify(taskData));
+    const taskId = taskData.data?.id || taskData.id || taskData.task_id;
 
     if (!taskId) {
-      throw new Error('No task ID returned from API');
+      throw new Error(`No task ID returned from API. Response: ${JSON.stringify(taskData)}`);
     }
 
     // Poll for the result (max 60 seconds)
