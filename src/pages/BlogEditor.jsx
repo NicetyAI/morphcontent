@@ -2,6 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import { 
   ArrowLeft, 
   Eye,
@@ -10,20 +24,27 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Image as ImageIcon,
+  Upload,
+  X
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import ImageGenerator from '@/components/blog/ImageGenerator';
 
 export default function BlogEditor() {
   const navigate = useNavigate();
   const [showOutline, setShowOutline] = useState(true);
   const [outline, setOutline] = useState([]);
   const [sections, setSections] = useState({});
+  const [sectionImages, setSectionImages] = useState({});
   const [isGeneratingOutline, setIsGeneratingOutline] = useState(true);
   const [isGeneratingAll, setIsGeneratingAll] = useState(false);
   const [generatingSection, setGeneratingSection] = useState(null);
+  const [generatingImage, setGeneratingImage] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(null);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -148,10 +169,68 @@ Make it informative, well-structured, and aligned with the tone and audience.`,
     setIsGeneratingAll(false);
   };
 
+  const generateImage = async (sectionId, sectionTitle, sectionContent, imageStyle = 'professional', aspectRatio = '16:9') => {
+    setGeneratingImage(sectionId);
+    try {
+      const prompt = `Create a ${imageStyle} style image for a blog post section titled "${sectionTitle}".
+      
+Content context: ${sectionContent.substring(0, 500)}
+
+Image requirements:
+- ${imageStyle} style (${imageStyle === 'professional' ? 'clean, corporate, business-appropriate' : imageStyle === 'creative' ? 'artistic, colorful, imaginative' : imageStyle === 'minimalist' ? 'simple, clean lines, lots of whitespace' : imageStyle === 'photorealistic' ? 'realistic photography style' : 'modern illustration style'})
+- Aspect ratio: ${aspectRatio}
+- High quality, visually appealing
+- Relevant to the content theme
+- No text overlays
+
+Create an engaging visual that enhances the blog content.`;
+
+      const response = await base44.integrations.Core.GenerateImage({
+        prompt: prompt
+      });
+
+      setSectionImages(prev => ({
+        ...prev,
+        [sectionId]: response.url
+      }));
+    } catch (error) {
+      console.error('Failed to generate image:', error);
+    } finally {
+      setGeneratingImage(null);
+    }
+  };
+
+  const uploadImage = async (sectionId, file) => {
+    setUploadingImage(sectionId);
+    try {
+      const response = await base44.integrations.Core.UploadFile({ file });
+      setSectionImages(prev => ({
+        ...prev,
+        [sectionId]: response.file_url
+      }));
+    } catch (error) {
+      console.error('Failed to upload image:', error);
+    } finally {
+      setUploadingImage(null);
+    }
+  };
+
+  const removeImage = (sectionId) => {
+    setSectionImages(prev => {
+      const updated = { ...prev };
+      delete updated[sectionId];
+      return updated;
+    });
+  };
+
   const getTotalWords = () => {
     return Object.values(sections).reduce((total, content) => {
       return total + (content.trim().split(/\s+/).length || 0);
     }, 0);
+  };
+
+  const getTotalImages = () => {
+    return Object.keys(sectionImages).length;
   };
 
   const completedSections = outline.filter(s => s.completed).length;
@@ -266,7 +345,7 @@ Make it informative, well-structured, and aligned with the tone and audience.`,
                 </div>
                 <div className="w-px h-4 bg-gray-300" />
                 <div className="flex items-center gap-1">
-                  <span className="font-semibold text-gray-900">0</span>
+                  <span className="font-semibold text-gray-900">{getTotalImages()}</span>
                   <span>Images</span>
                 </div>
               </div>
@@ -320,12 +399,39 @@ Make it informative, well-structured, and aligned with the tone and audience.`,
                     </h3>
 
                     {sections[section.id] ? (
-                      <div className="prose prose-gray max-w-none">
-                        {sections[section.id].split('\n\n').map((paragraph, idx) => (
-                          <p key={idx} className="text-gray-700 leading-relaxed mb-4">
-                            {paragraph}
-                          </p>
-                        ))}
+                      <div className="space-y-6">
+                        {/* Section Image */}
+                        {sectionImages[section.id] ? (
+                          <div className="relative group">
+                            <img
+                              src={sectionImages[section.id]}
+                              alt={section.title}
+                              className="w-full rounded-lg shadow-md"
+                            />
+                            <button
+                              onClick={() => removeImage(section.id)}
+                              className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:bg-red-600"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <ImageGenerator
+                            onGenerate={(style, ratio) => generateImage(section.id, section.title, sections[section.id], style, ratio)}
+                            onUpload={(file) => uploadImage(section.id, file)}
+                            isGenerating={generatingImage === section.id}
+                            isUploading={uploadingImage === section.id}
+                          />
+                        )}
+
+                        {/* Section Content */}
+                        <div className="prose prose-gray max-w-none">
+                          {sections[section.id].split('\n\n').map((paragraph, idx) => (
+                            <p key={idx} className="text-gray-700 leading-relaxed mb-4">
+                              {paragraph}
+                            </p>
+                          ))}
+                        </div>
                       </div>
                     ) : generatingSection === section.id ? (
                       <div className="flex items-center justify-center py-12">
