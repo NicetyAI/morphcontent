@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import {
   Wand2
 } from 'lucide-react';
 import SuggestionCard from './SuggestionCard';
+import FilterButtons from './FilterButtons';
 
 export default function SuggestionPanel({ 
   suggestions, 
@@ -17,9 +18,18 @@ export default function SuggestionPanel({
   onAnalyze,
   hasText 
 }) {
+  const [activeFilter, setActiveFilter] = useState('all');
+  
   const grammarCount = suggestions.filter(s => s.type === 'grammar').length;
   const styleCount = suggestions.filter(s => s.type === 'style').length;
   const clarityCount = suggestions.filter(s => s.type === 'clarity').length;
+  const vocabularyCount = suggestions.filter(s => s.type === 'vocabulary').length;
+  const structureCount = suggestions.filter(s => s.type === 'structure').length;
+  const passiveVoiceCount = suggestions.filter(s => s.type === 'passive_voice').length;
+
+  const filteredSuggestions = activeFilter === 'all' 
+    ? suggestions 
+    : suggestions.filter(s => s.type === activeFilter);
 
   return (
     <div className="h-full flex flex-col bg-gray-50/50 rounded-2xl border border-gray-100">
@@ -50,25 +60,13 @@ export default function SuggestionPanel({
           </Button>
         </div>
 
-        {/* Summary Stats */}
+        {/* Filter Buttons */}
         {suggestions.length > 0 && (
-          <div className="flex gap-3">
-            {grammarCount > 0 && (
-              <span className="text-xs px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
-                {grammarCount} grammar
-              </span>
-            )}
-            {styleCount > 0 && (
-              <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
-                {styleCount} style
-              </span>
-            )}
-            {clarityCount > 0 && (
-              <span className="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">
-                {clarityCount} clarity
-              </span>
-            )}
-          </div>
+          <FilterButtons
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            suggestions={suggestions}
+          />
         )}
       </div>
 
@@ -112,9 +110,23 @@ export default function SuggestionPanel({
                 Click "Analyze" to check for improvements.
               </p>
             </motion.div>
+          ) : filteredSuggestions.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col items-center justify-center h-64 text-center px-6"
+            >
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                <CheckCircle className="w-8 h-8 text-gray-400" />
+              </div>
+              <p className="text-gray-600 font-medium mb-1">No {activeFilter} suggestions</p>
+              <p className="text-gray-500 text-sm">
+                Try selecting a different filter
+              </p>
+            </motion.div>
           ) : (
             <div className="space-y-3">
-              {suggestions.map((suggestion, index) => (
+              {filteredSuggestions.map((suggestion, index) => (
                 <SuggestionCard
                   key={suggestion.id}
                   suggestion={suggestion}

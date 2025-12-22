@@ -6,7 +6,10 @@ import {
   Sparkles, 
   Type, 
   Lightbulb,
-  ArrowRight
+  ArrowRight,
+  BookOpen,
+  Shuffle,
+  Zap
 } from 'lucide-react';
 
 const typeConfig = {
@@ -27,6 +30,24 @@ const typeConfig = {
     color: 'bg-amber-50 text-amber-600 border-amber-200',
     badge: 'bg-amber-100 text-amber-700',
     label: 'Clarity'
+  },
+  vocabulary: {
+    icon: BookOpen,
+    color: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+    badge: 'bg-emerald-100 text-emerald-700',
+    label: 'Vocabulary'
+  },
+  structure: {
+    icon: Shuffle,
+    color: 'bg-cyan-50 text-cyan-600 border-cyan-200',
+    badge: 'bg-cyan-100 text-cyan-700',
+    label: 'Structure'
+  },
+  passive_voice: {
+    icon: Zap,
+    color: 'bg-violet-50 text-violet-600 border-violet-200',
+    badge: 'bg-violet-100 text-violet-700',
+    label: 'Passive Voice'
   }
 };
 
@@ -58,14 +79,39 @@ export default function SuggestionCard({ suggestion, onApply, index }) {
           </p>
 
           {suggestion.original && suggestion.replacement && (
-            <div className="flex items-center gap-2 text-sm mb-3 flex-wrap">
-              <span className="line-through text-gray-400 bg-gray-100 px-2 py-1 rounded">
-                {suggestion.original}
-              </span>
-              <ArrowRight className="w-3 h-3 text-gray-400 flex-shrink-0" />
-              <span className="text-gray-800 font-medium bg-white px-2 py-1 rounded border border-gray-200">
-                {suggestion.replacement}
-              </span>
+            <div className="space-y-2 mb-3">
+              <div className="flex items-start gap-2 text-sm">
+                <span className="text-xs text-gray-500 mt-1 flex-shrink-0">Before:</span>
+                <span className="line-through text-gray-500 bg-gray-100 px-2 py-1 rounded flex-1">
+                  {suggestion.original}
+                </span>
+              </div>
+              <div className="flex items-start gap-2 text-sm">
+                <span className="text-xs text-emerald-600 font-medium mt-1 flex-shrink-0">After:</span>
+                <span className="text-gray-900 font-medium bg-emerald-50 px-2 py-1 rounded border border-emerald-200 flex-1">
+                  {suggestion.replacement}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {suggestion.alternatives && suggestion.alternatives.length > 0 && (
+            <div className="mb-3">
+              <p className="text-xs text-gray-600 font-medium mb-2">Alternative options:</p>
+              <div className="space-y-1">
+                {suggestion.alternatives.slice(0, 3).map((alt, idx) => (
+                  <div
+                    key={idx}
+                    className="text-sm text-gray-700 bg-white px-2 py-1.5 rounded border border-gray-200 hover:border-gray-300 cursor-pointer transition-colors"
+                    onClick={() => {
+                      const modifiedSuggestion = { ...suggestion, replacement: alt };
+                      suggestion.replacement = alt;
+                    }}
+                  >
+                    • {alt}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

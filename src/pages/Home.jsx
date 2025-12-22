@@ -24,19 +24,32 @@ export default function Home() {
     setIsAnalyzing(true);
     try {
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an expert writing assistant. Analyze the following text and provide specific, actionable suggestions for improvement. Focus on:
+        prompt: `You are an expert writing assistant with advanced analytical capabilities. Analyze the following text comprehensively and provide specific, actionable suggestions across multiple dimensions:
 
-1. GRAMMAR: Spelling errors, punctuation, subject-verb agreement, tense consistency
-2. STYLE: Word choice, sentence variety, tone consistency, avoiding clichés
-3. CLARITY: Removing redundancy, simplifying complex sentences, improving flow
+1. **GRAMMAR**: Spelling errors, punctuation, subject-verb agreement, tense consistency, article usage
+2. **STYLE**: Word choice, sentence variety, tone consistency, avoiding clichés, rhythm and flow
+3. **CLARITY**: Removing redundancy, simplifying complex sentences, improving logical flow
+4. **VOCABULARY**: Identify weak or repetitive words and suggest stronger, more precise alternatives based on context. Consider:
+   - Replacing generic words with specific ones (e.g., "good" → "excellent", "effective", "compelling")
+   - Suggesting more impactful synonyms that fit the context
+   - Enhancing technical precision where appropriate
+5. **STRUCTURE**: Suggest alternative sentence structures that improve readability and impact:
+   - Combining short choppy sentences
+   - Breaking up overly long sentences
+   - Varying sentence beginnings
+   - Reordering clauses for better emphasis
+6. **PASSIVE VOICE**: Detect passive voice constructions and convert them to active voice for stronger, more direct writing:
+   - Identify "was/were + past participle" patterns
+   - Suggest active alternatives with clear subjects
 
 For each issue found, provide:
-- type: "grammar", "style", or "clarity"
-- original: the exact problematic text (if applicable)
-- replacement: the suggested correction (if applicable)
-- explanation: a brief, helpful explanation of why this change improves the writing
+- type: "grammar", "style", "clarity", "vocabulary", "structure", or "passive_voice"
+- original: the exact problematic text from the document
+- replacement: the improved version
+- explanation: a clear, educational explanation of why this change improves the writing
+- alternatives: (optional) array of 2-3 alternative suggestions for vocabulary and structure improvements
 
-Be specific and constructive. Only flag real issues, not stylistic preferences.
+Be thorough and analytical. Provide substantive improvements, not just surface-level changes.
 
 TEXT TO ANALYZE:
 """
@@ -52,13 +65,17 @@ ${text}
                 properties: {
                   type: { 
                     type: "string", 
-                    enum: ["grammar", "style", "clarity"] 
+                    enum: ["grammar", "style", "clarity", "vocabulary", "structure", "passive_voice"] 
                   },
                   original: { type: "string" },
                   replacement: { type: "string" },
-                  explanation: { type: "string" }
+                  explanation: { type: "string" },
+                  alternatives: {
+                    type: "array",
+                    items: { type: "string" }
+                  }
                 },
-                required: ["type", "explanation"]
+                required: ["type", "original", "replacement", "explanation"]
               }
             }
           },
