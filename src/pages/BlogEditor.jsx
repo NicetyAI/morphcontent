@@ -41,6 +41,7 @@ import ContentEditingTools from '@/components/blog/ContentEditingTools';
 import OutlineEditor from '@/components/blog/OutlineEditor';
 import BlogKPIPanel from '@/components/blog/BlogKPIPanel';
 import ContentAnalysisDashboard from '@/components/blog/ContentAnalysisDashboard';
+import AdvancedSEOAudit from '@/components/blog/AdvancedSEOAudit';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
@@ -61,6 +62,8 @@ export default function BlogEditor() {
   const [outlineConfirmed, setOutlineConfirmed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+  const [seoTitle, setSeoTitle] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -715,11 +718,21 @@ Return only the content text, no JSON wrapper needed.`,
 
               {/* Content Strategy Dashboard */}
               {Object.keys(sections).length > 0 && (
-                <div className="mb-8">
+                <div className="mb-8 space-y-6">
                   <ContentAnalysisDashboard
                     currentContent={getFullContent()}
                     currentTitle={blogTitle}
                     industry={industry}
+                  />
+                  <AdvancedSEOAudit
+                    content={getFullContent()}
+                    title={seoTitle || blogTitle}
+                    metaDescription={metaDescription}
+                    keywords={params.get('seoKeywords')?.split(',').filter(Boolean) || []}
+                    onOptimize={(updates) => {
+                      if (updates.title) setSeoTitle(updates.title);
+                      if (updates.metaDescription) setMetaDescription(updates.metaDescription);
+                    }}
                   />
                 </div>
               )}

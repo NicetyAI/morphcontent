@@ -32,7 +32,8 @@ import {
   Calendar,
   Loader2,
   Tag,
-  Filter
+  Filter,
+  TrendingUp
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { INDUSTRY_VOICES } from '@/components/blog/IndustryVoices';
