@@ -1,14 +1,14 @@
-import Home from './pages/Home';
-import BlogGenerator from './pages/BlogGenerator';
 import BlogEditor from './pages/BlogEditor';
+import BlogGenerator from './pages/BlogGenerator';
 import ContentLibrary from './pages/ContentLibrary';
+import Home from './pages/Home';
 
 
 export const PAGES = {
-    "Home": Home,
-    "BlogGenerator": BlogGenerator,
     "BlogEditor": BlogEditor,
+    "BlogGenerator": BlogGenerator,
     "ContentLibrary": ContentLibrary,
+    "Home": Home,
 }
 
 export const pagesConfig = {

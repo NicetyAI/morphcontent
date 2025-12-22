@@ -820,11 +820,16 @@ Return only the content text, no JSON wrapper needed.`,
                               }));
                             }}
                           />
-                          {sections[section.id].split('\n\n').map((paragraph, idx) => (
-                            <p key={idx} className="text-gray-700 leading-relaxed mb-4">
-                              {paragraph}
-                            </p>
-                          ))}
+                          {sections[section.id]
+                            .replace(/^##\s+/gm, '')
+                            .replace(/\*\*/g, '')
+                            .replace(/^#\s+/gm, '')
+                            .split('\n\n')
+                            .map((paragraph, idx) => (
+                              <p key={idx} className="text-gray-700 leading-relaxed mb-4">
+                                {paragraph}
+                              </p>
+                            ))}
                         </div>
                       </div>
                     ) : generatingSection === section.id ? (
