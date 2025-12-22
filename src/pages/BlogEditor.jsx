@@ -42,6 +42,7 @@ import OutlineEditor from '@/components/blog/OutlineEditor';
 import BlogKPIPanel from '@/components/blog/BlogKPIPanel';
 import ContentAnalysisDashboard from '@/components/blog/ContentAnalysisDashboard';
 import AdvancedSEOAudit from '@/components/blog/AdvancedSEOAudit';
+import ContentExpander from '@/components/blog/ContentExpander';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
@@ -807,7 +808,18 @@ Return only the content text, no JSON wrapper needed.`,
                         )}
 
                         {/* Section Content */}
-                        <div className="prose prose-gray max-w-none">
+                        <div className="prose prose-gray max-w-none relative">
+                          <ContentExpander
+                            content={sections[section.id]}
+                            sectionTitle={section.title}
+                            blogTitle={blogTitle}
+                            onExpand={(expandedContent) => {
+                              setSections(prev => ({
+                                ...prev,
+                                [section.id]: expandedContent
+                              }));
+                            }}
+                          />
                           {sections[section.id].split('\n\n').map((paragraph, idx) => (
                             <p key={idx} className="text-gray-700 leading-relaxed mb-4">
                               {paragraph}
