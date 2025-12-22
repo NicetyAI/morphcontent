@@ -52,7 +52,7 @@ REQUIREMENTS:
 Return ONLY the expanded version of the text (not the original + expansion, just the expanded replacement text).`;
 
     const message = await anthropic.messages.create({
-      model: "claude-3-5-sonnet-20241022",
+      model: "claude-3-5-sonnet-20240620",
       max_tokens: 1500,
       messages: [
         {
