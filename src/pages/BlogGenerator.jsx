@@ -93,13 +93,21 @@ Make them engaging and click-worthy while being accurate to the topic.`,
     }
   };
 
-  const handleCreateOutline = async () => {
+  const handleCreateOutline = () => {
     if (!blogTitle.trim()) return;
-    setIsCreatingOutline(true);
-    // TODO: Navigate to outline page or generate outline
-    setTimeout(() => {
-      setIsCreatingOutline(false);
-    }, 1000);
+    
+    // Build URL with all settings as query parameters
+    const params = new URLSearchParams({
+      title: blogTitle,
+      audience: targetAudience,
+      tone: writingTone,
+      length: blogLength,
+      voice: voice,
+      wordsPerSection: wordsPerSection,
+      source: contentSource
+    });
+
+    window.location.href = createPageUrl('BlogEditor') + '?' + params.toString();
   };
 
   return (
