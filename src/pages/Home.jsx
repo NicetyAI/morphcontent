@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { PenLine, Trash2 } from 'lucide-react';
@@ -8,6 +8,8 @@ import WritingEditor from '@/components/writing/WritingEditor';
 import WritingStats from '@/components/writing/WritingStats';
 import SuggestionPanel from '@/components/writing/SuggestionPanel';
 import PlagiarismPanel from '@/components/writing/PlagiarismPanel';
+import WritingGoals from '@/components/writing/WritingGoals';
+import GoalsDialog from '@/components/writing/GoalsDialog';
 
 export default function Home() {
   const [text, setText] = useState('');
@@ -17,6 +19,104 @@ export default function Home() {
   const [isCheckingPlagiarism, setIsCheckingPlagiarism] = useState(false);
   const [overallSimilarityScore, setOverallSimilarityScore] = useState(null);
   const [activeTab, setActiveTab] = useState('suggestions');
+  
+  // Goals and tracking
+  const [user, setUser] = useState(null);
+  const [writingGoals, setWritingGoals] = useState(null);
+  const [showGoalsDialog, setShowGoalsDialog] = useState(false);
+  const [sessionStartTime] = useState(Date.now());
+  const [sessionStartWords] = useState(0);
+  const [sessionStats, setSessionStats] = useState({ words: 0, timeMinutes: 0 });
+  const [dailyStats, setDailyStats] = useState({ words: 0, timeMinutes: 0 });
+  const timerRef = useRef(null);
+
+  // Load user and goals
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  // Track session time
+  useEffect(() => {
+    timerRef.current = setInterval(() => {
+      const minutesElapsed = Math.floor((Date.now() - sessionStartTime) / 60000);
+      setSessionStats(prev => ({ ...prev, timeMinutes: minutesElapsed }));
+    }, 10000); // Update every 10 seconds
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [sessionStartTime]);
+
+  // Track word count changes
+  useEffect(() => {
+    const currentWords = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const wordsWritten = Math.max(0, currentWords - sessionStartWords);
+    setSessionStats(prev => ({ ...prev, words: wordsWritten }));
+  }, [text, sessionStartWords]);
+
+  // Save daily stats periodically
+  useEffect(() => {
+    if (!user) return;
+    
+    const saveInterval = setInterval(async () => {
+      await saveDailyStats();
+    }, 60000); // Save every minute
+
+    return () => clearInterval(saveInterval);
+  }, [user, sessionStats]);
+
+  const loadUserData = async () => {
+    try {
+      const currentUser = await base44.auth.me();
+      setUser(currentUser);
+      
+      if (currentUser.writing_goals) {
+        setWritingGoals(currentUser.writing_goals);
+      }
+
+      // Load or initialize daily stats
+      const today = new Date().toISOString().split('T')[0];
+      if (currentUser.daily_stats?.date === today) {
+        setDailyStats({
+          words: currentUser.daily_stats.words_written || 0,
+          timeMinutes: currentUser.daily_stats.time_spent_minutes || 0
+        });
+      } else {
+        // New day, reset stats
+        setDailyStats({ words: 0, timeMinutes: 0 });
+      }
+    } catch (error) {
+      console.error('Failed to load user data:', error);
+    }
+  };
+
+  const saveDailyStats = async () => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      await base44.auth.updateMe({
+        daily_stats: {
+          date: today,
+          words_written: dailyStats.words + sessionStats.words,
+          time_spent_minutes: dailyStats.timeMinutes + sessionStats.timeMinutes
+        }
+      });
+    } catch (error) {
+      console.error('Failed to save daily stats:', error);
+    }
+  };
+
+  const handleSaveGoals = async (goals) => {
+    try {
+      await base44.auth.updateMe({
+        writing_goals: goals
+      });
+      setWritingGoals(goals);
+    } catch (error) {
+      console.error('Failed to save goals:', error);
+    }
+  };
 
   const analyzeText = async () => {
     if (!text.trim() || text.trim().length < 10) return;
@@ -228,6 +328,10 @@ Provide only the rephrased version, nothing else.`,
     setOverallSimilarityScore(null);
   };
 
+  // Combined stats for display
+  const totalDailyWords = dailyStats.words + sessionStats.words;
+  const totalDailyTime = dailyStats.timeMinutes + sessionStats.timeMinutes;
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white">
       {/* Header */}
@@ -266,12 +370,33 @@ Provide only the rephrased version, nothing else.`,
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-3"
+            className="lg:col-span-3 space-y-6"
           >
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 h-full flex flex-col">
+            {/* Writing Goals */}
+            {writingGoals && (
+              <WritingGoals
+                goals={writingGoals}
+                sessionStats={sessionStats}
+                dailyStats={{ words: totalDailyWords, timeMinutes: totalDailyTime }}
+                onConfigureGoals={() => setShowGoalsDialog(true)}
+              />
+            )}
+
+            {/* Editor Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col min-h-[500px]">
               {/* Stats Bar */}
-              <div className="mb-6 pb-4 border-b border-gray-100">
+              <div className="mb-6 pb-4 border-b border-gray-100 flex items-center justify-between">
                 <WritingStats text={text} />
+                {!writingGoals && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowGoalsDialog(true)}
+                    className="text-xs"
+                  >
+                    Set Goals
+                  </Button>
+                )}
               </div>
 
               {/* Editor */}
@@ -347,6 +472,14 @@ Provide only the rephrased version, nothing else.`,
           </p>
         </div>
       </footer>
+
+      {/* Goals Configuration Dialog */}
+      <GoalsDialog
+        open={showGoalsDialog}
+        onClose={() => setShowGoalsDialog(false)}
+        currentGoals={writingGoals}
+        onSave={handleSaveGoals}
+      />
     </div>
   );
 }
