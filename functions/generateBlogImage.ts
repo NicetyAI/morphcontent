@@ -46,14 +46,14 @@ Deno.serve(async (req) => {
       throw new Error(`No task ID returned from API. Response: ${JSON.stringify(taskData)}`);
     }
 
-    // Poll for the result (max 60 seconds)
+    // Poll for the result (max 90 seconds)
     let attempts = 0;
-    const maxAttempts = 30;
+    const maxAttempts = 45;
     
     while (attempts < maxAttempts) {
       await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds between polls
       
-      const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/getTask/${taskId}`, {
+      const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/query/${taskId}`, {
         headers: {
           'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
         }
