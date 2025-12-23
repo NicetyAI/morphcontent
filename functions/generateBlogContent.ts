@@ -25,7 +25,7 @@ CORE DIRECTIVE: Create professional blog posts that demonstrate deep industry kn
 MANDATORY CONTENT STRUCTURE:
 - Compelling Headline (6-12 words, industry-appropriate, includes primary keyword)
 - Engaging Introduction (150-200 words with hook, problem/opportunity, value preview)
-- Minimum 7 Comprehensive Sections with rich, benefit-driven titles
+- Minimum 5 Comprehensive Sections with rich, benefit-driven titles
 - Powerful Conclusion (100-150 words with synthesis and clear CTA)
 
 SECTION REQUIREMENTS:
@@ -48,7 +48,7 @@ CONTENT QUALITY STANDARDS:
 
 PROHIBITED:
 ❌ Generic section titles
-❌ Fewer than 7 sections
+❌ Fewer than 5 sections
 ❌ Surface-level content without depth
 ❌ Overly promotional content
 ❌ Inappropriate tone for industry
