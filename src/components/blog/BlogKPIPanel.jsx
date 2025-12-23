@@ -20,11 +20,12 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 
-export default function BlogKPIPanel({ content, sectionTitle }) {
+export default function BlogKPIPanel({ content, sectionTitle, onApplySuggestion }) {
   const [kpis, setKpis] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showReadabilitySuggestions, setShowReadabilitySuggestions] = useState(false);
   const [showSEOSuggestions, setShowSEOSuggestions] = useState(false);
+  const [applyingIndex, setApplyingIndex] = useState(null);
 
   useEffect(() => {
     if (content) {
@@ -59,6 +60,32 @@ export default function BlogKPIPanel({ content, sectionTitle }) {
     if (score >= 80) return 'Excellent';
     if (score >= 60) return 'Good';
     return 'Needs Work';
+  };
+
+  const handleApplySuggestion = async (suggestion, type, index) => {
+    if (!onApplySuggestion) return;
+    
+    setApplyingIndex(`${type}-${index}`);
+    try {
+      await onApplySuggestion(suggestion, type);
+      
+      // Remove the applied suggestion from the list
+      if (type === 'readability') {
+        setKpis(prev => ({
+          ...prev,
+          readability_suggestions: prev.readability_suggestions.filter((_, i) => i !== index)
+        }));
+      } else if (type === 'seo') {
+        setKpis(prev => ({
+          ...prev,
+          seo_recommendations: prev.seo_recommendations.filter((_, i) => i !== index)
+        }));
+      }
+    } catch (error) {
+      console.error('Failed to apply suggestion:', error);
+    } finally {
+      setApplyingIndex(null);
+    }
   };
 
   if (!content || content.length < 50) {
@@ -186,9 +213,24 @@ export default function BlogKPIPanel({ content, sectionTitle }) {
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3 space-y-2">
             {kpis.readability_suggestions.map((suggestion, idx) => (
-              <div key={idx} className="flex items-start gap-2 bg-white rounded p-2 border border-blue-100">
+              <div key={idx} className="flex items-start gap-2 bg-white rounded p-3 border border-blue-100 hover:border-blue-200 transition-colors group">
                 <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-gray-700 leading-relaxed">{suggestion}</p>
+                <div className="flex-1">
+                  <p className="text-xs text-gray-700 leading-relaxed">{suggestion}</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleApplySuggestion(suggestion, 'readability', idx)}
+                  disabled={applyingIndex === `readability-${idx}`}
+                  className="h-6 px-2 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  {applyingIndex === `readability-${idx}` ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    'Apply'
+                  )}
+                </Button>
               </div>
             ))}
           </CollapsibleContent>
@@ -215,9 +257,24 @@ export default function BlogKPIPanel({ content, sectionTitle }) {
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3 space-y-3">
             {kpis.seo_recommendations.map((recommendation, idx) => (
-              <div key={idx} className="flex items-start gap-2 bg-white rounded p-2 border border-green-100">
+              <div key={idx} className="flex items-start gap-2 bg-white rounded p-3 border border-green-100 hover:border-green-200 transition-colors group">
                 <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-gray-700 leading-relaxed">{recommendation}</p>
+                <div className="flex-1">
+                  <p className="text-xs text-gray-700 leading-relaxed">{recommendation}</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleApplySuggestion(recommendation, 'seo', idx)}
+                  disabled={applyingIndex === `seo-${idx}`}
+                  className="h-6 px-2 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  {applyingIndex === `seo-${idx}` ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    'Apply'
+                  )}
+                </Button>
               </div>
             ))}
             

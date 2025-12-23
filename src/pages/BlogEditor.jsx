@@ -781,6 +781,21 @@ Return only the content text, no JSON wrapper needed.`,
                         <BlogKPIPanel
                           content={sections[section.id]}
                           sectionTitle={section.title}
+                          onApplySuggestion={async (suggestion, type) => {
+                            // Use AI to apply the suggestion to the content
+                            const { data: result } = await base44.functions.invoke('applySuggestionToContent', {
+                              content: sections[section.id],
+                              suggestion: suggestion,
+                              suggestionType: type
+                            });
+
+                            if (result.updated_content) {
+                              setSections(prev => ({
+                                ...prev,
+                                [section.id]: result.updated_content
+                              }));
+                            }
+                          }}
                         />
 
                         {/* Content Editing Tools */}
