@@ -12,6 +12,7 @@ import SuggestionPanel from '@/components/writing/SuggestionPanel';
 import PlagiarismPanel from '@/components/writing/PlagiarismPanel';
 import WritingGoals from '@/components/writing/WritingGoals';
 import GoalsDialog from '@/components/writing/GoalsDialog';
+import ContentTransformTools from '@/components/writing/ContentTransformTools';
 
 export default function Home() {
   const [text, setText] = useState('');
@@ -21,6 +22,7 @@ export default function Home() {
   const [isCheckingPlagiarism, setIsCheckingPlagiarism] = useState(false);
   const [overallSimilarityScore, setOverallSimilarityScore] = useState(null);
   const [activeTab, setActiveTab] = useState('suggestions');
+  const [selectedText, setSelectedText] = useState('');
   
   // Goals and tracking
   const [user, setUser] = useState(null);
@@ -330,6 +332,17 @@ Provide only the rephrased version, nothing else.`,
     setOverallSimilarityScore(null);
   };
 
+  const handleTextSelection = () => {
+    const selection = window.getSelection();
+    const selected = selection.toString().trim();
+    setSelectedText(selected);
+  };
+
+  const handleApplyTransform = (transformedText, originalText) => {
+    const newText = text.replace(originalText, transformedText);
+    setText(newText);
+  };
+
   // Combined stats for display
   const totalDailyWords = dailyStats.words + sessionStats.words;
   const totalDailyTime = dailyStats.timeMinutes + sessionStats.timeMinutes;
@@ -416,7 +429,7 @@ Provide only the rephrased version, nothing else.`,
               </div>
 
               {/* Editor */}
-              <div className="flex-1">
+              <div className="flex-1" onMouseUp={handleTextSelection}>
                 <WritingEditor
                   text={text}
                   onChange={setText}
@@ -433,7 +446,12 @@ Provide only the rephrased version, nothing else.`,
             transition={{ duration: 0.5, delay: 0.1 }}
             className="lg:col-span-2"
           >
-            <div className="h-full lg:sticky lg:top-24">
+            <div className="h-full lg:sticky lg:top-24 space-y-4">
+              <ContentTransformTools
+                selectedText={selectedText}
+                onApplyTransform={handleApplyTransform}
+              />
+
               <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
                 <TabsList className="grid w-full grid-cols-2 mb-4">
                   <TabsTrigger value="suggestions" className="relative">
