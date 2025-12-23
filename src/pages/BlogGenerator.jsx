@@ -139,9 +139,9 @@ You MUST return valid JSON with this exact structure:
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100">
+      <div className="glass-strong border-b border-gray-100">
         <div className="max-w-4xl mx-auto px-6 py-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">AI Blog Writer</h1>
           <p className="text-gray-500 text-lg">Easily create in-depth blog posts for any topic</p>
@@ -171,12 +171,12 @@ You MUST return valid JSON with this exact structure:
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 space-y-8"
+          className="frosted-panel rounded-2xl p-8 space-y-8"
         >
           {/* Step 1: Blog Title */}
           <div className="space-y-4">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold">
+              <div className="w-8 h-8 rounded-full accent-gradient text-white flex items-center justify-center font-semibold shadow-glass">
                 1
               </div>
               <h2 className="text-xl font-semibold text-gray-900">Enter Blog Title</h2>

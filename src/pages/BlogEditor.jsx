@@ -554,9 +554,9 @@ Return only the content text, no JSON wrapper needed.`,
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-20">
+      <header className="glass-strong border-b border-gray-200 sticky top-0 z-20">
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link to={createPageUrl('BlogGenerator')}>
@@ -612,7 +612,7 @@ Return only the content text, no JSON wrapper needed.`,
           <motion.aside
             initial={{ x: -300 }}
             animate={{ x: 0 }}
-            className="w-80 bg-white border-r border-gray-200 flex flex-col"
+            className="w-80 glass border-r border-gray-200 flex flex-col"
           >
             <div className="p-4 border-b border-gray-200 flex items-center justify-between">
               <button
@@ -695,7 +695,7 @@ Return only the content text, no JSON wrapper needed.`,
         {!showOutline && (
           <button
             onClick={() => setShowOutline(true)}
-            className="fixed left-0 top-1/2 -translate-y-1/2 bg-white border border-gray-200 rounded-r-lg p-2 shadow-lg hover:bg-gray-50 z-10"
+            className="fixed left-0 top-1/2 -translate-y-1/2 glass border border-gray-200 rounded-r-lg p-2 shadow-glass hover:bg-gray-50 z-10"
           >
             <ChevronRight className="w-5 h-5 text-gray-600" />
           </button>
@@ -758,7 +758,7 @@ Return only the content text, no JSON wrapper needed.`,
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="bg-white rounded-lg border border-gray-200 p-8"
+                    className="frosted-panel rounded-lg p-8"
                   >
                     <h3 className="text-2xl font-bold text-gray-900 mb-6">
                       {section.title}

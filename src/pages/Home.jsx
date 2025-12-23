@@ -335,13 +335,13 @@ Provide only the rephrased version, nothing else.`,
   const totalDailyTime = dailyStats.timeMinutes + sessionStats.timeMinutes;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="border-b border-gray-100 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b border-gray-100 glass-strong sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-200">
+              <div className="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center shadow-lg shadow-glass">
                 <PenLine className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -399,7 +399,7 @@ Provide only the rephrased version, nothing else.`,
             )}
 
             {/* Editor Card */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col min-h-[500px]">
+            <div className="frosted-panel rounded-2xl p-8 flex flex-col min-h-[500px]">
               {/* Stats Bar */}
               <div className="mb-6 pb-4 border-b border-gray-100 flex items-center justify-between">
                 <WritingStats text={text} />
