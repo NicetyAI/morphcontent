@@ -39,6 +39,7 @@ import { createPageUrl } from '@/utils';
 import ImageGenerator from '@/components/blog/ImageGenerator';
 import ExportDialog from '@/components/blog/ExportDialog';
 import RevisionTools from '@/components/blog/RevisionTools';
+import BlogPreview from '@/components/blog/BlogPreview';
 import ContentEditingTools from '@/components/blog/ContentEditingTools';
 import OutlineEditor from '@/components/blog/OutlineEditor';
 import BlogKPIPanel from '@/components/blog/BlogKPIPanel';
@@ -62,6 +63,7 @@ export default function BlogEditor() {
   const [uploadingImage, setUploadingImage] = useState(null);
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [revisingSection, setRevisingSection] = useState(null);
   const [outlineConfirmed, setOutlineConfirmed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -582,6 +584,15 @@ Return only the content text, no JSON wrapper needed.`,
             <Button 
               variant="outline" 
               className="gap-2"
+              onClick={() => setShowPreview(true)}
+              disabled={outline.length === 0 || Object.keys(sections).length === 0}
+            >
+              <Eye className="w-4 h-4" />
+              Preview
+            </Button>
+            <Button 
+              variant="outline" 
+              className="gap-2"
               onClick={handleSaveToLibrary}
               disabled={outline.length === 0 || Object.keys(sections).length === 0 || isSaving}
             >
@@ -918,6 +929,16 @@ Return only the content text, no JSON wrapper needed.`,
         onExport={handleExport}
         isExporting={isExporting}
       />
-    </div>
-  );
-}
+
+      {/* Preview Dialog */}
+      <BlogPreview
+        open={showPreview}
+        onClose={() => setShowPreview(false)}
+        title={blogTitle}
+        outline={outline}
+        sections={sections}
+        sectionImages={sectionImages}
+      />
+      </div>
+      );
+      }
