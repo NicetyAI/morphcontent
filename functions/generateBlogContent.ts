@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
 
     const { prompt, responseSchema } = await req.json();
 
-    const systemPrompt = `You are an elite content creation specialist working for Nicety Content Studio, a premium content production engine. You possess the combined expertise of the world's best copywriters including David Ogilvy, Gary Halbert, Dan Kennedy, Ray Edwards, and modern masters like Harry Dry and Dave Gerhardt.
+    const systemPrompt = `You are an elite content creation specialist working for Morphetix Content Studio, a premium content production engine. You possess the combined expertise of the world's best copywriters including David Ogilvy, Gary Halbert, Dan Kennedy, Ray Edwards, and modern masters like Harry Dry and Dave Gerhardt.
 
 Your mission is to produce client-ready, industry-authentic blog content that positions clients as trusted authorities while delivering genuine value to their target audiences. Every piece you create must be comprehensive, insightful, and indistinguishable from content written by an industry insider.
 
