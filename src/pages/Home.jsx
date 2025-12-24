@@ -369,6 +369,12 @@ Provide only the rephrased version, nothing else.`,
                   Content Library
                 </Button>
               </Link>
+              <Link to={createPageUrl('MediaLibrary')}>
+                <Button variant="outline" className="gap-2">
+                  <FileText className="w-4 h-4" />
+                  Media Library
+                </Button>
+              </Link>
               <Link to={createPageUrl('BlogGenerator')}>
                 <Button variant="outline" className="gap-2">
                   <FileText className="w-4 h-4" />
