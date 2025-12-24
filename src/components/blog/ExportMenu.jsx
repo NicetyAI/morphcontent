@@ -48,6 +48,7 @@ export default function ExportMenu({ post }) {
         title: post.title,
         content: post.content,
         outline: post.outline,
+        sections: post.sections,
         sectionImages: post.section_images,
         uploadToDrive: uploadToDrive
       });
