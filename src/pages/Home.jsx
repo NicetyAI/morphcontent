@@ -358,7 +358,7 @@ Provide only the rephrased version, nothing else.`,
                 <PenLine className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-semibold text-gray-900 tracking-tight">WriteFlow</h1>
+                <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Morph Content</h1>
                 <p className="text-xs text-gray-500">AI Writing Assistant</p>
               </div>
             </div>
