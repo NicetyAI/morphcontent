@@ -46,6 +46,7 @@ import BlogKPIPanel from '@/components/blog/BlogKPIPanel';
 import ContentAnalysisDashboard from '@/components/blog/ContentAnalysisDashboard';
 import AdvancedSEOAudit from '@/components/blog/AdvancedSEOAudit';
 import ContentExpander from '@/components/blog/ContentExpander';
+import SEOAnalysisPanel from '@/components/blog/SEOAnalysisPanel';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
@@ -70,6 +71,7 @@ export default function BlogEditor() {
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [seoTitle, setSeoTitle] = useState('');
   const [metaDescription, setMetaDescription] = useState('');
+  const [showSEOPanel, setShowSEOPanel] = useState(false);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -684,6 +686,15 @@ Return only the content text, no JSON wrapper needed.`,
             </Button>
             <Button 
               variant="outline" 
+              className="gap-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+              onClick={() => setShowSEOPanel(!showSEOPanel)}
+              disabled={outline.length === 0 || Object.keys(sections).length === 0}
+            >
+              <Sparkles className="w-4 h-4" />
+              SEO Analysis
+            </Button>
+            <Button 
+              variant="outline" 
               className="gap-2"
               onClick={handleSaveToLibrary}
               disabled={outline.length === 0 || Object.keys(sections).length === 0 || isSaving}
@@ -832,6 +843,20 @@ Return only the content text, no JSON wrapper needed.`,
                   {isGeneratingAll ? 'Generating...' : 'Generate All'}
                 </Button>
               </div>
+
+              {/* SEO Analysis Panel */}
+              {showSEOPanel && Object.keys(sections).length > 0 && (
+                <div className="mb-8">
+                  <SEOAnalysisPanel
+                    post={{
+                      title: blogTitle,
+                      content: getFullContent(),
+                      seo_keywords: params.get('seoKeywords')?.split(',').filter(Boolean) || []
+                    }}
+                    allPosts={[]}
+                  />
+                </div>
+              )}
 
               {/* Content Strategy Dashboard */}
               {Object.keys(sections).length > 0 && (

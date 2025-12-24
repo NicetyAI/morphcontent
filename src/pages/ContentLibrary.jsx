@@ -35,12 +35,14 @@ import {
   Filter,
   TrendingUp,
   History,
-  Edit
+  Edit,
+  Sparkles
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { INDUSTRY_VOICES } from '@/components/blog/IndustryVoices';
 import VersionHistory from '@/components/blog/VersionHistory';
 import ExportMenu from '@/components/blog/ExportMenu';
+import SEOAnalysisPanel from '@/components/blog/SEOAnalysisPanel';
 
 export default function ContentLibrary() {
   const queryClient = useQueryClient();
@@ -50,6 +52,8 @@ export default function ContentLibrary() {
   const [showPreview, setShowPreview] = useState(false);
   const [showVersionHistory, setShowVersionHistory] = useState(false);
   const [versionHistoryPostId, setVersionHistoryPostId] = useState(null);
+  const [showSEOAnalysis, setShowSEOAnalysis] = useState(false);
+  const [seoAnalysisPost, setSeoAnalysisPost] = useState(null);
 
   const { data: posts, isLoading } = useQuery({
     queryKey: ['savedBlogPosts'],
@@ -276,6 +280,18 @@ export default function ContentLibrary() {
                       </Button>
                     </div>
                     <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSeoAnalysisPost(post);
+                          setShowSEOAnalysis(true);
+                        }}
+                        className="flex-1 gap-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        SEO
+                      </Button>
                       <ExportMenu post={post} />
                       <Button
                         size="sm"
@@ -284,10 +300,9 @@ export default function ContentLibrary() {
                           setVersionHistoryPostId(post.id);
                           setShowVersionHistory(true);
                         }}
-                        className="flex-1 gap-2"
+                        className="gap-2"
                       >
                         <History className="w-3 h-3" />
-                        History
                       </Button>
                       <Button
                         size="sm"
@@ -312,6 +327,28 @@ export default function ContentLibrary() {
           </div>
         )}
       </div>
+
+      {/* SEO Analysis Dialog */}
+      <Dialog open={showSEOAnalysis} onOpenChange={setShowSEOAnalysis}>
+        <DialogContent className="max-w-4xl max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-indigo-600" />
+              SEO Analysis - {seoAnalysisPost?.title}
+            </DialogTitle>
+            <DialogDescription>
+              AI-powered SEO insights with real-time SERP data
+            </DialogDescription>
+          </DialogHeader>
+          
+          {seoAnalysisPost && (
+            <SEOAnalysisPanel
+              post={seoAnalysisPost}
+              allPosts={posts}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Version History */}
       <VersionHistory
