@@ -36,7 +36,7 @@ import {
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import ImageGenerator from '@/components/blog/ImageGenerator';
+import ImageGeneratorAdvanced from '@/components/blog/ImageGeneratorAdvanced';
 import ExportDialog from '@/components/blog/ExportDialog';
 import RevisionTools from '@/components/blog/RevisionTools';
 import BlogPreview from '@/components/blog/BlogPreview';
@@ -280,38 +280,42 @@ Return only the content text, no JSON wrapper needed.`,
     setIsGeneratingAll(false);
   };
 
-  const generateImage = async (sectionId, sectionTitle, sectionContent, imageStyle = 'professional', aspectRatio = '16:9') => {
+  const generateImage = async (sectionId, sectionTitle, sectionContent, imageStyle = 'professional', aspectRatio = '16:9', customPrompt = null) => {
     setGeneratingImage(sectionId);
     try {
-      // First, generate a detailed image prompt following professional standards
-      const { data: promptData } = await base44.functions.invoke('generateDetailedImagePrompt', {
-        sectionTitle: sectionTitle,
-        sectionContent: sectionContent.substring(0, 800),
-        imageStyle: imageStyle
-      });
+      let finalPrompt = customPrompt;
 
-      const response = await base44.functions.invoke('generateBlogImage', {
-        prompt: promptData.detailed_prompt,
-        aspectRatio: aspectRatio
-      });
-
-      // The response structure is { data: { url: "..." } }
-      const imageUrl = response.data?.url;
-      
-      if (!imageUrl) {
-        console.error('No image URL in response:', response);
-        throw new Error('Failed to get image URL from response');
+      // If no custom prompt provided, generate one
+      if (!finalPrompt) {
+        const { data: promptData } = await base44.functions.invoke('generateDetailedImagePrompt', {
+          sectionTitle: sectionTitle,
+          sectionContent: sectionContent.substring(0, 800),
+          imageStyle: imageStyle,
+          blogTitle: blogTitle
+        });
+        finalPrompt = promptData.detailed_prompt;
       }
 
-      setSectionImages(prev => ({
-        ...prev,
-        [sectionId]: imageUrl
-      }));
+      // Start image generation (returns immediately with taskId)
+      const response = await base44.functions.invoke('generateBlogImage', {
+        prompt: finalPrompt,
+        aspectRatio: aspectRatio,
+        blogPostId: params.get('loadedPostId') || null
+      });
 
+      // Save the task info for tracking
       setSectionImagePrompts(prev => ({
         ...prev,
-        [sectionId]: promptData.detailed_prompt
+        [sectionId]: {
+          prompt: finalPrompt,
+          taskId: response.data.taskId,
+          mediaImageId: response.data.mediaImageId,
+          status: 'pending'
+        }
       }));
+
+      // Show success message
+      alert('Image generation started! Check Media Library to see when it\'s ready.');
     } catch (error) {
       console.error('Failed to generate image:', error);
       alert(`Image generation failed: ${error.message}`);
@@ -1005,8 +1009,11 @@ Return only the content text, no JSON wrapper needed.`,
                             )}
                           </div>
                         ) : (
-                          <ImageGenerator
-                            onGenerate={(style, ratio) => generateImage(section.id, section.title, sections[section.id], style, ratio)}
+                          <ImageGeneratorAdvanced
+                            sectionTitle={section.title}
+                            sectionContent={sections[section.id]}
+                            blogTitle={blogTitle}
+                            onGenerate={(style, ratio, customPrompt) => generateImage(section.id, section.title, sections[section.id], style, ratio, customPrompt)}
                             onUpload={(file) => uploadImage(section.id, file)}
                             isGenerating={generatingImage === section.id}
                             isUploading={uploadingImage === section.id}
