@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { prompt, aspectRatio = '16:9' } = await req.json();
+    const { prompt, aspectRatio = '16:9', blogPostId = null } = await req.json();
 
     // Create the image generation task
     const response = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
@@ -37,7 +37,6 @@ Deno.serve(async (req) => {
     const taskData = await response.json();
     let taskId = taskData.data?.taskId || taskData.data?.id || taskData.id || taskData.task_id || taskData.taskId;
     
-    // Handle case where taskId might be in nested data
     if (!taskId && taskData.data) {
       taskId = taskData.data.taskId || taskData.data.recordId;
     }
@@ -46,45 +45,22 @@ Deno.serve(async (req) => {
       throw new Error(`No task ID returned from API. Response: ${JSON.stringify(taskData)}`);
     }
 
-    // Poll for the result (max 90 seconds)
-    let attempts = 0;
-    const maxAttempts = 45;
-    
-    while (attempts < maxAttempts) {
-      await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds between polls
-      
-      const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/query/${taskId}`, {
-        headers: {
-          'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
-        }
-      });
+    // Save to MediaImage entity with pending status
+    const mediaImage = await base44.asServiceRole.entities.MediaImage.create({
+      prompt: prompt,
+      aspect_ratio: aspectRatio,
+      task_id: taskId,
+      status: 'pending',
+      blog_post_id: blogPostId
+    });
 
-      if (statusResponse.ok) {
-        const statusData = await statusResponse.json();
-        console.log(`Poll ${attempts}: Status response:`, JSON.stringify(statusData));
-        
-        const status = statusData.data?.status || statusData.status;
-        
-        if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
-          const imageUrl = statusData.data?.output?.url || 
-                          statusData.data?.output || 
-                          statusData.data?.imageUrl ||
-                          statusData.data?.result?.url ||
-                          statusData.output?.url || 
-                          statusData.output ||
-                          statusData.imageUrl;
-          if (imageUrl) {
-            return Response.json({ url: imageUrl });
-          }
-        } else if (status === 'failed' || status === 'error' || status === 'FAILED' || status === 'ERROR') {
-          throw new Error(`Image generation failed: ${JSON.stringify(statusData)}`);
-        }
-      }
-      
-      attempts++;
-    }
-
-    throw new Error('Image generation timed out');
+    // Return immediately with task info
+    return Response.json({ 
+      taskId: taskId,
+      mediaImageId: mediaImage.id,
+      status: 'pending',
+      message: 'Image generation started. Check Media Library for updates.'
+    });
   } catch (error) {
     console.error('Image generation error:', error);
     return Response.json({ error: error.message }, { status: 500 });

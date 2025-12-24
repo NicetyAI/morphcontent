@@ -1,0 +1,87 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { mediaImageId } = await req.json();
+
+    // Get the media image record
+    const mediaImages = await base44.asServiceRole.entities.MediaImage.filter({ id: mediaImageId });
+    const mediaImage = mediaImages[0];
+
+    if (!mediaImage) {
+      return Response.json({ error: 'Media image not found' }, { status: 404 });
+    }
+
+    // If already completed or failed, return current status
+    if (mediaImage.status === 'completed' || mediaImage.status === 'failed') {
+      return Response.json({ 
+        status: mediaImage.status,
+        image_url: mediaImage.image_url,
+        error_message: mediaImage.error_message
+      });
+    }
+
+    // Check status with KIE API
+    const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/query/${mediaImage.task_id}`, {
+      headers: {
+        'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
+      }
+    });
+
+    if (!statusResponse.ok) {
+      throw new Error('Failed to check image status');
+    }
+
+    const statusData = await statusResponse.json();
+    const status = statusData.data?.status || statusData.status;
+    
+    if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
+      const imageUrl = statusData.data?.output?.url || 
+                      statusData.data?.output || 
+                      statusData.data?.imageUrl ||
+                      statusData.data?.result?.url ||
+                      statusData.output?.url || 
+                      statusData.output ||
+                      statusData.imageUrl;
+      
+      if (imageUrl) {
+        // Update the media image record
+        await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
+          status: 'completed',
+          image_url: imageUrl
+        });
+        
+        return Response.json({ 
+          status: 'completed',
+          image_url: imageUrl
+        });
+      }
+    } else if (status === 'failed' || status === 'error' || status === 'FAILED' || status === 'ERROR') {
+      // Update as failed
+      await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
+        status: 'failed',
+        error_message: JSON.stringify(statusData)
+      });
+      
+      return Response.json({ 
+        status: 'failed',
+        error_message: 'Image generation failed'
+      });
+    }
+
+    // Still pending
+    return Response.json({ 
+      status: 'pending'
+    });
+  } catch (error) {
+    console.error('Check image status error:', error);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
