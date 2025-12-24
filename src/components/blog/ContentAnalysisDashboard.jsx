@@ -159,7 +159,7 @@ export default function ContentAnalysisDashboard({
                 <div className="space-y-4">
                   {topicClusters.clusters?.map((cluster, idx) => (
                     <div key={idx} className="bg-purple-50 rounded p-3 border border-purple-200">
-                      <p className="font-semibold text-purple-900 mb-2">{cluster.pillar_topic}</p>
+                      <p className="font-semibold text-black mb-2">{cluster.pillar_topic}</p>
                       <div className="space-y-1">
                         {cluster.subtopics.map((subtopic, subIdx) => (
                           <p key={subIdx} className="text-sm text-black pl-4">• {subtopic}</p>
