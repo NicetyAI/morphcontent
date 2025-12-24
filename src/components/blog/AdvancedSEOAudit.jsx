@@ -274,11 +274,11 @@ export default function AdvancedSEOAudit({
               <div className="flex items-center gap-3">
                 <TrendingUp className="w-5 h-5 text-purple-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-gray-900">Keyword Difficulty & Volume</p>
-                  <p className="text-xs text-gray-900">Search metrics and competition analysis</p>
+                  <p className="font-semibold" style={{color: '#000000'}}>Keyword Difficulty & Volume</p>
+                  <p className="text-xs" style={{color: '#000000'}}>Search metrics and competition analysis</p>
                 </div>
               </div>
-              {showKeywords ? <ChevronUp className="w-4 h-4 text-gray-900" /> : <ChevronDown className="w-4 h-4 text-gray-900" />}
+              {showKeywords ? <ChevronUp className="w-4 h-4" style={{color: '#000000'}} /> : <ChevronDown className="w-4 h-4" style={{color: '#000000'}} />}
             </CollapsibleTrigger>
             <CollapsibleContent className="p-4 pt-0 border-t border-purple-100">
               <div className="space-y-3">
@@ -306,26 +306,26 @@ export default function AdvancedSEOAudit({
                   <div className="space-y-3 mt-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div className={`rounded-lg p-3 border-2 ${getScoreBg(100 - keywordMetrics.difficulty)}`}>
-                        <p className="text-xs text-gray-600 mb-1">Difficulty</p>
-                        <p className="text-2xl font-bold text-gray-900">{keywordMetrics.difficulty}/100</p>
-                        <p className="text-xs text-gray-500 mt-1">{keywordMetrics.difficulty_label}</p>
+                        <p className="text-xs mb-1" style={{color: '#000000'}}>Difficulty</p>
+                        <p className="text-2xl font-bold" style={{color: '#000000'}}>{keywordMetrics.difficulty}/100</p>
+                        <p className="text-xs mt-1" style={{color: '#000000'}}>{keywordMetrics.difficulty_label}</p>
                       </div>
                       <div className="bg-blue-50 rounded-lg p-3 border-2 border-blue-200">
-                        <p className="text-xs text-gray-600 mb-1">Search Volume</p>
-                        <p className="text-2xl font-bold text-gray-900">{keywordMetrics.search_volume}</p>
-                        <p className="text-xs text-gray-500 mt-1">monthly searches</p>
+                        <p className="text-xs mb-1" style={{color: '#000000'}}>Search Volume</p>
+                        <p className="text-2xl font-bold" style={{color: '#000000'}}>{keywordMetrics.search_volume}</p>
+                        <p className="text-xs mt-1" style={{color: '#000000'}}>monthly searches</p>
                       </div>
                     </div>
                     <div className="bg-white rounded-lg p-3 border border-gray-200">
-                      <p className="text-xs font-semibold text-gray-900 mb-2">Current Usage</p>
-                      <p className="text-sm text-gray-700">{keywordMetrics.current_usage}</p>
+                      <p className="text-xs font-semibold mb-2" style={{color: '#000000'}}>Current Usage</p>
+                      <p className="text-sm" style={{color: '#000000'}}>{keywordMetrics.current_usage}</p>
                     </div>
                     {keywordMetrics.related_keywords?.length > 0 && (
                       <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                        <p className="text-xs font-semibold text-purple-900 mb-2">Related Keywords</p>
+                        <p className="text-xs font-semibold mb-2" style={{color: '#000000'}}>Related Keywords</p>
                         <div className="flex flex-wrap gap-1">
                           {keywordMetrics.related_keywords.map((kw, i) => (
-                            <span key={i} className="text-xs bg-white px-2 py-1 rounded border border-purple-200">
+                            <span key={i} className="text-xs bg-white px-2 py-1 rounded border border-purple-200" style={{color: '#000000'}}>
                               {kw}
                             </span>
                           ))}

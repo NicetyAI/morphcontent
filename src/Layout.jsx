@@ -76,16 +76,14 @@ export default function Layout({ children, currentPageName }) {
           opacity: 0.3;
         }
 
-        /* Ensure text is visible on blue backgrounds */
-        .bg-blue-600, .bg-blue-500, .bg-blue-700 {
+        /* Ensure text is visible on dark blue backgrounds only */
+        .bg-blue-600, .bg-blue-500, .bg-blue-700,
+        .bg-indigo-600, .bg-purple-600 {
           color: white !important;
         }
 
-        [class*="bg-blue-"] {
-          color: white !important;
-        }
-
-        .bg-indigo-600 *, .bg-blue-600 *, .bg-blue-500 *, .bg-blue-700 * {
+        .bg-blue-600 *, .bg-blue-500 *, .bg-blue-700 *,
+        .bg-indigo-600 *, .bg-purple-600 * {
           color: white !important;
         }
 
