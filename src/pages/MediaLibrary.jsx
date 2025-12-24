@@ -173,13 +173,15 @@ export default function MediaLibrary() {
                   onChange={handleUpload}
                   className="hidden"
                 />
-                <Button variant="outline" className="gap-2" disabled={uploadMutation.isPending}>
-                  {uploadMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Upload className="w-4 h-4" />
-                  )}
-                  Upload Image
+                <Button variant="outline" className="gap-2" disabled={uploadMutation.isPending} asChild>
+                  <span>
+                    {uploadMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    Upload Image
+                  </span>
                 </Button>
               </label>
               <Link to={createPageUrl('BlogGenerator')}>
