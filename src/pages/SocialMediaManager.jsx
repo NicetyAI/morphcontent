@@ -81,6 +81,7 @@ export default function SocialMediaManager() {
   const [variations, setVariations] = useState([]);
   const [selectedVariation, setSelectedVariation] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [showTrending, setShowTrending] = useState(false);
 
   const handleGenerate = async () => {
     if (!topic) return;
@@ -200,7 +201,17 @@ export default function SocialMediaManager() {
             </div>
 
             <div className="mb-6">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Topic or Brief</label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Topic or Brief</label>
+                <button
+                  type="button"
+                  onClick={() => setShowTrending(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-bold rounded-lg hover:shadow-lg transition-all"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  Trending Topics
+                </button>
+              </div>
               <textarea
                 value={topic}
                 onChange={e => setTopic(e.target.value)}
