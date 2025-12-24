@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
+import TrendingTopics from '@/components/social/TrendingTopics';
 
 const PLATFORMS = [
   { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
@@ -561,6 +562,13 @@ export default function SocialMediaManager() {
           </div>
         </div>
       </div>
+
+      <TrendingTopics
+        industry={industry}
+        onSelectTopic={(trendTitle) => setTopic(trendTitle)}
+        open={showTrending}
+        onClose={() => setShowTrending(false)}
+      />
     </div>
   );
 }
