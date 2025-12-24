@@ -82,6 +82,8 @@ export default function BlogEditor() {
   const wordsPerSection = params.get('wordsPerSection') || 'very-short';
   const numberOfSections = parseInt(params.get('numberOfSections') || '6');
   const contentSource = params.get('source') || 'ai';
+  const contentBriefParam = params.get('contentBrief');
+  const contentBrief = contentBriefParam ? JSON.parse(contentBriefParam) : null;
   
   const industryVoiceGuide = getIndustryVoiceGuide(industry);
 
@@ -129,6 +131,23 @@ Voice: ${voice}
 Number of Sections: EXACTLY ${numberOfSections} sections
 
 ${industryVoiceGuide ? `INDUSTRY VOICE GUIDE: ${industryVoiceGuide}` : ''}
+
+${contentBrief ? `
+STRATEGIC CONTENT BRIEF:
+Content Angle: ${contentBrief.content_angle}
+Primary Themes to Cover: ${contentBrief.primary_themes?.join(', ')}
+Target Keywords (incorporate naturally): ${contentBrief.seo_strategy?.primary_keywords?.join(', ')}
+LSI Keywords: ${contentBrief.seo_strategy?.lsi_keywords?.join(', ')}
+
+${contentBrief.pain_points_mapping?.length > 0 ? `Address These Pain Points:
+${contentBrief.pain_points_mapping.map(pm => `- ${pm.pain_point}: ${pm.content_approach}`).join('\n')}` : ''}
+
+${contentBrief.structure_recommendations?.length > 0 ? `Structure Guidance: ${contentBrief.structure_recommendations.join('; ')}` : ''}
+
+${contentBrief.competitive_differentiation?.length > 0 ? `Differentiation Points: ${contentBrief.competitive_differentiation.join('; ')}` : ''}
+
+Use this strategic brief to create a highly targeted, SEO-optimized outline.
+` : ''}
 
 CRITICAL: Create an outline with EXACTLY ${numberOfSections} sections (including Introduction and Conclusion).
 Do not generate more or fewer than ${numberOfSections} sections.
@@ -195,11 +214,21 @@ ${industryVoiceGuide}
 
 You MUST write in this specific industry voice. Match the vocabulary, sentence rhythm, tone, and personality described above. This is essential to make the content sound authentic and human, not AI-generated.` : ''}
 
+${contentBrief ? `
+STRATEGIC CONTENT GUIDANCE:
+- Content Angle: ${contentBrief.content_angle}
+- Naturally incorporate these keywords: ${contentBrief.seo_strategy?.primary_keywords?.concat(contentBrief.seo_strategy?.lsi_keywords || []).join(', ')}
+${contentBrief.pain_points_mapping?.length > 0 ? `- Address relevant pain points from this list:
+${contentBrief.pain_points_mapping.map(pm => `  • ${pm.pain_point}: ${pm.content_approach}`).join('\n')}` : ''}
+- Apply competitive differentiation where relevant
+` : ''}
+
 Write comprehensive, engaging content for this section. Include:
 - Clear explanations and insights
 - Relevant examples where appropriate
 - Smooth transitions and logical flow
 - Professional formatting with paragraphs
+${contentBrief ? '- Natural integration of target keywords and pain point solutions' : ''}
 ${industryVoiceGuide ? '- Strict adherence to the industry voice guide above' : ''}
 
 Make it informative, well-structured, and aligned with the tone, audience, and industry voice.

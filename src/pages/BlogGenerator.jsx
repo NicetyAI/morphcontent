@@ -19,7 +19,10 @@ import {
   Link as LinkIcon,
   Info,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Plus,
+  X,
+  FileText
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
@@ -44,6 +47,12 @@ export default function BlogGenerator() {
   const [isCreatingOutline, setIsCreatingOutline] = useState(false);
   const [isGeneratingKeywords, setIsGeneratingKeywords] = useState(false);
   const [suggestedKeywords, setSuggestedKeywords] = useState([]);
+  const [contentBriefKeywords, setContentBriefKeywords] = useState('');
+  const [painPoints, setPainPoints] = useState(['']);
+  const [competitorUrls, setCompetitorUrls] = useState(['']);
+  const [contentBrief, setContentBrief] = useState(null);
+  const [isGeneratingBrief, setIsGeneratingBrief] = useState(false);
+  const [showBriefingSection, setShowBriefingSection] = useState(false);
 
   const handleSuggestTopics = async () => {
     setIsGeneratingSuggestions(true);
@@ -88,6 +97,64 @@ You MUST return valid JSON with this exact structure:
       alert('Failed to generate SEO suggestions. Please try again.');
     } finally {
       setIsGeneratingSEO(false);
+    }
+  };
+
+  const handleAddPainPoint = () => {
+    setPainPoints([...painPoints, '']);
+  };
+
+  const handleRemovePainPoint = (index) => {
+    setPainPoints(painPoints.filter((_, i) => i !== index));
+  };
+
+  const handlePainPointChange = (index, value) => {
+    const updated = [...painPoints];
+    updated[index] = value;
+    setPainPoints(updated);
+  };
+
+  const handleAddCompetitorUrl = () => {
+    setCompetitorUrls([...competitorUrls, '']);
+  };
+
+  const handleRemoveCompetitorUrl = (index) => {
+    setCompetitorUrls(competitorUrls.filter((_, i) => i !== index));
+  };
+
+  const handleCompetitorUrlChange = (index, value) => {
+    const updated = [...competitorUrls];
+    updated[index] = value;
+    setCompetitorUrls(updated);
+  };
+
+  const handleGenerateContentBrief = async () => {
+    if (!blogTitle.trim()) return;
+    setIsGeneratingBrief(true);
+    try {
+      const keywordsArray = contentBriefKeywords
+        .split(',')
+        .map(k => k.trim())
+        .filter(k => k.length > 0);
+
+      const validPainPoints = painPoints.filter(p => p.trim().length > 0);
+      const validCompetitorUrls = competitorUrls.filter(u => u.trim().length > 0);
+
+      const { data: brief } = await base44.functions.invoke('generateContentBrief', {
+        blogTitle: blogTitle,
+        keywords: keywordsArray,
+        painPoints: validPainPoints,
+        competitorUrls: validCompetitorUrls,
+        targetAudience: targetAudience,
+        industry: industry
+      });
+
+      setContentBrief(brief);
+    } catch (error) {
+      console.error('Failed to generate content brief:', error);
+      alert('Failed to generate content brief. Please try again.');
+    } finally {
+      setIsGeneratingBrief(false);
     }
   };
 
@@ -136,6 +203,10 @@ You MUST return valid JSON with this exact structure:
       numberOfSections: numberOfSections,
       source: contentSource
     });
+
+    if (contentBrief) {
+      params.set('contentBrief', JSON.stringify(contentBrief));
+    }
 
     window.location.href = createPageUrl('BlogEditor') + '?' + params.toString();
   };
@@ -404,6 +475,202 @@ You MUST return valid JSON with this exact structure:
                 </div>
               </div>
             )}
+          </div>
+
+          {/* AI Content Briefing Section */}
+          <div className="border-t border-gray-200 pt-6">
+            <div className="border border-indigo-200 rounded-lg overflow-hidden bg-gradient-to-br from-indigo-50 to-purple-50">
+              <button
+                type="button"
+                onClick={() => setShowBriefingSection(!showBriefingSection)}
+                className="w-full px-4 py-3 bg-white/80 hover:bg-white transition-colors flex items-center justify-between"
+              >
+                <div className="flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-indigo-600" />
+                  <span className="text-base font-semibold text-gray-900">AI Content Briefing (Advanced)</span>
+                </div>
+                {showBriefingSection ? (
+                  <ChevronUp className="w-5 h-5 text-gray-600" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-gray-600" />
+                )}
+              </button>
+
+              {showBriefingSection && (
+                <div className="p-6 space-y-6">
+                  <p className="text-sm text-gray-600 bg-white/60 p-3 rounded-lg border border-indigo-100">
+                    Generate a strategic content brief that analyzes keywords, audience pain points, and competitor content to create a data-driven content strategy.
+                  </p>
+
+                  {/* Target Keywords */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold text-gray-900">Target Keywords</Label>
+                    <Input
+                      value={contentBriefKeywords}
+                      onChange={(e) => setContentBriefKeywords(e.target.value)}
+                      placeholder="e.g., AI automation, workflow optimization, business efficiency"
+                      className="h-10"
+                    />
+                    <p className="text-xs text-gray-500">Separate multiple keywords with commas</p>
+                  </div>
+
+                  {/* Pain Points */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-semibold text-gray-900">Audience Pain Points</Label>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleAddPainPoint}
+                        className="h-7 text-xs gap-1"
+                      >
+                        <Plus className="w-3 h-3" />
+                        Add
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {painPoints.map((point, index) => (
+                        <div key={index} className="flex gap-2">
+                          <Input
+                            value={point}
+                            onChange={(e) => handlePainPointChange(index, e.target.value)}
+                            placeholder="e.g., Struggling with manual data entry tasks"
+                            className="h-9 text-sm"
+                          />
+                          {painPoints.length > 1 && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleRemovePainPoint(index)}
+                              className="h-9 w-9 p-0"
+                            >
+                              <X className="w-4 h-4 text-gray-400" />
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Competitor URLs */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-semibold text-gray-900">Competitor Content URLs</Label>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleAddCompetitorUrl}
+                        className="h-7 text-xs gap-1"
+                      >
+                        <Plus className="w-3 h-3" />
+                        Add
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {competitorUrls.map((url, index) => (
+                        <div key={index} className="flex gap-2">
+                          <Input
+                            value={url}
+                            onChange={(e) => handleCompetitorUrlChange(index, e.target.value)}
+                            placeholder="https://competitor-blog-url.com"
+                            className="h-9 text-sm"
+                          />
+                          {competitorUrls.length > 1 && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleRemoveCompetitorUrl(index)}
+                              className="h-9 w-9 p-0"
+                            >
+                              <X className="w-4 h-4 text-gray-400" />
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-500">Add competitor blog URLs to analyze their content strategy</p>
+                  </div>
+
+                  {/* Generate Brief Button */}
+                  <Button
+                    onClick={handleGenerateContentBrief}
+                    disabled={!blogTitle.trim() || isGeneratingBrief}
+                    className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    {isGeneratingBrief ? 'Generating Content Brief...' : 'Generate AI Content Brief'}
+                  </Button>
+
+                  {/* Display Content Brief */}
+                  {contentBrief && (
+                    <div className="bg-white rounded-lg border border-indigo-200 p-4 space-y-4">
+                      <div className="flex items-center gap-2 text-indigo-700 font-semibold">
+                        <FileText className="w-5 h-5" />
+                        <span>Content Brief Generated ✓</span>
+                      </div>
+
+                      {/* Content Angle */}
+                      <div>
+                        <h4 className="text-sm font-semibold text-gray-900 mb-1">Content Angle</h4>
+                        <p className="text-sm text-gray-700 bg-indigo-50 p-2 rounded">{contentBrief.content_angle}</p>
+                      </div>
+
+                      {/* Primary Themes */}
+                      <div>
+                        <h4 className="text-sm font-semibold text-gray-900 mb-2">Primary Themes</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {contentBrief.primary_themes?.map((theme, idx) => (
+                            <span key={idx} className="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded-full">
+                              {theme}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* SEO Strategy */}
+                      {contentBrief.seo_strategy && (
+                        <div>
+                          <h4 className="text-sm font-semibold text-gray-900 mb-2">SEO Keywords</h4>
+                          <div className="space-y-2 text-xs">
+                            <div>
+                              <span className="font-medium text-gray-700">Primary: </span>
+                              <span className="text-gray-600">{contentBrief.seo_strategy.primary_keywords?.join(', ')}</span>
+                            </div>
+                            <div>
+                              <span className="font-medium text-gray-700">LSI: </span>
+                              <span className="text-gray-600">{contentBrief.seo_strategy.lsi_keywords?.join(', ')}</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Competitive Differentiation */}
+                      {contentBrief.competitive_differentiation?.length > 0 && (
+                        <div>
+                          <h4 className="text-sm font-semibold text-gray-900 mb-2">Competitive Edge</h4>
+                          <ul className="text-xs text-gray-700 space-y-1">
+                            {contentBrief.competitive_differentiation.slice(0, 3).map((point, idx) => (
+                              <li key={idx} className="flex gap-2">
+                                <span className="text-indigo-600">•</span>
+                                <span>{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <p className="text-xs text-gray-500 italic pt-2 border-t border-gray-200">
+                        This brief will guide the AI in generating highly relevant, SEO-optimized content
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Keyword Suggestions */}
