@@ -35,6 +35,7 @@ export default function BlogGenerator() {
   const [blogLength, setBlogLength] = useState('medium');
   const [voice, setVoice] = useState('reader');
   const [wordsPerSection, setWordsPerSection] = useState('very-short');
+  const [numberOfSections, setNumberOfSections] = useState('6');
   const [showMoreSettings, setShowMoreSettings] = useState(false);
   const [seoTitle, setSeoTitle] = useState('');
   const [metaDescription, setMetaDescription] = useState('');
@@ -132,6 +133,7 @@ You MUST return valid JSON with this exact structure:
       length: blogLength,
       voice: voice,
       wordsPerSection: wordsPerSection,
+      numberOfSections: numberOfSections,
       source: contentSource
     });
 
@@ -374,6 +376,29 @@ You MUST return valid JSON with this exact structure:
                       <SelectItem value="short">Short (up to 500 words)</SelectItem>
                       <SelectItem value="2-paragraphs">2 Paragraphs (up to 100 words)</SelectItem>
                       <SelectItem value="1-paragraph">1 Paragraph (up to 50 words)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Number of Sections */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Label className="text-base font-semibold text-gray-900">Number of Sections</Label>
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </div>
+                  <Select value={numberOfSections} onValueChange={setNumberOfSections}>
+                    <SelectTrigger className="h-11">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="3">3 Sections</SelectItem>
+                      <SelectItem value="4">4 Sections</SelectItem>
+                      <SelectItem value="5">5 Sections</SelectItem>
+                      <SelectItem value="6">6 Sections</SelectItem>
+                      <SelectItem value="7">7 Sections</SelectItem>
+                      <SelectItem value="8">8 Sections</SelectItem>
+                      <SelectItem value="9">9 Sections</SelectItem>
+                      <SelectItem value="10">10 Sections</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

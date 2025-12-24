@@ -80,6 +80,7 @@ export default function BlogEditor() {
   const blogLength = params.get('length') || 'medium';
   const voice = params.get('voice') || 'reader';
   const wordsPerSection = params.get('wordsPerSection') || 'very-short';
+  const numberOfSections = parseInt(params.get('numberOfSections') || '6');
   const contentSource = params.get('source') || 'ai';
   
   const industryVoiceGuide = getIndustryVoiceGuide(industry);
@@ -125,10 +126,12 @@ Target Audience: ${targetAudience || 'general audience'}
 Writing Tone: ${writingTone}
 Blog Length: ${blogLength}
 Voice: ${voice}
+Number of Sections: EXACTLY ${numberOfSections} sections
 
 ${industryVoiceGuide ? `INDUSTRY VOICE GUIDE: ${industryVoiceGuide}` : ''}
 
-Create a comprehensive outline with 6-10 main sections (including Introduction and Conclusion).
+CRITICAL: Create an outline with EXACTLY ${numberOfSections} sections (including Introduction and Conclusion).
+Do not generate more or fewer than ${numberOfSections} sections.
 Each section should have a clear, descriptive title that guides the content.
 Consider the industry voice when structuring topics.
 
@@ -139,7 +142,7 @@ Provide the outline as a JSON object with this structure:
         responseSchema: true
       });
 
-      const outlineData = response.sections.map((title, index) => ({
+      const outlineData = response.sections.slice(0, numberOfSections).map((title, index) => ({
         id: `section-${index}`,
         title,
         completed: false
