@@ -749,7 +749,7 @@ You MUST return valid JSON with this exact structure:
           <Button
             onClick={handleCreateOutline}
             disabled={!blogTitle.trim() || isCreatingOutline}
-            className="w-full h-12 text-base bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-medium"
+            className="w-full h-12 text-base bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
           >
             {isCreatingOutline ? 'Creating...' : 'Create Outline'}
           </Button>
