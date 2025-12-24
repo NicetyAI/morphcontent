@@ -22,22 +22,15 @@ export default function SharedBlogPreview() {
         return;
       }
 
-      const previews = await base44.entities.SharedBlogPreview.filter({ share_id: shareId });
+      const { data } = await base44.functions.invoke('getSharedPreview', { shareId });
       
-      if (previews.length === 0) {
-        setError('Preview not found');
+      if (data.error) {
+        setError(data.error);
         setLoading(false);
         return;
       }
 
-      const previewData = previews[0];
-      
-      // Increment views
-      await base44.entities.SharedBlogPreview.update(previewData.id, {
-        views: (previewData.views || 0) + 1
-      });
-
-      setPreview(previewData);
+      setPreview(data.preview);
     } catch (err) {
       console.error('Failed to load preview:', err);
       setError('Failed to load preview');
