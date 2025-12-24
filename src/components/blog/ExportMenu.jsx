@@ -41,27 +41,32 @@ export default function ExportMenu({ post }) {
     }
   };
 
-  const handleExportGoogleDocs = async () => {
+  const handleExportGoogleDocs = async (uploadToDrive = false) => {
     setIsExporting(true);
     try {
       const response = await base44.functions.invoke('exportToGoogleDocs', {
         title: post.title,
         content: post.content,
-        outline: post.outline || []
+        outline: post.outline,
+        uploadToDrive: uploadToDrive
       });
 
-      const blob = new Blob([response.data], { type: 'text/html' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${post.title.substring(0, 30).replace(/[^a-z0-9]/gi, '-')}-google-docs.html`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      if (uploadToDrive && response.data?.success) {
+        alert(`Successfully uploaded to Google Drive as Google Docs!\nFile: ${response.data.fileName}`);
+      } else if (!uploadToDrive) {
+        const blob = new Blob([response.data], { type: 'text/html' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${post.title.substring(0, 30).replace(/[^a-z0-9]/gi, '-')}-google-docs.html`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      }
     } catch (error) {
       console.error('Google Docs export failed:', error);
-      alert('Export failed. Please try again.');
+      alert('Failed to export. Please try again.');
     } finally {
       setIsExporting(false);
     }
