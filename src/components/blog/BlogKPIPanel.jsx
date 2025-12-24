@@ -312,7 +312,7 @@ export default function BlogKPIPanel({ content, sectionTitle, onApplySuggestion 
           <p className="text-xs font-medium text-gray-600 mb-2">Top Keywords</p>
           <div className="flex flex-wrap gap-1">
             {kpis.top_keywords.map((keyword, idx) => (
-              <span key={idx} className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
+              <span key={idx} className="text-xs bg-blue-600 text-white px-2 py-1 rounded">
                 {keyword}
               </span>
             ))}
