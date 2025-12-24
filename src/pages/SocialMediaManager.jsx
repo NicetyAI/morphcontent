@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout } from 'lucide-react';
+import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
@@ -82,6 +82,10 @@ export default function SocialMediaManager() {
   const [selectedVariation, setSelectedVariation] = useState(0);
   const [copied, setCopied] = useState(false);
   const [showTrending, setShowTrending] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState('1:1');
+  const [generatingImage, setGeneratingImage] = useState(false);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState(null);
+  const [pollingImageStatus, setPollingImageStatus] = useState(false);
 
   const handleGenerate = async () => {
     if (!topic) return;
@@ -117,6 +121,58 @@ export default function SocialMediaManager() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const handleGenerateImage = async () => {
+    if (!variations[selectedVariation]?.visualBrief) return;
+    
+    setGeneratingImage(true);
+    setGeneratedImageUrl(null);
+    
+    try {
+      const { data: result } = await base44.functions.invoke('generateBlogImage', {
+        prompt: variations[selectedVariation].visualBrief,
+        aspectRatio: aspectRatio
+      });
+      
+      // Start polling for image status
+      pollImageStatus(result.mediaImageId);
+    } catch (error) {
+      console.error('Failed to generate image:', error);
+      alert('Failed to generate image. Please try again.');
+      setGeneratingImage(false);
+    }
+  };
+
+  const pollImageStatus = async (mediaImageId) => {
+    setPollingImageStatus(true);
+    
+    const checkStatus = async () => {
+      try {
+        const { data: statusResult } = await base44.functions.invoke('checkImageStatus', {
+          mediaImageId: mediaImageId
+        });
+        
+        if (statusResult.status === 'completed') {
+          setGeneratedImageUrl(statusResult.image_url);
+          setGeneratingImage(false);
+          setPollingImageStatus(false);
+        } else if (statusResult.status === 'failed') {
+          alert('Image generation failed. Please try again.');
+          setGeneratingImage(false);
+          setPollingImageStatus(false);
+        } else {
+          // Still pending, check again in 3 seconds
+          setTimeout(() => checkStatus(), 3000);
+        }
+      } catch (error) {
+        console.error('Failed to check image status:', error);
+        setGeneratingImage(false);
+        setPollingImageStatus(false);
+      }
+    };
+    
+    checkStatus();
   };
 
   const currentLimit = PLATFORMS.find(p => p.id === platform)?.limit || 3000;
@@ -485,7 +541,93 @@ export default function SocialMediaManager() {
                     </div>
                   )}
 
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  {/* Image Generation Section */}
+                  <div className="mt-8 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border-2 border-purple-100">
+                    <div className="flex items-center gap-2 mb-4">
+                      <ImageIcon className="w-5 h-5 text-purple-600" />
+                      <h4 className="font-bold text-gray-900">Generate Visual Content</h4>
+                    </div>
+
+                    <div className="space-y-4">
+                      {/* Aspect Ratio Selector */}
+                      <div>
+                        <label className="text-xs font-bold uppercase tracking-widest text-gray-600 mb-2 block">
+                          Image Aspect Ratio
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {['1:1', '16:9', '9:16', '4:3', '3:4'].map((ratio) => (
+                            <button
+                              key={ratio}
+                              onClick={() => setAspectRatio(ratio)}
+                              className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all ${
+                                aspectRatio === ratio
+                                  ? 'bg-purple-600 text-white shadow-md'
+                                  : 'bg-white border border-purple-200 text-gray-700 hover:border-purple-400'
+                              }`}
+                            >
+                              {ratio}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Visual Brief Display */}
+                      <div className="bg-white/80 rounded-lg p-4 border border-purple-200">
+                        <p className="text-xs font-semibold text-purple-700 uppercase tracking-wider mb-2">
+                          AI Image Prompt
+                        </p>
+                        <p className="text-sm text-gray-700 italic">
+                          {variations[selectedVariation]?.visualBrief}
+                        </p>
+                      </div>
+
+                      {/* Generate Button */}
+                      <button
+                        onClick={handleGenerateImage}
+                        disabled={generatingImage || !variations[selectedVariation]?.visualBrief}
+                        className={`w-full py-3.5 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all ${
+                          generatingImage || !variations[selectedVariation]?.visualBrief
+                            ? 'bg-gray-300 cursor-not-allowed'
+                            : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl active:scale-95'
+                        }`}
+                      >
+                        {generatingImage ? (
+                          <>
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                            {pollingImageStatus ? 'Generating Image...' : 'Starting Generation...'}
+                          </>
+                        ) : (
+                          <>
+                            <ImageIcon className="w-5 h-5" />
+                            Generate Image
+                          </>
+                        )}
+                      </button>
+
+                      {/* Generated Image Preview */}
+                      {generatedImageUrl && (
+                        <div className="bg-white rounded-xl p-4 border-2 border-green-200">
+                          <p className="text-xs font-bold text-green-700 uppercase tracking-wider mb-3">
+                            ✓ Image Generated Successfully
+                          </p>
+                          <img 
+                            src={generatedImageUrl} 
+                            alt="Generated visual content" 
+                            className="w-full rounded-lg shadow-md"
+                          />
+                          <a
+                            href={generatedImageUrl}
+                            download
+                            className="mt-3 block text-center px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+                          >
+                            Download Image
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
                     <button
                       onClick={handleCopy}
                       className="flex-1 min-w-[140px] bg-slate-900 text-white px-6 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-800 active:scale-95"
