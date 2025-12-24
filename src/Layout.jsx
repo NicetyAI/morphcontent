@@ -17,6 +17,7 @@ export default function Layout({ children, currentPageName }) {
   const navItems = [
     { name: 'Home', icon: Home, page: 'Home' },
     { name: 'Blog Generator', icon: FileText, page: 'BlogGenerator' },
+    { name: 'Social Media', icon: PenLine, page: 'SocialMediaManager' },
     { name: 'Content Library', icon: Library, page: 'ContentLibrary' },
     { name: 'Media Library', icon: Image, page: 'MediaLibrary' },
   ];
