@@ -1,8 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { 
+  Home, 
+  FileText, 
+  Image, 
+  Library, 
+  Menu, 
+  X,
+  PenLine
+} from 'lucide-react';
 
 export default function Layout({ children, currentPageName }) {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  const navItems = [
+    { name: 'Home', icon: Home, page: 'Home' },
+    { name: 'Blog Generator', icon: FileText, page: 'BlogGenerator' },
+    { name: 'Content Library', icon: Library, page: 'ContentLibrary' },
+    { name: 'Media Library', icon: Image, page: 'MediaLibrary' },
+  ];
+
   return (
-    <div className="app-wrapper">
+    <div className="app-wrapper flex h-screen overflow-hidden">
       <style>{`
         :root {
           --bg-color: #f3f4f4;
@@ -104,8 +124,86 @@ export default function Layout({ children, currentPageName }) {
         .shadow-glass {
           box-shadow: 0 8px 32px 0 var(--glass-shadow);
         }
-      `}</style>
-      {children}
-    </div>
-  );
-}
+
+        /* Sidebar styles */
+        .sidebar {
+          transition: transform 0.3s ease;
+        }
+
+        .sidebar-closed {
+          transform: translateX(-100%);
+        }
+        `}</style>
+
+        {/* Sidebar */}
+        <aside className={`sidebar ${!isSidebarOpen ? 'sidebar-closed' : ''} w-64 glass-strong border-r border-gray-200 flex flex-col relative z-20`}>
+        {/* Logo & Toggle */}
+        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center shadow-glass">
+            <PenLine className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-gray-900">Morph Content</h1>
+            <p className="text-xs text-gray-500">AI Writing Suite</p>
+          </div>
+        </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentPageName === item.page;
+          return (
+            <Link
+              key={item.page}
+              to={createPageUrl(item.page)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                isActive
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
+                  : 'text-gray-700 hover:bg-gray-100'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="font-medium">{item.name}</span>
+            </Link>
+          );
+        })}
+        </nav>
+
+        {/* Footer */}
+        <div className="p-4 border-t border-gray-200">
+        <p className="text-xs text-gray-500 text-center">
+          Powered by AI
+        </p>
+        </div>
+        </aside>
+
+        {/* Toggle Button (when closed) */}
+        {!isSidebarOpen && (
+        <button
+        onClick={() => setIsSidebarOpen(true)}
+        className="fixed left-4 top-4 z-30 glass-strong border border-gray-200 rounded-lg p-2 shadow-glass hover:bg-gray-50"
+        >
+        <Menu className="w-5 h-5 text-gray-700" />
+        </button>
+        )}
+
+        {/* Close Button (when open) */}
+        {isSidebarOpen && (
+        <button
+        onClick={() => setIsSidebarOpen(false)}
+        className="fixed left-[15rem] top-4 z-30 glass-strong border border-gray-200 rounded-lg p-2 shadow-glass hover:bg-gray-50"
+        >
+        <X className="w-5 h-5 text-gray-700" />
+        </button>
+        )}
+
+        {/* Main Content */}
+        <div className="flex-1 overflow-auto bg-gray-50">
+        {children}
+        </div>
+        </div>
+        );
+        }
