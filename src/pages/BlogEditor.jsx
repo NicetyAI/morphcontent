@@ -393,7 +393,7 @@ Return only the content text, no JSON wrapper needed.`,
     return content;
   };
 
-  const exportToPDF = () => {
+  const exportToPDF = async () => {
     const doc = new jsPDF();
     let y = 20;
     const pageHeight = doc.internal.pageSize.height;
@@ -405,11 +405,20 @@ Return only the content text, no JSON wrapper needed.`,
     doc.setFont(undefined, 'bold');
     const titleLines = doc.splitTextToSize(blogTitle, maxWidth);
     doc.text(titleLines, margin, y);
-    y += titleLines.length * 10 + 10;
+    y += titleLines.length * 10 + 5;
+
+    // Meta info
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+    doc.setTextColor(100);
+    doc.text(`${new Date().toLocaleDateString()} • ${getTotalWords()} words`, margin, y);
+    y += 15;
 
     // Sections
     doc.setFontSize(12);
-    outline.forEach((section) => {
+    doc.setTextColor(0);
+    
+    for (const section of outline) {
       if (sections[section.id]) {
         // Check if we need a new page
         if (y > pageHeight - 40) {
@@ -419,30 +428,64 @@ Return only the content text, no JSON wrapper needed.`,
 
         // Section title
         doc.setFont(undefined, 'bold');
+        doc.setFontSize(16);
         const sectionTitleLines = doc.splitTextToSize(section.title, maxWidth);
         doc.text(sectionTitleLines, margin, y);
-        y += sectionTitleLines.length * 7 + 5;
+        y += sectionTitleLines.length * 8 + 5;
+
+        // Add section image if available
+        if (sectionImages[section.id]) {
+          try {
+            // Check if we need a new page for the image
+            if (y > pageHeight - 100) {
+              doc.addPage();
+              y = 20;
+            }
+
+            // Fetch and embed image
+            const imgData = await fetch(sectionImages[section.id])
+              .then(res => res.blob())
+              .then(blob => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+              }));
+
+            // Add image (width: 170, proportional height)
+            doc.addImage(imgData, 'PNG', margin, y, 170, 95);
+            y += 100;
+
+            // Check if we need a new page after image
+            if (y > pageHeight - 40) {
+              doc.addPage();
+              y = 20;
+            }
+          } catch (error) {
+            console.error('Failed to embed image:', error);
+          }
+        }
 
         // Section content
         doc.setFont(undefined, 'normal');
+        doc.setFontSize(12);
         const paragraphs = sections[section.id].split('\n\n');
         
-        paragraphs.forEach((paragraph) => {
+        for (const paragraph of paragraphs) {
           const lines = doc.splitTextToSize(paragraph, maxWidth);
-          lines.forEach((line) => {
+          for (const line of lines) {
             if (y > pageHeight - 20) {
               doc.addPage();
               y = 20;
             }
             doc.text(line, margin, y);
             y += 7;
-          });
+          }
           y += 5;
-        });
+        }
         
         y += 10;
       }
-    });
+    }
 
     doc.save(`${blogTitle.substring(0, 30)}.pdf`);
   };
@@ -461,26 +504,72 @@ Return only the content text, no JSON wrapper needed.`,
   };
 
   const exportToDOCX = async () => {
-    // Create HTML structure
+    // Create HTML structure with styling
     let htmlContent = `
       <html>
         <head>
           <meta charset="utf-8">
           <title>${blogTitle}</title>
+          <style>
+            body {
+              font-family: 'Calibri', 'Arial', sans-serif;
+              line-height: 1.6;
+              max-width: 800px;
+              margin: 0 auto;
+              padding: 40px;
+            }
+            h1 {
+              font-size: 28pt;
+              font-weight: bold;
+              margin-bottom: 10px;
+              text-align: center;
+            }
+            .meta {
+              text-align: center;
+              color: #666;
+              font-size: 10pt;
+              margin-bottom: 30px;
+            }
+            h2 {
+              font-size: 18pt;
+              font-weight: bold;
+              margin-top: 30px;
+              margin-bottom: 15px;
+              color: #333;
+            }
+            p {
+              font-size: 12pt;
+              margin-bottom: 12pt;
+              text-align: justify;
+            }
+            img {
+              max-width: 100%;
+              height: auto;
+              display: block;
+              margin: 20px auto;
+            }
+          </style>
         </head>
         <body>
           <h1>${blogTitle}</h1>
+          <p class="meta">${new Date().toLocaleDateString()} • ${getTotalWords()} words</p>
     `;
 
-    outline.forEach((section) => {
+    for (const section of outline) {
       if (sections[section.id]) {
         htmlContent += `<h2>${section.title}</h2>`;
+        
+        // Add section image if available
+        if (sectionImages[section.id]) {
+          htmlContent += `<img src="${sectionImages[section.id]}" alt="${section.title}" />`;
+        }
+        
         const paragraphs = sections[section.id].split('\n\n');
         paragraphs.forEach((p) => {
           htmlContent += `<p>${p}</p>`;
         });
       }
-    });
+    }
 
     htmlContent += '</body></html>';
 
@@ -620,7 +709,7 @@ Return only the content text, no JSON wrapper needed.`,
     setIsExporting(true);
     try {
       if (format === 'pdf') {
-        exportToPDF();
+        await exportToPDF();
       } else if (format === 'docx') {
         await exportToDOCX();
       } else if (format === 'txt') {
@@ -635,6 +724,7 @@ Return only the content text, no JSON wrapper needed.`,
       }, format === 'clipboard' ? 1500 : 500);
     } catch (error) {
       console.error('Export failed:', error);
+      alert('Export failed. Please try again.');
     } finally {
       setIsExporting(false);
     }
