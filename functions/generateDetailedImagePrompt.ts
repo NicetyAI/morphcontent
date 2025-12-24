@@ -14,33 +14,102 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { sectionTitle, sectionContent, imageStyle } = await req.json();
+    const { sectionTitle, sectionContent, imageStyle, blogTitle } = await req.json();
 
-    const prompt = `You are an expert at creating detailed, professional image generation prompts for business and professional blog content.
+    let styleInstructions = '';
+    
+    if (imageStyle === 'illustrative') {
+      styleInstructions = `
+STYLE: Illustrative/Icon-Based Graphic
 
+Create a clean, minimalist illustration prompt with these characteristics:
+- Simple geometric shapes and icons
+- Limited color palette (2-4 colors maximum)
+- Flat design aesthetic with minimal shadows
+- Clear visual metaphors representing concepts
+- Professional but approachable look
+- Educational and explanatory in nature
+- Vector-style graphics
+- Clean white or subtle background
+- Icons should be symbolic and recognizable
+- NO text, labels, or words in the image
+
+PATTERN: "Create a flat design illustration featuring [main concept icons] with [supporting visual elements], using a limited color palette of [colors], simple geometric shapes, clean lines, minimal shadows, on a [background color] background, professional yet approachable style, absolutely NO text or labels."
+
+EXAMPLE: "Create a flat design illustration featuring financial icons including a bank building symbol, pie chart, dollar coins stack, and calculator, using a limited color palette of navy blue, light blue, and white, simple geometric shapes, clean lines, minimal shadows, on a light gray background, professional yet approachable style, absolutely NO text or labels."`;
+    } else if (imageStyle === 'photorealistic') {
+      styleInstructions = `
+STYLE: Photorealistic/Professional Photography
+
+Create a highly realistic photography-style prompt:
+- Professional photo quality with natural lighting
+- Real-world settings and scenarios
+- Authentic human subjects (if applicable) with diverse representation
+- Specific environmental details
+- Natural color grading
+- Depth and dimension
+- Professional composition
+
+PATTERN: "Create a realistic photograph of [setting] featuring [subjects/objects], with [lighting description], [environmental details], [mood/atmosphere], professional photography quality, absolutely NO text should be in the scene."`;
+    } else if (imageStyle === 'creative') {
+      styleInstructions = `
+STYLE: Creative/Artistic
+
+Create a visually striking, artistic prompt:
+- Bold colors and dynamic composition
+- Creative visual metaphors
+- Artistic interpretation of concepts
+- Modern design elements
+- Eye-catching and memorable
+- Abstract or conceptual elements allowed
+
+PATTERN: "Create a creative artistic image featuring [main subject], with [visual style], using [color palette], [artistic elements], modern and visually striking composition, absolutely NO text should be in the scene."`;
+    } else if (imageStyle === 'minimalist') {
+      styleInstructions = `
+STYLE: Minimalist
+
+Create a clean, minimal prompt:
+- Simple composition with plenty of negative space
+- Limited elements focused on core concept
+- Subtle color palette
+- Clean lines and shapes
+- Focus on clarity and simplicity
+
+PATTERN: "Create a minimalist image featuring [core elements], with clean lines, ample negative space, [minimal color palette], simple composition, subtle and elegant, absolutely NO text should be in the scene."`;
+    } else {
+      // Default: professional
+      styleInstructions = `
+STYLE: Professional/Business
+
+Create a professional business-style prompt:
+- Modern office or business setting
+- Professional subjects and scenarios
+- Clean, trustworthy aesthetic
+- Appropriate for corporate/business content
+- Polished and refined look
+
+PATTERN: "Create a realistic image of [business setting] featuring [professional elements], with [lighting], [environmental details], professional and polished atmosphere, absolutely NO text should be in the scene."`;
+    }
+
+    const prompt = `You are an expert at creating detailed image generation prompts for professional blog content.
+
+BLOG POST: "${blogTitle}"
 SECTION TITLE: "${sectionTitle}"
 
-SECTION CONTENT:
-${sectionContent}
+SECTION CONTENT (first 500 chars):
+${sectionContent.substring(0, 500)}
 
-Create a highly detailed, realistic image prompt following this exact pattern:
+${styleInstructions}
 
-PATTERN REQUIREMENTS:
-1. Start with "Create a realistic image of..."
-2. Include specific setting details (modern conference room, office, boardroom, etc.)
-3. Describe physical objects in detail (wooden table, laptops, documents, etc.)
-4. If people are appropriate, describe them with diversity (e.g., "white male executive", "black female professional", "Asian male entrepreneur")
-5. Include lighting details (warm professional lighting, natural light from windows, etc.)
-6. Describe background elements (city skyline, bookshelves, office furniture, etc.)
-7. Set the atmosphere and mood
-8. ALWAYS end with: "absolutely NO text should be in the scene."
+REQUIREMENTS:
+1. Analyze the section content to extract key concepts and visual elements
+2. Create a prompt that visually represents the section's core message
+3. Be specific and detailed - avoid generic descriptions
+4. Ensure the image will be informative and enhance understanding
+5. ALWAYS end with: "absolutely NO text should be in the scene" or "absolutely NO text or labels"
+6. The prompt should be self-contained and work without additional context
 
-EXAMPLE PROMPTS FOR REFERENCE:
-- "Create a realistic image of a modern conference room with a large wooden table where diverse business founders (a white male, black female, and Asian male) are seated around legal documents and laptops, with a large digital screen on the wall, warm professional lighting illuminating the scene, briefcases and coffee cups on the table, large windows showing a city skyline in the background, absolutely NO text should be in the scene."
-
-- "Create a realistic image of a modern office conference room with a large wooden table where business documents and contracts are spread out, featuring a prominent shield-shaped metallic object placed protectively over the papers, with a sleek laptop and professional folders nearby, soft natural lighting from large windows creating a secure and professional atmosphere, absolutely NO text should be in the scene."
-
-Create a similarly detailed prompt for the section "${sectionTitle}" that captures the essence of the content while following this professional, realistic style.
+Create a detailed prompt for the section "${sectionTitle}" that captures the essence and will create an impactful visual.
 
 Return ONLY the prompt text, no JSON wrapper.`;
 
