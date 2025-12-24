@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { Download, FileText, Globe, Loader2 } from 'lucide-react';
+import { Download, FileText, Globe, Loader2, Cloud } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function ExportMenu({ post }) {
@@ -92,6 +92,28 @@ export default function ExportMenu({ post }) {
     document.body.removeChild(a);
   };
 
+  const handleUploadToGoogleDrive = async (format = 'docx') => {
+    setIsExporting(true);
+    try {
+      const response = await base44.functions.invoke('uploadToGoogleDrive', {
+        title: post.title,
+        content: post.content,
+        format: format
+      });
+
+      if (response.data?.success) {
+        alert(`Successfully uploaded to Google Drive!\nFile: ${response.data.fileName}`);
+      } else {
+        throw new Error('Upload failed');
+      }
+    } catch (error) {
+      console.error('Google Drive upload failed:', error);
+      alert('Failed to upload to Google Drive. Please make sure you have connected your Google account.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -109,7 +131,12 @@ export default function ExportMenu({ post }) {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem onClick={() => handleUploadToGoogleDrive('docx')} className="cursor-pointer">
+          <Cloud className="w-4 h-4 mr-2 text-blue-600" />
+          Upload to Google Drive
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleExportWordPress} className="cursor-pointer">
           <Globe className="w-4 h-4 mr-2" />
           WordPress (XML)
