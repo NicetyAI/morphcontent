@@ -35,7 +35,6 @@ export default function BlogGenerator() {
   const [industry, setIndustry] = useState('');
   const [targetAudience, setTargetAudience] = useState('');
   const [writingTone, setWritingTone] = useState('professional');
-  const [blogLength, setBlogLength] = useState('medium');
   const [voice, setVoice] = useState('reader');
   const [wordsPerSection, setWordsPerSection] = useState('very-short');
   const [numberOfSections, setNumberOfSections] = useState('6');
@@ -78,7 +77,7 @@ Return as JSON: {"title": "Your Title Here"}`,
       const { data: response } = await base44.functions.invoke('generateBlogContent', {
         prompt: `Based on this blog title: "${blogTitle}"
 Target Audience: ${targetAudience || 'general audience'}
-Tone: ${writingTone}
+Writing Tone: ${writingTone}
 
 Generate:
 1. An SEO-friendly title (max 60 characters) optimized for search engines
@@ -197,7 +196,6 @@ You MUST return valid JSON with this exact structure:
       industry: industry,
       audience: targetAudience,
       tone: writingTone,
-      length: blogLength,
       voice: voice,
       wordsPerSection: wordsPerSection,
       numberOfSections: numberOfSections,
@@ -369,24 +367,6 @@ You MUST return valid JSON with this exact structure:
                 <SelectItem value="formal">Formal</SelectItem>
                 <SelectItem value="conversational">Conversational</SelectItem>
                 <SelectItem value="academic">Academic</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Blog Length */}
-          <div className="space-y-3">
-            <Label className="text-base font-semibold text-gray-900">
-              Desired Blog Post Length
-            </Label>
-            <Select value={blogLength} onValueChange={setBlogLength}>
-              <SelectTrigger className="h-11">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="short">Short (500-800 words)</SelectItem>
-                <SelectItem value="medium">Medium (800-1500 words)</SelectItem>
-                <SelectItem value="long">Long (1500-2500 words)</SelectItem>
-                <SelectItem value="comprehensive">Comprehensive (2500+ words)</SelectItem>
               </SelectContent>
             </Select>
           </div>

@@ -77,7 +77,6 @@ export default function BlogEditor() {
   const industry = params.get('industry') || '';
   const targetAudience = params.get('audience') || '';
   const writingTone = params.get('tone') || 'professional';
-  const blogLength = params.get('length') || 'medium';
   const voice = params.get('voice') || 'reader';
   const wordsPerSection = params.get('wordsPerSection') || 'very-short';
   const numberOfSections = parseInt(params.get('numberOfSections') || '6');
@@ -126,9 +125,9 @@ export default function BlogEditor() {
 Title: "${blogTitle}"
 Target Audience: ${targetAudience || 'general audience'}
 Writing Tone: ${writingTone}
-Blog Length: ${blogLength}
 Voice: ${voice}
 Number of Sections: EXACTLY ${numberOfSections} sections
+Words Per Section: ${wordsPerSection}
 
 ${industryVoiceGuide ? `INDUSTRY VOICE GUIDE: ${industryVoiceGuide}` : ''}
 
