@@ -275,10 +275,10 @@ export default function AdvancedSEOAudit({
                 <TrendingUp className="w-5 h-5 text-purple-600" />
                 <div className="text-left">
                   <p className="font-semibold text-gray-900">Keyword Difficulty & Volume</p>
-                  <p className="text-xs text-gray-500">Search metrics and competition analysis</p>
+                  <p className="text-xs text-gray-900">Search metrics and competition analysis</p>
                 </div>
               </div>
-              {showKeywords ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              {showKeywords ? <ChevronUp className="w-4 h-4 text-gray-900" /> : <ChevronDown className="w-4 h-4 text-gray-900" />}
             </CollapsibleTrigger>
             <CollapsibleContent className="p-4 pt-0 border-t border-purple-100">
               <div className="space-y-3">
@@ -293,7 +293,7 @@ export default function AdvancedSEOAudit({
                   <Button
                     onClick={analyzeKeywords}
                     disabled={!targetKeyword.trim() || isAnalyzingKeywords}
-                    className="bg-purple-600 hover:bg-purple-700"
+                    className="bg-purple-600 hover:bg-purple-700 text-white"
                   >
                     {isAnalyzingKeywords ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

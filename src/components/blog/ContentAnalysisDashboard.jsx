@@ -130,7 +130,7 @@ export default function ContentAnalysisDashboard({
                 <Network className="w-5 h-5 text-purple-600" />
                 <div className="text-left">
                   <p className="font-semibold text-gray-900">Topic Cluster Suggestions</p>
-                  <p className="text-xs text-gray-500">Related topics to build content authority</p>
+                  <p className="text-xs text-gray-900">Related topics to build content authority</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -142,7 +142,7 @@ export default function ContentAnalysisDashboard({
                       analyzeTopicClusters();
                     }}
                     disabled={isAnalyzingClusters}
-                    className="bg-purple-600 hover:bg-purple-700"
+                    className="bg-purple-600 hover:bg-purple-700 text-white"
                   >
                     {isAnalyzingClusters ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -151,7 +151,7 @@ export default function ContentAnalysisDashboard({
                     )}
                   </Button>
                 )}
-                {showClusters ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                {showClusters ? <ChevronUp className="w-4 h-4 text-gray-900" /> : <ChevronDown className="w-4 h-4 text-gray-900" />}
               </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="p-4 pt-0 border-t border-purple-100">
@@ -162,14 +162,14 @@ export default function ContentAnalysisDashboard({
                       <p className="font-semibold text-purple-900 mb-2">{cluster.pillar_topic}</p>
                       <div className="space-y-1">
                         {cluster.subtopics.map((subtopic, subIdx) => (
-                          <p key={subIdx} className="text-sm text-gray-700 pl-4">• {subtopic}</p>
+                          <p key={subIdx} className="text-sm text-gray-900 pl-4">• {subtopic}</p>
                         ))}
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Click Analyze to generate topic clusters</p>
+                <p className="text-sm text-gray-900">Click Analyze to generate topic clusters</p>
               )}
             </CollapsibleContent>
           </div>
