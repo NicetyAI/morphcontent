@@ -95,17 +95,20 @@ export default function BlogEditor() {
     } else {
       generateOutline();
     }
-  }, []);
+    }, []);
 
-  const loadSavedPost = async (postId) => {
+    const loadSavedPost = async (postId) => {
     setIsGeneratingOutline(true);
     try {
       const posts = await base44.entities.SavedBlogPost.list();
       const post = posts.find(p => p.id === postId);
-      
+
       if (post && post.outline && post.sections) {
         setOutline(post.outline);
         setSections(post.sections);
+        if (post.section_images) {
+          setSectionImages(post.section_images);
+        }
         setOutlineConfirmed(true);
       } else {
         generateOutline();
@@ -116,7 +119,7 @@ export default function BlogEditor() {
     } finally {
       setIsGeneratingOutline(false);
     }
-  };
+    };
 
   const generateOutline = async () => {
     setIsGeneratingOutline(true);
@@ -492,12 +495,15 @@ Return only the content text, no JSON wrapper needed.`,
     try {
       const totalWords = getTotalWords();
       const fullContent = getFullContent();
-      
+
       const { data: tagData } = await base44.functions.invoke('generateContentTags', {
         title: blogTitle,
         content: fullContent,
         industry: industry
       });
+
+      // Prepare section images for saving
+      const imagesToSave = { ...sectionImages };
 
       const sectionScores = await Promise.all(
         outline.map(async (section) => {
@@ -527,7 +533,7 @@ Return only the content text, no JSON wrapper needed.`,
       if (loadedPostId) {
         // Update existing post and create version
         const existingVersions = await base44.entities.BlogPostVersion.filter({ post_id: loadedPostId });
-        
+
         // Save current state as a new version
         await base44.entities.BlogPostVersion.create({
           post_id: loadedPostId,
@@ -546,6 +552,7 @@ Return only the content text, no JSON wrapper needed.`,
           content: fullContent,
           outline: outline,
           sections: sections,
+          section_images: imagesToSave,
           industry: industry,
           target_audience: targetAudience,
           writing_tone: writingTone,
@@ -562,6 +569,7 @@ Return only the content text, no JSON wrapper needed.`,
           content: fullContent,
           outline: outline,
           sections: sections,
+          section_images: imagesToSave,
           industry: industry,
           target_audience: targetAudience,
           writing_tone: writingTone,

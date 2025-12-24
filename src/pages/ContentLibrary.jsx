@@ -43,6 +43,7 @@ import { INDUSTRY_VOICES } from '@/components/blog/IndustryVoices';
 import VersionHistory from '@/components/blog/VersionHistory';
 import ExportMenu from '@/components/blog/ExportMenu';
 import SEOAnalysisPanel from '@/components/blog/SEOAnalysisPanel';
+import BlogPreview from '@/components/blog/BlogPreview';
 
 export default function ContentLibrary() {
   const queryClient = useQueryClient();
@@ -367,58 +368,16 @@ export default function ContentLibrary() {
       />
 
       {/* Preview Dialog */}
-      <Dialog open={showPreview} onOpenChange={setShowPreview}>
-        <DialogContent className="max-w-4xl max-h-[80vh]">
-          <DialogHeader>
-            <DialogTitle>{selectedPost?.title}</DialogTitle>
-            <DialogDescription>
-              <div className="flex items-center gap-4 text-sm mt-2">
-                <span>{format(new Date(selectedPost?.created_date || new Date()), 'MMMM d, yyyy')}</span>
-                <span>•</span>
-                <span>{selectedPost?.word_count || 0} words</span>
-                {selectedPost?.industry && (
-                  <>
-                    <span>•</span>
-                    <span>{INDUSTRY_VOICES[selectedPost.industry]?.label || selectedPost.industry}</span>
-                  </>
-                )}
-              </div>
-            </DialogDescription>
-          </DialogHeader>
-
-          <ScrollArea className="h-96 w-full rounded-md border p-6">
-            {selectedPost?.tags && selectedPost.tags.length > 0 && (
-              <div className="mb-6">
-                <p className="text-xs font-medium text-gray-500 uppercase mb-2">Tags</p>
-                <div className="flex flex-wrap gap-2">
-                  {selectedPost.tags.map((tag, idx) => (
-                    <span key={idx} className="text-xs bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            <div className="prose prose-gray max-w-none">
-              {selectedPost?.content.split('\n\n').map((paragraph, idx) => (
-                <p key={idx} className="text-gray-700 leading-relaxed mb-4">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </ScrollArea>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPreview(false)}>
-              Close
-            </Button>
-            <Button onClick={() => handleLoadToEditor(selectedPost)} className="bg-indigo-600 hover:bg-indigo-700">
-              Load to Editor
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {selectedPost && (
+        <BlogPreview
+          open={showPreview}
+          onClose={() => setShowPreview(false)}
+          title={selectedPost.title}
+          outline={selectedPost.outline || []}
+          sections={selectedPost.sections || {}}
+          sectionImages={selectedPost.section_images || {}}
+        />
+      )}
     </div>
   );
 }
