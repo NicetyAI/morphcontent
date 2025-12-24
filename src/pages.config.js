@@ -4,6 +4,7 @@ import ContentLibrary from './pages/ContentLibrary';
 import Home from './pages/Home';
 import MediaLibrary from './pages/MediaLibrary';
 import SocialMediaManager from './pages/SocialMediaManager';
+import SharedBlogPreview from './pages/SharedBlogPreview';
 import __Layout from './Layout.jsx';
 
 
@@ -14,6 +15,7 @@ export const PAGES = {
     "Home": Home,
     "MediaLibrary": MediaLibrary,
     "SocialMediaManager": SocialMediaManager,
+    "SharedBlogPreview": SharedBlogPreview,
 }
 
 export const pagesConfig = {
