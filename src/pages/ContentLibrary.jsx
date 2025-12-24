@@ -33,10 +33,14 @@ import {
   Loader2,
   Tag,
   Filter,
-  TrendingUp
+  TrendingUp,
+  History,
+  Edit
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { INDUSTRY_VOICES } from '@/components/blog/IndustryVoices';
+import VersionHistory from '@/components/blog/VersionHistory';
+import ExportMenu from '@/components/blog/ExportMenu';
 
 export default function ContentLibrary() {
   const queryClient = useQueryClient();
@@ -44,6 +48,8 @@ export default function ContentLibrary() {
   const [industryFilter, setIndustryFilter] = useState('all');
   const [selectedPost, setSelectedPost] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [showVersionHistory, setShowVersionHistory] = useState(false);
+  const [versionHistoryPostId, setVersionHistoryPostId] = useState(null);
 
   const { data: posts, isLoading } = useQuery({
     queryKey: ['savedBlogPosts'],
@@ -55,6 +61,39 @@ export default function ContentLibrary() {
     mutationFn: (id) => base44.entities.SavedBlogPost.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['savedBlogPosts'] });
+    },
+  });
+
+  const restoreVersionMutation = useMutation({
+    mutationFn: async ({ postId, version }) => {
+      // Save current version first
+      const currentPost = posts.find(p => p.id === postId);
+      if (currentPost) {
+        const versions = await base44.entities.BlogPostVersion.filter({ post_id: postId });
+        await base44.entities.BlogPostVersion.create({
+          post_id: postId,
+          version_number: versions.length + 1,
+          title: currentPost.title,
+          content: currentPost.content,
+          outline: currentPost.outline,
+          sections: currentPost.sections,
+          word_count: currentPost.word_count,
+          change_summary: 'Auto-saved before version restore'
+        });
+      }
+
+      // Restore the selected version
+      await base44.entities.SavedBlogPost.update(postId, {
+        title: version.title,
+        content: version.content,
+        outline: version.outline,
+        sections: version.sections,
+        word_count: version.word_count
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedBlogPosts'] });
+      queryClient.invalidateQueries({ queryKey: ['postVersions'] });
     },
   });
 
@@ -213,42 +252,59 @@ export default function ContentLibrary() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 pt-4 border-t border-gray-100">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setSelectedPost(post);
-                        setShowPreview(true);
-                      }}
-                      className="flex-1 gap-2"
-                    >
-                      <Eye className="w-3 h-3" />
-                      Preview
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => handleLoadToEditor(post)}
-                      className="flex-1 gap-2 bg-indigo-600 hover:bg-indigo-700"
-                    >
-                      Load
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleCopyContent(post.content)}
-                      className="gap-2"
-                    >
-                      <Copy className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleDelete(post.id)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                  <div className="space-y-2 pt-4 border-t border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedPost(post);
+                          setShowPreview(true);
+                        }}
+                        className="flex-1 gap-2"
+                      >
+                        <Eye className="w-3 h-3" />
+                        Preview
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleLoadToEditor(post)}
+                        className="flex-1 gap-2 bg-indigo-600 hover:bg-indigo-700"
+                      >
+                        <Edit className="w-3 h-3" />
+                        Edit
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <ExportMenu post={post} />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setVersionHistoryPostId(post.id);
+                          setShowVersionHistory(true);
+                        }}
+                        className="flex-1 gap-2"
+                      >
+                        <History className="w-3 h-3" />
+                        History
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleCopyContent(post.content)}
+                      >
+                        <Copy className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDelete(post.id)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </div>
                   </div>
                 </motion.div>
               ))}
@@ -256,6 +312,22 @@ export default function ContentLibrary() {
           </div>
         )}
       </div>
+
+      {/* Version History */}
+      <VersionHistory
+        postId={versionHistoryPostId}
+        open={showVersionHistory}
+        onClose={() => {
+          setShowVersionHistory(false);
+          setVersionHistoryPostId(null);
+        }}
+        onRestore={(version) => {
+          restoreVersionMutation.mutate({
+            postId: versionHistoryPostId,
+            version: version
+          });
+        }}
+      />
 
       {/* Preview Dialog */}
       <Dialog open={showPreview} onOpenChange={setShowPreview}>

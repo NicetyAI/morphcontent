@@ -475,18 +475,15 @@ Return only the content text, no JSON wrapper needed.`,
   const handleSaveToLibrary = async () => {
     setIsSaving(true);
     try {
-      // Calculate total word count
       const totalWords = getTotalWords();
-      
-      // Generate AI tags
       const fullContent = getFullContent();
+      
       const { data: tagData } = await base44.functions.invoke('generateContentTags', {
         title: blogTitle,
         content: fullContent,
         industry: industry
       });
 
-      // Calculate average scores from all sections with KPIs
       const sectionScores = await Promise.all(
         outline.map(async (section) => {
           if (!sections[section.id]) return null;
@@ -510,21 +507,68 @@ Return only the content text, no JSON wrapper needed.`,
         ? Math.round(validScores.reduce((sum, s) => sum + s.seo_score, 0) / validScores.length)
         : 0;
 
-      // Save to database
-      await base44.entities.SavedBlogPost.create({
-        title: blogTitle,
-        content: fullContent,
-        outline: outline,
-        sections: sections,
-        industry: industry,
-        target_audience: targetAudience,
-        writing_tone: writingTone,
-        tags: tagData.tags || [],
-        word_count: totalWords,
-        seo_keywords: tagData.keywords || [],
-        readability_score: avgReadability,
-        seo_score: avgSEO
-      });
+      const loadedPostId = params.get('loadedPostId');
+
+      if (loadedPostId) {
+        // Update existing post and create version
+        const existingVersions = await base44.entities.BlogPostVersion.filter({ post_id: loadedPostId });
+        
+        // Save current state as a new version
+        await base44.entities.BlogPostVersion.create({
+          post_id: loadedPostId,
+          version_number: existingVersions.length + 1,
+          title: blogTitle,
+          content: fullContent,
+          outline: outline,
+          sections: sections,
+          word_count: totalWords,
+          change_summary: 'Manual save from editor'
+        });
+
+        // Update the main post
+        await base44.entities.SavedBlogPost.update(loadedPostId, {
+          title: blogTitle,
+          content: fullContent,
+          outline: outline,
+          sections: sections,
+          industry: industry,
+          target_audience: targetAudience,
+          writing_tone: writingTone,
+          tags: tagData.tags || [],
+          word_count: totalWords,
+          seo_keywords: tagData.keywords || [],
+          readability_score: avgReadability,
+          seo_score: avgSEO
+        });
+      } else {
+        // Create new post
+        const newPost = await base44.entities.SavedBlogPost.create({
+          title: blogTitle,
+          content: fullContent,
+          outline: outline,
+          sections: sections,
+          industry: industry,
+          target_audience: targetAudience,
+          writing_tone: writingTone,
+          tags: tagData.tags || [],
+          word_count: totalWords,
+          seo_keywords: tagData.keywords || [],
+          readability_score: avgReadability,
+          seo_score: avgSEO
+        });
+
+        // Create initial version
+        await base44.entities.BlogPostVersion.create({
+          post_id: newPost.id,
+          version_number: 1,
+          title: blogTitle,
+          content: fullContent,
+          outline: outline,
+          sections: sections,
+          word_count: totalWords,
+          change_summary: 'Initial version'
+        });
+      }
 
       setShowSaveSuccess(true);
       setTimeout(() => setShowSaveSuccess(false), 3000);

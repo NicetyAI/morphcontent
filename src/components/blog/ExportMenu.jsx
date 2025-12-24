@@ -1,0 +1,129 @@
+import React, { useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { Download, FileText, Globe, Loader2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+
+export default function ExportMenu({ post }) {
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportWordPress = async () => {
+    setIsExporting(true);
+    try {
+      const response = await base44.functions.invoke('exportToWordPress', {
+        title: post.title,
+        content: post.content,
+        status: 'draft',
+        categories: post.industry ? [post.industry] : [],
+        tags: post.tags || []
+      });
+
+      const blob = new Blob([response.data], { type: 'application/xml' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${post.title.substring(0, 30).replace(/[^a-z0-9]/gi, '-')}-wordpress.xml`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('WordPress export failed:', error);
+      alert('Export failed. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportGoogleDocs = async () => {
+    setIsExporting(true);
+    try {
+      const response = await base44.functions.invoke('exportToGoogleDocs', {
+        title: post.title,
+        content: post.content,
+        outline: post.outline || []
+      });
+
+      const blob = new Blob([response.data], { type: 'text/html' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${post.title.substring(0, 30).replace(/[^a-z0-9]/gi, '-')}-google-docs.html`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Google Docs export failed:', error);
+      alert('Export failed. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportMarkdown = () => {
+    let markdown = `# ${post.title}\n\n`;
+    
+    if (post.outline && post.sections) {
+      post.outline.forEach(section => {
+        if (post.sections[section.id]) {
+          markdown += `## ${section.title}\n\n`;
+          markdown += `${post.sections[section.id]}\n\n`;
+        }
+      });
+    } else {
+      markdown += post.content;
+    }
+
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${post.title.substring(0, 30).replace(/[^a-z0-9]/gi, '-')}.md`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="gap-2" disabled={isExporting}>
+          {isExporting ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Exporting...
+            </>
+          ) : (
+            <>
+              <Download className="w-4 h-4" />
+              Export
+            </>
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onClick={handleExportWordPress} className="cursor-pointer">
+          <Globe className="w-4 h-4 mr-2" />
+          WordPress (XML)
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleExportGoogleDocs} className="cursor-pointer">
+          <FileText className="w-4 h-4 mr-2" />
+          Google Docs (HTML)
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleExportMarkdown} className="cursor-pointer">
+          <FileText className="w-4 h-4 mr-2" />
+          Markdown (.md)
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
