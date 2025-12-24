@@ -48,6 +48,7 @@ export default function ExportMenu({ post }) {
         title: post.title,
         content: post.content,
         outline: post.outline,
+        sectionImages: post.section_images,
         uploadToDrive: uploadToDrive
       });
 
@@ -79,6 +80,12 @@ export default function ExportMenu({ post }) {
       post.outline.forEach(section => {
         if (post.sections[section.id]) {
           markdown += `## ${section.title}\n\n`;
+          
+          // Add image if available
+          if (post.section_images && post.section_images[section.id]) {
+            markdown += `![${section.title}](${post.section_images[section.id]})\n\n`;
+          }
+          
           markdown += `${post.sections[section.id]}\n\n`;
         }
       });

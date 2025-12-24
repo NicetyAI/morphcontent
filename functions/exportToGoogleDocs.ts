@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { title, content, outline, uploadToDrive = false } = await req.json();
+    const { title, content, outline, uploadToDrive = false, sectionImages } = await req.json();
 
     // Format content as HTML for Google Docs
     let htmlContent = `<!DOCTYPE html>
@@ -22,6 +22,7 @@ Deno.serve(async (req) => {
     h1 { font-size: 32px; font-weight: bold; margin-bottom: 20px; }
     h2 { font-size: 24px; font-weight: bold; margin-top: 30px; margin-bottom: 15px; }
     p { margin-bottom: 15px; }
+    img { max-width: 100%; height: auto; margin: 20px 0; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -32,6 +33,11 @@ Deno.serve(async (req) => {
     if (outline && outline.length > 0) {
       outline.forEach(section => {
         htmlContent += `  <h2>${section.title}</h2>\n`;
+        
+        // Add section image if available
+        if (sectionImages && sectionImages[section.id]) {
+          htmlContent += `  <img src="${sectionImages[section.id]}" alt="${section.title}" />\n`;
+        }
         
         // Get section content and format
         const sectionContent = content.split(section.title)[1]?.split(/\n\n(?=[A-Z])/)[0] || '';
