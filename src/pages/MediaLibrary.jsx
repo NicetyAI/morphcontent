@@ -94,9 +94,9 @@ export default function MediaLibrary() {
   });
 
   const handleUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      uploadMutation.mutate(file);
+    const files = Array.from(e.target.files || []);
+    if (files.length > 0) {
+      files.forEach(file => uploadMutation.mutate(file));
     }
   };
 
@@ -170,6 +170,7 @@ export default function MediaLibrary() {
                 <input
                   type="file"
                   accept="image/*"
+                  multiple
                   onChange={handleUpload}
                   className="hidden"
                 />
