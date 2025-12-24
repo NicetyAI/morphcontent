@@ -4,6 +4,7 @@ import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, Re
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
+import { base44 } from '@/api/base44Client';
 
 const PLATFORMS = [
   { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
@@ -84,38 +85,27 @@ export default function SocialMediaManager() {
     if (!topic) return;
     setIsGenerating(true);
 
-    // Simulate AI generation
-    setTimeout(() => {
-      const mockVariations = [
-        {
-          id: 1,
-          hook: `Is your current workflow costing you potential revenue without you even realizing it?`,
-          content: `In the world of ${industry.split('_').join(' ')}, efficiency isn't just a luxury—it's a survival requirement. 🚀\n\nMany businesses are still relying on manual processes for ${topic} that could easily be automated. This doesn't just waste time; it creates a ceiling on your ability to scale.\n\nWe've seen firms increase throughput by 40% just by implementing simple AI-driven logic into their daily operations. It's time to work smarter, not harder.\n\nDoes your team have a clear automation strategy for this year?`,
-          hashtags: ['#AIAutomation', '#BusinessGrowth', '#Efficiency', '#Innovation'],
-          visualBrief: 'A split-screen comparison: One side showing messy stacks of paper, the other a clean digital dashboard with upward trending charts.',
-          characterCount: 450
-        },
-        {
-          id: 2,
-          hook: `The gap between "doing okay" and "leading the market" is often just a single automation tool.`,
-          content: `Stop letting repetitive tasks drain your team's creativity. When it comes to ${topic}, the old way of doing things is officially holding you back. 🛡️\n\nAI isn't here to replace your staff; it's here to give them superpowers. By automating the mundane, you free up your best minds to handle the complex challenges that actually drive profit.\n\nReady to see what 24/7 intelligent operations look like? Let's talk about building your custom roadmap.`,
-          hashtags: ['#FutureOfWork', '#TechTrends', '#AutomationStrategy'],
-          visualBrief: 'A futuristic glow-up of a standard office environment, showing human workers collaborating with transparent digital holographic overlays.',
-          characterCount: 380
-        },
-        {
-          id: 3,
-          hook: `Wait, why are you still doing ${topic} manually in 2024?`,
-          content: `If you're still clicking 'send' or 'save' 50 times a day, you're not managing—you're bottlenecking. 🤖\n\nAutomation is no longer the "next big thing"—it's the standard. We help organizations transition from friction-filled workflows to seamless, automated systems that run while you sleep.\n\nImagine reclaiming 10 hours of your week. What would you do with that time?\n\nCheck out our latest guide on reclaiming your calendar.`,
-          hashtags: ['#ProductivityHacks', '#SmartBusiness', '#AIAgent'],
-          visualBrief: 'Close up of a professional looking relaxed while their smartphone displays a series of "Success" and "Task Completed" notifications automatically.',
-          characterCount: 420
-        }
-      ];
-      setVariations(mockVariations);
+    try {
+      const { data: result } = await base44.functions.invoke('generateSocialMediaPost', {
+        platform,
+        industry,
+        goal,
+        topic,
+        includeHashtags,
+        includeEmojis,
+        includeQuestion,
+        ctaType,
+        characterLimit: currentLimit
+      });
+
+      setVariations(result.variations);
       setSelectedVariation(0);
+    } catch (error) {
+      console.error('Failed to generate social media content:', error);
+      alert('Failed to generate content. Please try again.');
+    } finally {
       setIsGenerating(false);
-    }, 2000);
+    }
   };
 
   const handleCopy = () => {

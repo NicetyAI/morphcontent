@@ -1,0 +1,400 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import Anthropic from 'npm:@anthropic-ai/sdk@0.27.3';
+
+const anthropic = new Anthropic({
+  apiKey: Deno.env.get('CLAUDE_API_KEY'),
+});
+
+const INDUSTRY_VOICES = {
+  business_law: `BUSINESS LAW VOICE (David Ogilvy meets Bob Bly):
+- Professional but not stuffy
+- Risk-focused and protective
+- Data and precedent-heavy
+- "Here's what this means for you" clarity
+- Ethical authority, zero hype
+
+VOCABULARY BANK:
+✓ compliance, liability, due diligence, enforceable
+✓ "Here's what most business owners miss..."
+✓ "The costly mistake I see every week:"
+✓ "Before you sign that contract..."
+
+FORBIDDEN PHRASES:
+✗ "Legal can be scary!"
+✗ Any emoji-heavy content
+✗ Casual slang or memes
+✗ Guarantees or promises
+
+HOOK EXAMPLES:
+"I reviewed 50+ partnership agreements last month. 47 of them had this fatal flaw:"
+"Before you hire that contractor, check these 3 clauses:"
+"The $100K mistake hiding in your service agreement:"`,
+
+  automation_ai: `AUTOMATION & AI VOICE (Dave Gerhardt meets Alex Hormozi):
+- Bold, ROI-obsessed, value-stacking
+- Outcome-first, tech-second
+- Modern, punchy, confident
+- "Make tech feel human"
+- Specific numbers and results
+
+VOCABULARY BANK:
+✓ automate, scale, convert, 24/7, intelligent
+✓ "Every missed call is $X walking away"
+✓ "Save [X] hours per month"
+✓ "Zero manual work"
+
+FORBIDDEN PHRASES:
+✗ Technical jargon dumps
+✗ Vague "streamline" language
+✗ Robotic/corporate tone
+
+HOOK EXAMPLES:
+"We saved a client 127 hours last month. Here's the automation that did it:"
+"Your AI receptionist just booked 3 appointments while you read this."
+"What if you never missed another lead? Not hypothetical. Here's how:"`,
+
+  regenerative_medicine: `REGENERATIVE MEDICINE VOICE (Ray Edwards meets Dr. Axe):
+- Educational + inspirational
+- Medically responsible, ethically bounded
+- Empathetic, hope-driven
+- Soft science explanation
+- Patient stories over sales
+
+VOCABULARY BANK:
+✓ restore, regenerate, support healing, non-invasive
+✓ evidence-based, cellular repair, mobility
+✓ quality of life, long-term health
+
+FORBIDDEN PHRASES:
+✗ "Miracle cure"
+✗ "Guaranteed results"
+✗ Aggressive marketing language
+✗ Unrealistic timelines
+
+HOOK EXAMPLES:
+"Your body has an incredible ability to heal. Here's how regenerative therapy supports it:"
+"I treated a patient who'd tried everything for knee pain. Here's what finally worked:"
+"The science behind cellular repair is fascinating. Let me explain it simply:"`,
+
+  long_term_care: `LONG-TERM HOME CARE VOICE (Joanna Wiebe meets StoryBrand):
+- Gentle, emotionally safe, tender
+- Family-focused, dignity-centered
+- Storytelling over selling
+- Reassurance and peace of mind
+- Slow, warm pacing
+
+VOCABULARY BANK:
+✓ dignity, comfort, peace of mind, companionship
+✓ independence, trust, reliability, daily support
+
+FORBIDDEN PHRASES:
+✗ Pushy sales language
+✗ Clinical coldness
+✗ Over-promising
+✗ Urgency tactics
+
+HOOK EXAMPLES:
+"Caring for a loved one is a journey you shouldn't walk alone."
+"When Mom started needing help, I didn't know where to turn. Here's what I learned:"
+"The moment you realize your parent needs support is overwhelming. You're not alone."`,
+
+  chiropractor: `CHIROPRACTOR VOICE (Dan Kennedy style):
+- Direct, problem-pain-relief structure
+- Community-focused, local expert
+- Real testimonials and stories
+- Practical, everyday benefits
+- Before/after framing
+
+VOCABULARY BANK:
+✓ pain relief, alignment, mobility, tension release
+✓ posture, nerve flow, pain-free, flexible, active
+
+FORBIDDEN PHRASES:
+✗ Medical jargon
+✗ Dramatic promises
+✗ Vague wellness speak
+
+HOOK EXAMPLES:
+"Your headaches might be coming from your spine. Here's why:"
+"When your spine is misaligned, everything feels harder. Here's a simple test:"
+"I helped someone go from barely walking to running again. Here's the process:"`,
+
+  health_wellness: `HEALTH & WELLNESS VOICE (Marie Forleo meets Ann Handley):
+- Warm, motivational, coach-like
+- Relatable struggles and wins
+- Everyday language and metaphors
+- Transformation-focused
+- Encouraging, not pushy
+
+VOCABULARY BANK:
+✓ balance, vitality, reset, restore, energy
+✓ small wins, transformation, progress, daily habits
+
+FORBIDDEN PHRASES:
+✗ Clinical/technical language
+✗ Guilt-driven messaging
+✗ Perfect routine obsession
+
+HOOK EXAMPLES:
+"You don't need a perfect routine to feel better. You need this one shift:"
+"Three months ago, I could barely get through the day. Here's what changed:"
+"Your body is trying to tell you something. Are you listening?"`
+};
+
+const PLATFORM_GUIDES = {
+  linkedin: `LINKEDIN PSYCHOLOGY:
+- Users scroll during work breaks - looking for career value
+- Algorithm prioritizes "dwell time" - make them stop and read
+- Comments drive reach - end with discussion-worthy questions
+- Personal stories > corporate speak (even for B2B)
+- Credibility signals matter: data, credentials, case studies
+
+LINKEDIN HOOK FORMULAS:
+1. Contrarian take: "Everyone says X. Here's why they're wrong:"
+2. Specific number: "I analyzed 347 [industry thing] and found this pattern:"
+3. Bold claim: "The #1 mistake [target audience] makes with [topic]:"
+4. Story opening: "Three years ago, I made a $50K mistake. Here's what I learned:"
+5. Pattern interrupt: "Stop doing [common practice]. Do this instead:"
+
+LINKEDIN STRUCTURE:
+- Hook (1-2 lines) → Whitespace → Value/Story (3-8 short paragraphs) → Whitespace → CTA/Question
+- Use single-line paragraphs for scannability
+- Strategic whitespace = higher engagement
+
+LINKEDIN ANTI-AI PATTERNS:
+✗ "In today's fast-paced business world..." (NEVER start like this)
+✗ "Imagine if you could..." (overused AI pattern)
+✗ "Let that sink in" (cringe)
+✓ Start with hard data or specific story
+✓ Use dashes for emphasis—like this
+✓ Occasional sentence fragments. They work.`,
+
+  facebook: `FACEBOOK PSYCHOLOGY:
+- Community and connection over professional value
+- Longer content performs well IF it tells a story
+- Emotional resonance > logical arguments
+- Visual + caption combo is king
+
+FACEBOOK STRUCTURE:
+- Hook → Story (3-6 paragraphs) → Insight/Lesson → CTA
+- More conversational tone than LinkedIn
+- Emoji use is natural and expected
+
+FACEBOOK ANTI-AI PATTERNS:
+✗ Overly formal tone
+✗ "I hope this helps" (AI filler)
+✓ Personal anecdotes with details
+✓ Emotional language and vulnerability`,
+
+  instagram: `INSTAGRAM PSYCHOLOGY:
+- Visual-first: caption supports the image
+- Quick consumption: most won't read past line 3
+- Authenticity > perfection
+- Heavy emoji use is normalized
+
+INSTAGRAM STRUCTURE:
+- Hook (1 line) → Line break → 2-4 short paragraphs → CTA → Emojis → Hashtags
+- Keep it scannable
+- Emojis as bullet points: ✨ → 💡 → 🎯
+
+INSTAGRAM ANTI-AI PATTERNS:
+✗ Overly polished corporate language
+✗ No emojis (feels stiff)
+✓ Strategic emoji use
+✓ "Drop a 🔥 if you agree" style engagement`,
+
+  twitter: `TWITTER PSYCHOLOGY:
+- Attention span: 3 seconds max
+- Wit and insight win over explanation
+- Character efficiency is critical
+
+TWITTER STRUCTURE:
+- Single tweet: Hook → Insight → Optional hashtag
+- Every word must earn its place
+
+TWITTER ANTI-AI PATTERNS:
+✗ "Here's why this matters:" (boring transition)
+✗ Hashtag spam
+✓ Punchy, direct statements
+✓ One hashtag max (usually none)`,
+
+  ad_copy: `AD COPY PSYCHOLOGY:
+- User is NOT looking for ads - you're interrupting
+- Must overcome skepticism immediately
+- Benefit must be crystal clear in 2 seconds
+- Specificity builds trust
+
+AD STRUCTURE:
+- Headline: Benefit or curiosity
+- Primary text: Problem → Solution → CTA
+- CTA: Action verb + clear outcome
+
+AD ANTI-AI PATTERNS:
+✗ Vague benefits: "boost your business"
+✗ Generic CTAs: "Learn more"
+✓ Specific numbers: "Save 50+ hours/month"
+✓ Clear CTAs: "Get Your Free Audit"`
+};
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const {
+      platform,
+      industry,
+      goal,
+      topic,
+      includeHashtags,
+      includeEmojis,
+      includeQuestion,
+      ctaType,
+      characterLimit
+    } = await req.json();
+
+    const industryVoice = INDUSTRY_VOICES[industry] || INDUSTRY_VOICES.automation_ai;
+    const platformGuide = PLATFORM_GUIDES[platform] || PLATFORM_GUIDES.linkedin;
+
+    const prompt = `You are the Social Media Manager Agent for Morph Content Studio. You create social media content that industry insiders would write - content that demonstrates deep expertise, authentic voice, and platform mastery.
+
+═══════════════════════════════════════════════════════
+GENERATION PARAMETERS
+═══════════════════════════════════════════════════════
+Platform: ${platform}
+Industry: ${industry}
+Topic: ${topic}
+Campaign Goal: ${goal}
+Character Limit: ${characterLimit}
+Include Hashtags: ${includeHashtags}
+Include Emojis: ${includeEmojis}
+End with Question: ${includeQuestion}
+CTA Type: ${ctaType}
+
+═══════════════════════════════════════════════════════
+INDUSTRY VOICE FOUNDATION
+═══════════════════════════════════════════════════════
+${industryVoice}
+
+═══════════════════════════════════════════════════════
+PLATFORM PSYCHOLOGY & BEST PRACTICES
+═══════════════════════════════════════════════════════
+${platformGuide}
+
+═══════════════════════════════════════════════════════
+CONTENT AUTHENTICITY CHECKLIST
+═══════════════════════════════════════════════════════
+
+Before finalizing each variation, verify:
+
+✓ INSIDER LANGUAGE: Would someone in this industry write this way?
+✓ SPECIFIC DETAILS: Real numbers, concrete examples, no vague claims
+✓ NATURAL RHYTHM: Varied sentence length, occasional fragments
+✓ PERSONALITY INJECTION: Voice distinct from generic AI
+✓ STRATEGIC IMPERFECTION: Not overly polished
+✓ ENGAGEMENT DESIGN: Leaves room for comments/discussion
+✓ PLATFORM CONVENTION: Matches how humans use this platform
+
+✗ AVOID AI TELLS:
+- "In today's world/fast-paced/digital age..."
+- "Imagine if you could..."
+- "Let that sink in"
+- Perfect grammar with zero typos (too polished)
+- Generic motivational speak
+
+═══════════════════════════════════════════════════════
+OUTPUT FORMAT
+═══════════════════════════════════════════════════════
+
+Generate 3 DISTINCT variations:
+
+VARIATION 1 - BOLD & DIRECT
+- Strongest hook, most confident tone
+- Numbers and specifics front-loaded
+- For audiences ready to take action
+
+VARIATION 2 - STORY-DRIVEN
+- Opens with relatable narrative or case study
+- Emotional connection before logic
+- For audiences needing trust-building
+
+VARIATION 3 - EDUCATIONAL
+- Insight or pattern-sharing
+- "Here's what I've learned" framing
+- For thought leadership positioning
+
+Return ONLY valid JSON with this exact structure:
+{
+  "variations": [
+    {
+      "id": 1,
+      "style": "Bold & Direct",
+      "hook": "First 1-2 sentences",
+      "content": "Full post with natural rhythm and strategic whitespace",
+      "hashtags": ["relevant", "tags"] or null if not requested,
+      "visualBrief": "Specific image/video suggestion",
+      "characterCount": 0
+    },
+    {
+      "id": 2,
+      "style": "Story-Driven",
+      "hook": "...",
+      "content": "...",
+      "hashtags": [...] or null,
+      "visualBrief": "...",
+      "characterCount": 0
+    },
+    {
+      "id": 3,
+      "style": "Educational",
+      "hook": "...",
+      "content": "...",
+      "hashtags": [...] or null,
+      "visualBrief": "...",
+      "characterCount": 0
+    }
+  ]
+}
+
+Quality over quantity. Authentic over perfect. Engaging over polished.
+Now generate 3 variations that make people stop scrolling.`;
+
+    const response = await anthropic.messages.create({
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 4096,
+      messages: [{
+        role: 'user',
+        content: prompt
+      }]
+    });
+
+    const content = response.content[0].text;
+    
+    // Extract JSON from response
+    let jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error('No JSON found in response');
+    }
+
+    const result = JSON.parse(jsonMatch[0]);
+
+    // Calculate character counts for each variation
+    result.variations = result.variations.map(v => ({
+      ...v,
+      characterCount: (v.hook?.length || 0) + (v.content?.length || 0) + 
+        (v.hashtags ? v.hashtags.join(' ').length + v.hashtags.length : 0)
+    }));
+
+    return Response.json(result);
+
+  } catch (error) {
+    console.error('Social media generation error:', error);
+    return Response.json({ 
+      error: error.message || 'Failed to generate content' 
+    }, { status: 500 });
+  }
+});
