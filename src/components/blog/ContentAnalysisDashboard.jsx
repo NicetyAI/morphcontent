@@ -125,12 +125,12 @@ export default function ContentAnalysisDashboard({
         {/* Topic Clusters */}
         <Collapsible open={showClusters} onOpenChange={setShowClusters}>
           <div className="bg-white rounded-lg border-2 border-purple-200 overflow-hidden">
-            <CollapsibleTrigger className="w-full p-4 flex items-center justify-between hover:bg-purple-50 transition-colors">
-              <div className="flex items-center gap-3">
+            <CollapsibleTrigger className="w-full p-4 flex items-center justify-between hover:bg-purple-50 transition-colors opacity-100">
+              <div className="flex items-center gap-3 opacity-100">
                 <Network className="w-5 h-5 text-purple-600" />
-                <div className="text-left">
-                  <p className="font-semibold text-black">Topic Cluster Suggestions</p>
-                  <p className="text-xs text-black">Related topics to build content authority</p>
+                <div className="text-left opacity-100">
+                  <p className="font-semibold text-black opacity-100" style={{color: '#000000'}}>Topic Cluster Suggestions</p>
+                  <p className="text-xs text-black opacity-100" style={{color: '#000000'}}>Related topics to build content authority</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -154,22 +154,22 @@ export default function ContentAnalysisDashboard({
                 {showClusters ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
               </div>
             </CollapsibleTrigger>
-            <CollapsibleContent className="p-4 pt-0 border-t border-purple-100">
+            <CollapsibleContent className="p-4 pt-0 border-t border-purple-100 opacity-100">
               {topicClusters ? (
-                <div className="space-y-4">
+                <div className="space-y-4 opacity-100">
                   {topicClusters.clusters?.map((cluster, idx) => (
-                    <div key={idx} className="bg-purple-50 rounded p-3 border border-purple-200">
-                      <p className="font-semibold text-black mb-2">{cluster.pillar_topic}</p>
-                      <div className="space-y-1">
+                    <div key={idx} className="bg-purple-50 rounded p-3 border border-purple-200 opacity-100">
+                      <p className="font-semibold text-black mb-2 opacity-100" style={{color: '#000000'}}>{cluster.pillar_topic}</p>
+                      <div className="space-y-1 opacity-100">
                         {cluster.subtopics.map((subtopic, subIdx) => (
-                          <p key={subIdx} className="text-sm text-black pl-4">• {subtopic}</p>
+                          <p key={subIdx} className="text-sm text-black pl-4 opacity-100" style={{color: '#000000'}}>• {subtopic}</p>
                         ))}
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-black">Click Analyze to generate topic clusters</p>
+                <p className="text-sm text-black opacity-100" style={{color: '#000000'}}>Click Analyze to generate topic clusters</p>
               )}
             </CollapsibleContent>
           </div>
