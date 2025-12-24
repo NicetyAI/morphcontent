@@ -132,18 +132,22 @@ export default function ExportMenu({ post }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem onClick={() => handleExportGoogleDocs(true)} className="cursor-pointer">
+          <Cloud className="w-4 h-4 mr-2 text-blue-600" />
+          Export to Google Docs
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleUploadToGoogleDrive('docx')} className="cursor-pointer">
           <Cloud className="w-4 h-4 mr-2 text-blue-600" />
-          Upload to Google Drive
+          Upload to Google Drive (TXT)
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleExportWordPress} className="cursor-pointer">
           <Globe className="w-4 h-4 mr-2" />
           WordPress (XML)
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleExportGoogleDocs} className="cursor-pointer">
+        <DropdownMenuItem onClick={() => handleExportGoogleDocs(false)} className="cursor-pointer">
           <FileText className="w-4 h-4 mr-2" />
-          Google Docs (HTML)
+          Download HTML
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleExportMarkdown} className="cursor-pointer">

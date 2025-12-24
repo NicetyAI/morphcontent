@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { title, content, outline } = await req.json();
+    const { title, content, outline, uploadToDrive = false } = await req.json();
 
     // Format content as HTML for Google Docs
     let htmlContent = `<!DOCTYPE html>
@@ -54,6 +54,57 @@ Deno.serve(async (req) => {
     htmlContent += `</body>
 </html>`;
 
+    // If uploadToDrive is true, upload to Google Drive
+    if (uploadToDrive) {
+      const accessToken = await base44.asServiceRole.connectors.getAccessToken('googledrive');
+
+      if (!accessToken) {
+        return Response.json({ error: 'Google Drive not connected' }, { status: 401 });
+      }
+
+      const boundary = '-------314159265358979323846';
+      const delimiter = `\r\n--${boundary}\r\n`;
+      const closeDelim = `\r\n--${boundary}--`;
+
+      const metadata = {
+        name: `${title.substring(0, 50)}.html`,
+        mimeType: 'application/vnd.google-apps.document'
+      };
+
+      const multipartRequestBody =
+        delimiter +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+        JSON.stringify(metadata) +
+        delimiter +
+        'Content-Type: text/html\r\n\r\n' +
+        htmlContent +
+        closeDelim;
+
+      const uploadResponse = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body: multipartRequestBody
+      });
+
+      if (!uploadResponse.ok) {
+        const error = await uploadResponse.text();
+        throw new Error(`Google Drive upload failed: ${error}`);
+      }
+
+      const result = await uploadResponse.json();
+
+      return Response.json({
+        success: true,
+        fileId: result.id,
+        fileName: result.name,
+        webViewLink: `https://drive.google.com/file/d/${result.id}/view`
+      });
+    }
+
+    // Otherwise, return as downloadable HTML
     return new Response(htmlContent, {
       headers: {
         'Content-Type': 'text/html',
