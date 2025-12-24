@@ -133,20 +133,37 @@ Number of Sections: EXACTLY ${numberOfSections} sections
 ${industryVoiceGuide ? `INDUSTRY VOICE GUIDE: ${industryVoiceGuide}` : ''}
 
 ${contentBrief ? `
-STRATEGIC CONTENT BRIEF:
-Content Angle: ${contentBrief.content_angle}
-Primary Themes to Cover: ${contentBrief.primary_themes?.join(', ')}
-Target Keywords (incorporate naturally): ${contentBrief.seo_strategy?.primary_keywords?.join(', ')}
-LSI Keywords: ${contentBrief.seo_strategy?.lsi_keywords?.join(', ')}
+========== STRATEGIC CONTENT BRIEF ==========
+YOU MUST use this content brief to guide your outline structure and ensure deep relevance.
 
-${contentBrief.pain_points_mapping?.length > 0 ? `Address These Pain Points:
-${contentBrief.pain_points_mapping.map(pm => `- ${pm.pain_point}: ${pm.content_approach}`).join('\n')}` : ''}
+CONTENT ANGLE (use as the foundation):
+${contentBrief.content_angle}
 
-${contentBrief.structure_recommendations?.length > 0 ? `Structure Guidance: ${contentBrief.structure_recommendations.join('; ')}` : ''}
+PRIMARY THEMES (each theme should map to at least one section):
+${contentBrief.primary_themes?.map((theme, i) => `${i + 1}. ${theme}`).join('\n')}
 
-${contentBrief.competitive_differentiation?.length > 0 ? `Differentiation Points: ${contentBrief.competitive_differentiation.join('; ')}` : ''}
+SEO STRATEGY (incorporate keywords naturally into section titles where relevant):
+- Primary Keywords: ${contentBrief.seo_strategy?.primary_keywords?.join(', ')}
+- LSI Keywords: ${contentBrief.seo_strategy?.lsi_keywords?.join(', ')}
 
-Use this strategic brief to create a highly targeted, SEO-optimized outline.
+${contentBrief.pain_points_mapping?.length > 0 ? `PAIN POINTS TO ADDRESS (dedicate sections to solving these):
+${contentBrief.pain_points_mapping.map((pm, i) => `${i + 1}. Pain: "${pm.pain_point}"
+   Solution Approach: ${pm.content_approach}`).join('\n')}` : ''}
+
+${contentBrief.competitive_differentiation?.length > 0 ? `COMPETITIVE DIFFERENTIATION (weave these unique angles throughout):
+${contentBrief.competitive_differentiation.map((diff, i) => `${i + 1}. ${diff}`).join('\n')}` : ''}
+
+${contentBrief.structure_recommendations?.length > 0 ? `STRUCTURE RECOMMENDATIONS:
+${contentBrief.structure_recommendations.map((rec, i) => `${i + 1}. ${rec}`).join('\n')}` : ''}
+
+REQUIREMENTS FOR OUTLINE:
+✓ Section titles must reflect the content angle and primary themes
+✓ Include specific sections that address each pain point identified
+✓ Incorporate primary keywords naturally in section titles where appropriate
+✓ Structure should follow the competitive differentiation strategy
+✓ Ensure outline sets up unique value proposition vs competitors
+
+This content brief should drive the entire outline structure.
 ` : ''}
 
 CRITICAL: Create an outline with EXACTLY ${numberOfSections} sections (including Introduction and Conclusion).
