@@ -51,7 +51,7 @@ export default function BlogGenerator() {
   const [competitorUrls, setCompetitorUrls] = useState(['']);
   const [contentBrief, setContentBrief] = useState(null);
   const [isGeneratingBrief, setIsGeneratingBrief] = useState(false);
-  const [showBriefingSection, setShowBriefingSection] = useState(false);
+  const [showBriefingSection, setShowBriefingSection] = useState(true);
 
   const handleSuggestTopics = async () => {
     setIsGeneratingSuggestions(true);
@@ -459,26 +459,26 @@ You MUST return valid JSON with this exact structure:
 
           {/* AI Content Briefing Section */}
           <div className="border-t border-gray-200 pt-6">
-            <div className="border border-indigo-200 rounded-lg overflow-hidden bg-gradient-to-br from-indigo-50 to-purple-50">
+            <div className="border-2 border-indigo-300 rounded-lg overflow-hidden bg-white shadow-sm">
               <button
                 type="button"
                 onClick={() => setShowBriefingSection(!showBriefingSection)}
-                className="w-full px-4 py-3 bg-white/80 hover:bg-white transition-colors flex items-center justify-between"
+                className="w-full px-4 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-colors flex items-center justify-between"
               >
                 <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-indigo-600" />
-                  <span className="text-base font-semibold text-gray-900">AI Content Briefing (Advanced)</span>
+                  <FileText className="w-5 h-5 text-white" />
+                  <span className="text-base font-semibold text-white">AI Content Briefing (Advanced)</span>
                 </div>
                 {showBriefingSection ? (
-                  <ChevronUp className="w-5 h-5 text-gray-600" />
+                  <ChevronUp className="w-5 h-5 text-white" />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-gray-600" />
+                  <ChevronDown className="w-5 h-5 text-white" />
                 )}
               </button>
 
               {showBriefingSection && (
-                <div className="p-6 space-y-6">
-                  <p className="text-sm text-gray-600 bg-white/60 p-3 rounded-lg border border-indigo-100">
+                <div className="p-6 space-y-6 bg-gradient-to-br from-indigo-50/50 to-purple-50/50">
+                  <p className="text-sm text-gray-700 bg-white p-3 rounded-lg border border-indigo-200 font-medium">
                     Generate a strategic content brief that analyzes keywords, audience pain points, and competitor content to create a data-driven content strategy.
                   </p>
 
