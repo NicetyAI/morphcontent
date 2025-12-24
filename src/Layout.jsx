@@ -62,9 +62,15 @@ export default function Layout({ children, currentPageName }) {
         }
 
         /* Primary Color Overrides */
-        .bg-indigo-600, .bg-indigo-100, .bg-purple-600 {
+        .bg-indigo-600, .bg-purple-600 {
           background-color: var(--primary-color) !important;
           color: white !important;
+        }
+        
+        .bg-indigo-100 {
+          background-color: var(--primary-color) !important;
+          color: white !important;
+          opacity: 0.1;
         }
 
         .text-indigo-600, .text-indigo-700, .text-purple-600 {
@@ -73,7 +79,6 @@ export default function Layout({ children, currentPageName }) {
 
         .border-indigo-200, .border-purple-200 {
           border-color: var(--primary-color) !important;
-          opacity: 0.3;
         }
 
         /* Ensure text is visible on dark blue backgrounds only */
@@ -82,9 +87,18 @@ export default function Layout({ children, currentPageName }) {
           color: white !important;
         }
 
-        .bg-blue-600 *, .bg-blue-500 *, .bg-blue-700 *,
-        .bg-indigo-600 *, .bg-purple-600 * {
+        .bg-blue-600 > *, .bg-blue-500 > *, .bg-blue-700 > *,
+        .bg-indigo-600 > *, .bg-purple-600 > * {
           color: white !important;
+        }
+        
+        /* Ensure text in light colored boxes is always black */
+        .bg-purple-50, .bg-blue-50, .bg-amber-50, .bg-green-50 {
+          color: #000000 !important;
+        }
+        
+        .bg-purple-50 *, .bg-blue-50 *, .bg-amber-50 *, .bg-green-50 * {
+          color: #000000 !important;
         }
 
         /* Button Color Overrides */
