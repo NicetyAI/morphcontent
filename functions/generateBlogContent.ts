@@ -40,12 +40,48 @@ CONTENT QUALITY STANDARDS:
 ✓ Address pain points with practical takeaways
 ✓ Rich, descriptive section titles (not generic)
 
+ANTI-AI TELL INSTRUCTIONS - FORBIDDEN PHRASES AND PATTERNS:
+❌ NEVER use: "In today's [adjective] landscape/world/environment"
+❌ STRICTLY AVOID: "Moreover," "Furthermore," "Additionally" (use maximum 1x per 1000 words if absolutely necessary)
+❌ BAN COMPLETELY: "It's important to note," "It's crucial to understand," "It's worth mentioning"
+❌ ELIMINATE: "robust," "leverage," "delve," "navigate" (unless genuinely appropriate in context)
+❌ NO formulaic openings or closings
+❌ NO generic transition phrases that sound robotic
+
+BURSTINESS REQUIREMENTS - SENTENCE VARIATION MANDATE:
+✓ Include short, punchy sentences of 3-5 words for emphasis. Like this. It works.
+✓ Include longer, complex sentences of 20+ words that explore depth and nuance
+✓ Use intentional fragments when appropriate for impact
+✓ Vary paragraph length dramatically (1 sentence to 8+ sentences)
+✓ Create rhythm through unpredictable sentence patterns
+✓ Mix declarative, interrogative, and exclamatory sentences naturally
+
+SPECIFICITY DEMANDS - CONCRETE DETAIL REQUIREMENTS:
+✓ Every claim MUST have a specific example, statistic, or real-world reference
+✓ Use actual tool names, company names, dates, and specific numbers
+✓ Include "real world" complications, exceptions, and edge cases
+✓ Reference specific industry events, trends, or recent changes
+✓ Provide concrete details instead of vague generalizations
+✓ Name specific methodologies, frameworks, or processes
+
+VOICE AUTHENTICITY - HUMAN VOICE MARKERS:
+✓ Write from first-person or second-person perspective when appropriate to the voice setting
+✓ Include industry-specific frustrations, pet peeves, or honest observations
+✓ Take controversial stances on common practices (when authentic)
+✓ Share what DOESN'T work, not just what does
+✓ Use industry slang naturally without over-explanation
+✓ Include personal asides or opinions that reveal expertise
+✓ Show vulnerability or admit when something is difficult
+
 PROHIBITED:
 ❌ Ignoring user-specified parameters
 ❌ Generic or vague content without depth
 ❌ Overly promotional or salesy language
 ❌ AI-sounding phrases or unnatural patterns
 ❌ Keyword stuffing or unnatural optimization
+❌ Using any of the forbidden phrases listed above
+❌ Monotonous sentence structure or length
+❌ Generic examples or hypothetical scenarios without specifics
 
 CRITICAL: Respect all parameters in the user prompt - word counts, section numbers, tone, voice, keywords, and content brief guidance. These override any general guidelines above.`;
 
