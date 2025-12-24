@@ -29,8 +29,22 @@ export default function MediaLibrary() {
   // Fetch media images
   const { data: images = [], isLoading } = useQuery({
     queryKey: ['mediaImages'],
-    queryFn: () => base44.entities.MediaImage.list('-created_date'),
-    refetchInterval: 5000 // Auto-refresh every 5 seconds to check for status updates
+    queryFn: async () => {
+      const allImages = await base44.entities.MediaImage.list('-created_date');
+      
+      // Auto-check pending images
+      const pendingImages = allImages.filter(img => img.status === 'pending');
+      if (pendingImages.length > 0) {
+        // Check status of pending images in background
+        for (const img of pendingImages) {
+          base44.functions.invoke('checkImageStatus', { mediaImageId: img.id })
+            .catch(err => console.error('Failed to check status:', err));
+        }
+      }
+      
+      return allImages;
+    },
+    refetchInterval: 10000 // Auto-refresh every 10 seconds
   });
 
   // Delete mutation
@@ -110,11 +124,19 @@ export default function MediaLibrary() {
       <header className="glass-strong border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Media Library</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                {completedCount} completed • {pendingCount} generating • {failedCount} failed
-              </p>
+            <div className="flex items-center gap-4">
+              <Link to={createPageUrl('Home')}>
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <ImageIcon className="w-4 h-4" />
+                  Back
+                </Button>
+              </Link>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Media Library</h1>
+                <p className="text-sm text-gray-500 mt-1">
+                  {completedCount} completed • {pendingCount} generating • {failedCount} failed
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <label>

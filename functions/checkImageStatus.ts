@@ -40,16 +40,25 @@ Deno.serve(async (req) => {
     }
 
     const statusData = await statusResponse.json();
+    console.log('KIE Status Response:', JSON.stringify(statusData, null, 2));
+    
     const status = statusData.data?.status || statusData.status;
     
     if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
-      const imageUrl = statusData.data?.output?.url || 
+      // Try multiple paths to find the image URL
+      const imageUrl = statusData.data?.images?.[0] || 
+                      statusData.data?.output?.url || 
                       statusData.data?.output || 
                       statusData.data?.imageUrl ||
                       statusData.data?.result?.url ||
+                      statusData.data?.url ||
+                      statusData.images?.[0] ||
                       statusData.output?.url || 
                       statusData.output ||
-                      statusData.imageUrl;
+                      statusData.imageUrl ||
+                      statusData.url;
+      
+      console.log('Found image URL:', imageUrl);
       
       if (imageUrl) {
         // Update the media image record
@@ -62,6 +71,8 @@ Deno.serve(async (req) => {
           status: 'completed',
           image_url: imageUrl
         });
+      } else {
+        console.error('No image URL found in completed response:', statusData);
       }
     } else if (status === 'failed' || status === 'error' || status === 'FAILED' || status === 'ERROR') {
       // Update as failed
