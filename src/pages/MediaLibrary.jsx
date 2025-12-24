@@ -16,14 +16,17 @@ import {
   Filter,
   CheckCircle2,
   XCircle,
-  Clock
+  Clock,
+  Edit
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import ImageEditor from '../components/media/ImageEditor';
 
 export default function MediaLibrary() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [editingImage, setEditingImage] = useState(null);
   const queryClient = useQueryClient();
 
   // Fetch media images
@@ -105,6 +108,23 @@ export default function MediaLibrary() {
     a.click();
     URL.revokeObjectURL(blobUrl);
     document.body.removeChild(a);
+  };
+
+  const handleSaveEditedImage = async (file) => {
+    try {
+      const response = await base44.integrations.Core.UploadFile({ file });
+      await base44.entities.MediaImage.create({
+        prompt: `Edited: ${editingImage.prompt}`,
+        aspect_ratio: editingImage.aspect_ratio,
+        task_id: `edited-${Date.now()}`,
+        status: 'completed',
+        image_url: response.file_url
+      });
+      queryClient.invalidateQueries({ queryKey: ['mediaImages'] });
+    } catch (error) {
+      console.error('Failed to save edited image:', error);
+      alert('Failed to save edited image. Please try again.');
+    }
   };
 
   // Filter images
@@ -307,11 +327,18 @@ export default function MediaLibrary() {
                         <Button
                           size="sm"
                           variant="outline"
+                          onClick={() => setEditingImage(image)}
+                        >
+                          <Edit className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           className="flex-1"
                           onClick={() => copyToClipboard(image.image_url)}
                         >
                           <Copy className="w-3 h-3 mr-1" />
-                          Copy URL
+                          Copy
                         </Button>
                         <Button
                           size="sm"
@@ -353,6 +380,17 @@ export default function MediaLibrary() {
           </div>
         )}
       </main>
+
+      {/* Image Editor Dialog */}
+      {editingImage && (
+        <ImageEditor
+          open={!!editingImage}
+          onClose={() => setEditingImage(null)}
+          imageUrl={editingImage.image_url}
+          imageName={editingImage.prompt.substring(0, 30)}
+          onSave={handleSaveEditedImage}
+        />
+      )}
     </div>
   );
 }
