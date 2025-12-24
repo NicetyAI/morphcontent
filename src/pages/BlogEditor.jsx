@@ -290,14 +290,22 @@ Return only the content text, no JSON wrapper needed.`,
         imageStyle: imageStyle
       });
 
-      const { data: response } = await base44.functions.invoke('generateBlogImage', {
+      const response = await base44.functions.invoke('generateBlogImage', {
         prompt: promptData.detailed_prompt,
         aspectRatio: aspectRatio
       });
 
+      // The response structure is { data: { url: "..." } }
+      const imageUrl = response.data?.url;
+      
+      if (!imageUrl) {
+        console.error('No image URL in response:', response);
+        throw new Error('Failed to get image URL from response');
+      }
+
       setSectionImages(prev => ({
         ...prev,
-        [sectionId]: response.url
+        [sectionId]: imageUrl
       }));
 
       setSectionImagePrompts(prev => ({
@@ -306,6 +314,7 @@ Return only the content text, no JSON wrapper needed.`,
       }));
     } catch (error) {
       console.error('Failed to generate image:', error);
+      alert(`Image generation failed: ${error.message}`);
     } finally {
       setGeneratingImage(null);
     }
