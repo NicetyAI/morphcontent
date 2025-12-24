@@ -130,13 +130,13 @@ export default function SocialMediaManager() {
     setGeneratedImageUrl(null);
     
     try {
-      const { data: result } = await base44.functions.invoke('generateBlogImage', {
+      const response = await base44.functions.invoke('generateBlogImage', {
         prompt: variations[selectedVariation].visualBrief,
         aspectRatio: aspectRatio
       });
       
       // Start polling for image status
-      pollImageStatus(result.mediaImageId);
+      pollImageStatus(response.data.mediaImageId);
     } catch (error) {
       console.error('Failed to generate image:', error);
       alert('Failed to generate image. Please try again.');
@@ -149,9 +149,11 @@ export default function SocialMediaManager() {
     
     const checkStatus = async () => {
       try {
-        const { data: statusResult } = await base44.functions.invoke('checkImageStatus', {
+        const response = await base44.functions.invoke('checkImageStatus', {
           mediaImageId: mediaImageId
         });
+        
+        const statusResult = response.data;
         
         if (statusResult.status === 'completed') {
           setGeneratedImageUrl(statusResult.image_url);
@@ -577,7 +579,7 @@ export default function SocialMediaManager() {
                           AI Image Prompt
                         </p>
                         <p className="text-sm text-gray-700 italic">
-                          {variations[selectedVariation]?.visualBrief}
+                          {variations[selectedVariation]?.visualBrief || 'No visual brief available'}
                         </p>
                       </div>
 
