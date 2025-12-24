@@ -331,6 +331,17 @@ Return only the content text, no JSON wrapper needed.`,
     setUploadingImage(sectionId);
     try {
       const response = await base44.integrations.Core.UploadFile({ file });
+
+      // Save to Media Library
+      await base44.entities.MediaImage.create({
+        prompt: `Uploaded for section: ${outline.find(s => s.id === sectionId)?.title || 'Unknown'}`,
+        aspect_ratio: 'custom',
+        task_id: `upload-${Date.now()}`,
+        status: 'completed',
+        image_url: response.file_url,
+        blog_post_id: params.get('loadedPostId') || null
+      });
+
       setSectionImages(prev => ({
         ...prev,
         [sectionId]: response.file_url
@@ -1023,6 +1034,12 @@ Return only the content text, no JSON wrapper needed.`,
                             blogTitle={blogTitle}
                             onGenerate={(style, ratio, customPrompt) => generateImage(section.id, section.title, sections[section.id], style, ratio, customPrompt)}
                             onUpload={(file) => uploadImage(section.id, file)}
+                            onSelectFromLibrary={(imageUrl) => {
+                              setSectionImages(prev => ({
+                                ...prev,
+                                [section.id]: imageUrl
+                              }));
+                            }}
                             isGenerating={generatingImage === section.id}
                             isUploading={uploadingImage === section.id}
                           />

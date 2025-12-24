@@ -9,6 +9,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Sparkles, 
   Upload, 
@@ -16,9 +23,11 @@ import {
   RefreshCw,
   Wand2,
   Image as ImageIcon,
-  Info
+  Info,
+  Library
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import {
   Popover,
   PopoverContent,
@@ -68,7 +77,8 @@ export default function ImageGeneratorAdvanced({
   sectionContent,
   blogTitle,
   onGenerate, 
-  onUpload, 
+  onUpload,
+  onSelectFromLibrary,
   isGenerating, 
   isUploading 
 }) {
@@ -78,6 +88,13 @@ export default function ImageGeneratorAdvanced({
   const [isGeneratingPrompt, setIsGeneratingPrompt] = useState(false);
   const [showPromptEditor, setShowPromptEditor] = useState(false);
   const [suggestedKeywords, setSuggestedKeywords] = useState([]);
+  const [showLibrary, setShowLibrary] = useState(false);
+
+  const { data: libraryImages = [] } = useQuery({
+    queryKey: ['mediaImages'],
+    queryFn: () => base44.entities.MediaImage.filter({ status: 'completed' }, '-created_date'),
+    enabled: showLibrary
+  });
 
   const handleGeneratePrompt = async () => {
     setIsGeneratingPrompt(true);
@@ -269,7 +286,7 @@ export default function ImageGeneratorAdvanced({
           ) : (
             <>
               <Sparkles className="w-3 h-3 mr-2" />
-              {customPrompt ? 'Generate with Custom Prompt' : 'Generate Image'}
+              Generate
             </>
           )}
         </Button>
@@ -308,9 +325,58 @@ export default function ImageGeneratorAdvanced({
         </label>
       </div>
 
+      <Button
+        onClick={() => setShowLibrary(true)}
+        variant="outline"
+        size="sm"
+        className="w-full gap-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+      >
+        <Library className="w-3 h-3" />
+        Choose from Library
+      </Button>
+
       <p className="text-xs text-gray-500 text-center">
         Images saved to Media Library • Check status anytime
       </p>
+
+      {/* Library Picker Dialog */}
+      <Dialog open={showLibrary} onOpenChange={setShowLibrary}>
+        <DialogContent className="max-w-4xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Choose from Media Library</DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="h-[500px] pr-4">
+            {libraryImages.length === 0 ? (
+              <div className="text-center py-12">
+                <ImageIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-500">No images in library yet</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-4">
+                {libraryImages.map((img) => (
+                  <button
+                    key={img.id}
+                    onClick={() => {
+                      onSelectFromLibrary(img.image_url);
+                      setShowLibrary(false);
+                    }}
+                    className="group relative aspect-video rounded-lg overflow-hidden border-2 border-transparent hover:border-indigo-500 transition-all"
+                  >
+                    <img
+                      src={img.image_url}
+                      alt={img.prompt}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <span className="text-white text-sm font-medium">Select</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
