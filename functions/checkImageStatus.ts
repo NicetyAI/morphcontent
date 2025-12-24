@@ -35,8 +35,22 @@ Deno.serve(async (req) => {
       }
     });
 
+    console.log('Status check response status:', statusResponse.status);
+
     if (!statusResponse.ok) {
-      throw new Error('Failed to check image status');
+      const errorText = await statusResponse.text();
+      console.error('KIE API error:', errorText);
+      
+      // Mark as failed if the API returns an error
+      await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
+        status: 'failed',
+        error_message: `API error: ${errorText}`
+      });
+      
+      return Response.json({ 
+        status: 'failed',
+        error_message: `Failed to check image status: ${errorText}`
+      });
     }
 
     const statusData = await statusResponse.json();
