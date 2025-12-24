@@ -214,7 +214,7 @@ You MUST return valid JSON with this exact structure:
       {/* Header */}
       <div className="glass-strong border-b border-gray-100">
         <div className="max-w-4xl mx-auto px-6 py-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">AI Blog Writer</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Morph Content</h1>
           <p className="text-gray-500 text-lg">Easily create in-depth blog posts for any topic</p>
         </div>
       </div>
