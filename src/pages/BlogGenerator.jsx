@@ -420,7 +420,7 @@ You MUST return valid JSON with this exact structure:
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="very-short">Very Short (up to 300 words)</SelectItem>
+                      <SelectItem value="very-short">Very Short (up to 200 words)</SelectItem>
                       <SelectItem value="very-long">Very Long (up to 3000 words)</SelectItem>
                       <SelectItem value="long">Long (up to 2000 words)</SelectItem>
                       <SelectItem value="medium">Medium (up to 1000 words)</SelectItem>
