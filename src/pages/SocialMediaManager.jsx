@@ -1,0 +1,576 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { Button } from '@/components/ui/button';
+
+const PLATFORMS = [
+  { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
+  { id: 'facebook', name: 'Facebook', icon: Facebook, color: '#1877F2', limit: 63206 },
+  { id: 'instagram', name: 'Instagram', icon: Instagram, color: '#E4405F', limit: 2200 },
+  { id: 'twitter', name: 'Twitter', icon: Twitter, color: '#1DA1F2', limit: 280 },
+  { id: 'ad_copy', name: 'Ad Copy', icon: Send, color: '#EC4899', limit: 125 }
+];
+
+const INDUSTRIES = [
+  { id: 'business_law', label: 'Business Law', icon: '⚖️' },
+  { id: 'regenerative_medicine', label: 'Regenerative Medicine', icon: '🧬' },
+  { id: 'automation_ai', label: 'Automation & AI', icon: '🤖' },
+  { id: 'long_term_care', label: 'Long-Term Home Care', icon: '🏡' },
+  { id: 'chiropractor', label: 'Chiropractic Care', icon: '💆' },
+  { id: 'health_wellness', label: 'Health & Wellness', icon: '🌿' }
+];
+
+const GOALS = [
+  { id: 'awareness', label: 'Awareness', icon: '👁️', desc: 'Build brand visibility' },
+  { id: 'engagement', label: 'Engagement', icon: '💬', desc: 'Drive comments & shares' },
+  { id: 'conversion', label: 'Conversion', icon: '🎯', desc: 'Generate leads/sales' },
+  { id: 'education', label: 'Education', icon: '📚', desc: 'Inform audience' }
+];
+
+const GlassCard = ({ children, className = '' }) => (
+  <div className={`bg-white/70 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl shadow-blue-500/5 ${className}`}>
+    {children}
+  </div>
+);
+
+const CharacterCounter = ({ current, max, platform }) => {
+  const percentage = (current / max) * 100;
+  const isWarning = percentage > 85;
+  const isError = percentage > 100;
+  
+  return (
+    <div className="flex flex-col gap-1.5 w-full mt-4">
+      <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider">
+        <span className="text-gray-400">{platform} Capacity</span>
+        <span className={isError ? 'text-rose-500' : isWarning ? 'text-amber-500' : 'text-emerald-500'}>
+          {current.toLocaleString()} / {max.toLocaleString()}
+        </span>
+      </div>
+      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${Math.min(percentage, 100)}%` }}
+          className={`h-full transition-colors duration-500 ${
+            isError ? 'bg-rose-500' : isWarning ? 'bg-amber-500' : 'bg-emerald-500'
+          }`}
+        />
+      </div>
+      {isError && (
+        <span className="text-[10px] text-rose-500 font-medium">
+          Character limit exceeded by {current - max}
+        </span>
+      )}
+    </div>
+  );
+};
+
+export default function SocialMediaManager() {
+  const [platform, setPlatform] = useState('linkedin');
+  const [industry, setIndustry] = useState('automation_ai');
+  const [goal, setGoal] = useState('awareness');
+  const [topic, setTopic] = useState('');
+  const [includeHashtags, setIncludeHashtags] = useState(true);
+  const [includeEmojis, setIncludeEmojis] = useState(true);
+  const [includeQuestion, setIncludeQuestion] = useState(true);
+  const [ctaType, setCtaType] = useState('learn_more');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [variations, setVariations] = useState([]);
+  const [selectedVariation, setSelectedVariation] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!topic) return;
+    setIsGenerating(true);
+
+    // Simulate AI generation
+    setTimeout(() => {
+      const mockVariations = [
+        {
+          id: 1,
+          hook: `Is your current workflow costing you potential revenue without you even realizing it?`,
+          content: `In the world of ${industry.split('_').join(' ')}, efficiency isn't just a luxury—it's a survival requirement. 🚀\n\nMany businesses are still relying on manual processes for ${topic} that could easily be automated. This doesn't just waste time; it creates a ceiling on your ability to scale.\n\nWe've seen firms increase throughput by 40% just by implementing simple AI-driven logic into their daily operations. It's time to work smarter, not harder.\n\nDoes your team have a clear automation strategy for this year?`,
+          hashtags: ['#AIAutomation', '#BusinessGrowth', '#Efficiency', '#Innovation'],
+          visualBrief: 'A split-screen comparison: One side showing messy stacks of paper, the other a clean digital dashboard with upward trending charts.',
+          characterCount: 450
+        },
+        {
+          id: 2,
+          hook: `The gap between "doing okay" and "leading the market" is often just a single automation tool.`,
+          content: `Stop letting repetitive tasks drain your team's creativity. When it comes to ${topic}, the old way of doing things is officially holding you back. 🛡️\n\nAI isn't here to replace your staff; it's here to give them superpowers. By automating the mundane, you free up your best minds to handle the complex challenges that actually drive profit.\n\nReady to see what 24/7 intelligent operations look like? Let's talk about building your custom roadmap.`,
+          hashtags: ['#FutureOfWork', '#TechTrends', '#AutomationStrategy'],
+          visualBrief: 'A futuristic glow-up of a standard office environment, showing human workers collaborating with transparent digital holographic overlays.',
+          characterCount: 380
+        },
+        {
+          id: 3,
+          hook: `Wait, why are you still doing ${topic} manually in 2024?`,
+          content: `If you're still clicking 'send' or 'save' 50 times a day, you're not managing—you're bottlenecking. 🤖\n\nAutomation is no longer the "next big thing"—it's the standard. We help organizations transition from friction-filled workflows to seamless, automated systems that run while you sleep.\n\nImagine reclaiming 10 hours of your week. What would you do with that time?\n\nCheck out our latest guide on reclaiming your calendar.`,
+          hashtags: ['#ProductivityHacks', '#SmartBusiness', '#AIAgent'],
+          visualBrief: 'Close up of a professional looking relaxed while their smartphone displays a series of "Success" and "Task Completed" notifications automatically.',
+          characterCount: 420
+        }
+      ];
+      setVariations(mockVariations);
+      setSelectedVariation(0);
+      setIsGenerating(false);
+    }, 2000);
+  };
+
+  const handleCopy = () => {
+    if (variations[selectedVariation]) {
+      const text = `${variations[selectedVariation].hook}\n\n${variations[selectedVariation].content}\n\n${variations[selectedVariation].hashtags.join(' ')}`;
+      navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const currentLimit = PLATFORMS.find(p => p.id === platform)?.limit || 3000;
+  const currentContent = variations[selectedVariation]?.content || '';
+  const currentTotal = (variations[selectedVariation]?.hook?.length || 0) + currentContent.length + (variations[selectedVariation]?.hashtags.join(' ').length || 0);
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans p-6 lg:p-10">
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        {/* Left Column: Form Controls */}
+        <div className="lg:col-span-5 space-y-6">
+          <header className="mb-8">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="p-2 bg-pink-500 rounded-lg shadow-lg shadow-pink-200">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-800">Social Media Manager</h1>
+            </div>
+            <p className="text-slate-500 text-sm">Create platform-optimized content in seconds with AI.</p>
+          </header>
+
+          <GlassCard className="p-6">
+            <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 block">Select Platform</label>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {PLATFORMS.map(p => {
+                const Icon = p.icon;
+                const isSelected = platform === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => setPlatform(p.id)}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                      isSelected
+                        ? 'bg-slate-900 text-white shadow-lg'
+                        : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" style={{ color: isSelected ? 'white' : p.color }} />
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div>
+                <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Industry</label>
+                <div className="relative">
+                  <select
+                    value={industry}
+                    onChange={e => setIndustry(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-pink-500/20"
+                  >
+                    {INDUSTRIES.map(i => (
+                      <option key={i.id} value={i.id}>
+                        {i.icon} {i.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">CTA Type</label>
+                <div className="relative">
+                  <select
+                    value={ctaType}
+                    onChange={e => setCtaType(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-pink-500/20"
+                  >
+                    <option value="learn_more">🔗 Learn More</option>
+                    <option value="book_now">📅 Book Now</option>
+                    <option value="download">📥 Download</option>
+                    <option value="contact">📧 Contact Us</option>
+                    <option value="visit_website">🌐 Visit Website</option>
+                    <option value="none">❌ No CTA</option>
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Topic or Brief</label>
+              <textarea
+                value={topic}
+                onChange={e => setTopic(e.target.value)}
+                placeholder="e.g., 'The benefits of automating client intake for boutique law firms'..."
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500/20 min-h-[100px]"
+              />
+            </div>
+
+            <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 block">Campaign Goal</label>
+            <div className="grid grid-cols-2 gap-3 mb-8">
+              {GOALS.map(g => {
+                const isSelected = goal === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    onClick={() => setGoal(g.id)}
+                    className={`flex flex-col items-start p-3 rounded-xl border transition-all duration-200 ${
+                      isSelected ? 'bg-pink-50 border-pink-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="text-xl mb-1">{g.icon}</span>
+                    <span className={`text-sm font-bold ${isSelected ? 'text-pink-600' : 'text-slate-700'}`}>
+                      {g.label}
+                    </span>
+                    <span className="text-[10px] text-slate-500 leading-tight">{g.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-4 mb-8">
+              <div className="flex items-center justify-between p-3 bg-slate-50/50 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">#</div>
+                  <div>
+                    <p className="text-sm font-semibold">Hashtags</p>
+                    <p className="text-[10px] text-slate-400">Add relevant social tags</p>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={includeHashtags}
+                  onChange={e => setIncludeHashtags(e.target.checked)}
+                  className="w-5 h-5 accent-pink-500"
+                />
+              </div>
+              <div className="flex items-center justify-between p-3 bg-slate-50/50 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">✨</div>
+                  <div>
+                    <p className="text-sm font-semibold">Emojis</p>
+                    <p className="text-[10px] text-slate-400">Increase visual engagement</p>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={includeEmojis}
+                  onChange={e => setIncludeEmojis(e.target.checked)}
+                  className="w-5 h-5 accent-pink-500"
+                />
+              </div>
+              <div className="flex items-center justify-between p-3 bg-slate-50/50 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">❓</div>
+                  <div>
+                    <p className="text-sm font-semibold">End with Question</p>
+                    <p className="text-[10px] text-slate-400">Provoke discussions</p>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={includeQuestion}
+                  onChange={e => setIncludeQuestion(e.target.checked)}
+                  className="w-5 h-5 accent-pink-500"
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={handleGenerate}
+              disabled={isGenerating || !topic}
+              className={`w-full py-4 rounded-xl text-white font-bold text-base shadow-xl transition-all duration-300 flex items-center justify-center gap-2 ${
+                isGenerating || !topic
+                  ? 'bg-slate-300 cursor-not-allowed shadow-none'
+                  : 'bg-gradient-to-r from-pink-500 to-purple-600 hover:shadow-pink-200 hover:scale-[1.02] active:scale-[0.98]'
+              }`}
+            >
+              {isGenerating ? (
+                <>
+                  <RefreshCw className="w-5 h-5 animate-spin" />
+                  Thinking with AI...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-5 h-5" />
+                  Generate Post Variations
+                </>
+              )}
+            </button>
+          </GlassCard>
+        </div>
+
+        {/* Right Column: Platform Simulation & Output */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          <div className="flex items-center justify-between px-2">
+            <h2 className="text-lg font-bold text-slate-700">Content Preview</h2>
+            <div className="flex gap-2">
+              {[1, 2, 3].map((num, idx) => (
+                <button
+                  key={num}
+                  onClick={() => setSelectedVariation(idx)}
+                  className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
+                    selectedVariation === idx
+                      ? 'bg-pink-500 text-white shadow-md'
+                      : variations.length > 0
+                      ? 'bg-white border border-slate-200 text-slate-500 hover:border-pink-300'
+                      : 'bg-slate-100 text-slate-300 cursor-default'
+                  }`}
+                >
+                  {num}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative min-h-[600px]">
+            <AnimatePresence mode="wait">
+              {variations.length > 0 ? (
+                <motion.div
+                  key={`${platform}-${selectedVariation}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="w-full"
+                >
+                  {/* LinkedIn Mock */}
+                  {platform === 'linkedin' && (
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                      <div className="p-4 flex items-start gap-3">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center text-slate-500 font-bold">
+                          MC
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-bold text-slate-900 leading-none">Morph Content Studio</h3>
+                            <MoreHorizontal className="w-5 h-5 text-slate-400" />
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-1">
+                            AI-Powered Social Manager • 1h • <Globe className="inline w-3 h-3 ml-0.5" />
+                          </p>
+                        </div>
+                      </div>
+                      <div className="px-4 pb-4">
+                        <p className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+                          <span className="font-bold">{variations[selectedVariation].hook}</span>
+                          {'\n\n'}
+                          {variations[selectedVariation].content}
+                          {'\n\n'}
+                          <span className="text-blue-600 font-medium">
+                            {variations[selectedVariation].hashtags.join(' ')}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="bg-slate-50 p-3 flex items-center justify-between border-t border-slate-100">
+                        <div className="flex gap-4">
+                          <button className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">
+                            <ThumbsUp className="w-4 h-4" /> Like
+                          </button>
+                          <button className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">
+                            <MessageSquare className="w-4 h-4" /> Comment
+                          </button>
+                          <button className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">
+                            <Repeat2 className="w-4 h-4" /> Repost
+                          </button>
+                          <button className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700 transition-colors">
+                            <Share2 className="w-4 h-4" /> Send
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Facebook Mock */}
+                  {platform === 'facebook' && (
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                      <div className="p-4 flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
+                          M
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-900">Morph Content Studio</h3>
+                          <p className="text-xs text-slate-500">
+                            Sponsored • <Globe className="inline w-3 h-3" />
+                          </p>
+                        </div>
+                        <MoreHorizontal className="ml-auto w-5 h-5 text-slate-400" />
+                      </div>
+                      <div className="px-4 pb-4">
+                        <p className="text-sm text-slate-800 whitespace-pre-wrap">
+                          {variations[selectedVariation].hook}
+                          {'\n\n'}
+                          {variations[selectedVariation].content}
+                          {'\n\n'}
+                          <span className="text-blue-800 font-medium">
+                            {variations[selectedVariation].hashtags.join(' ')}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="aspect-[1.91/1] bg-slate-100 flex flex-col items-center justify-center p-8 text-center border-y border-slate-100">
+                        <div className="p-4 bg-white/80 rounded-2xl shadow-sm max-w-sm">
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">
+                            Visual Concept
+                          </p>
+                          <p className="text-xs italic text-slate-600 leading-relaxed">
+                            {variations[selectedVariation].visualBrief}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="p-3 border-t border-slate-100 flex justify-around">
+                        <button className="flex items-center gap-2 text-xs font-bold text-slate-500">
+                          <ThumbsUp className="w-4 h-4" /> Like
+                        </button>
+                        <button className="flex items-center gap-2 text-xs font-bold text-slate-500">
+                          <MessageSquare className="w-4 h-4" /> Comment
+                        </button>
+                        <button className="flex items-center gap-2 text-xs font-bold text-slate-500">
+                          <Share2 className="w-4 h-4" /> Share
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Instagram/Twitter/Ad Copy Mock */}
+                  {(platform === 'instagram' || platform === 'twitter' || platform === 'ad_copy') && (
+                    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="w-10 h-10 rounded-xl bg-pink-100 flex items-center justify-center">
+                          {platform === 'instagram' ? (
+                            <Instagram className="w-5 h-5 text-pink-500" />
+                          ) : platform === 'twitter' ? (
+                            <Twitter className="w-5 h-5 text-sky-500" />
+                          ) : (
+                            <Send className="w-5 h-5 text-purple-500" />
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-bold capitalize">{platform.replace('_', ' ')} Draft</h3>
+                          <p className="text-xs text-slate-400">Review and edit your generated content</p>
+                        </div>
+                      </div>
+                      <div className="bg-slate-50 rounded-xl p-5 border border-slate-100 mb-6">
+                        <p className="text-base text-slate-800 whitespace-pre-wrap leading-relaxed">
+                          <span className="font-bold">{variations[selectedVariation].hook}</span>
+                          {'\n\n'}
+                          {variations[selectedVariation].content}
+                          {'\n\n'}
+                          <span className="text-pink-600 font-medium">
+                            {variations[selectedVariation].hashtags.join(' ')}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="p-4 bg-purple-50 border border-purple-100 rounded-xl">
+                          <h4 className="text-xs font-bold text-purple-700 uppercase tracking-widest mb-2 flex items-center gap-2">
+                            <Sparkles className="w-3 h-3" /> Visual Brief for Designer
+                          </h4>
+                          <p className="text-sm text-purple-900/70">{variations[selectedVariation].visualBrief}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <button
+                      onClick={handleCopy}
+                      className="flex-1 min-w-[140px] bg-slate-900 text-white px-6 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-800 active:scale-95"
+                    >
+                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      {copied ? 'Copied!' : 'Copy to Clipboard'}
+                    </button>
+                    <button className="px-6 py-3.5 rounded-xl border border-slate-200 bg-white font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-50 active:scale-95">
+                      <Save className="w-4 h-4" />
+                      Save Draft
+                    </button>
+                    <button
+                      onClick={handleGenerate}
+                      className="px-6 py-3.5 rounded-xl border border-slate-200 bg-white font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-50 active:scale-95 text-pink-600"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Regenerate
+                    </button>
+                  </div>
+
+                  <CharacterCounter current={currentTotal} max={currentLimit} platform={platform} />
+                </motion.div>
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-10 bg-slate-100/50 rounded-3xl border-2 border-dashed border-slate-200">
+                  <div className="w-20 h-20 bg-white rounded-3xl shadow-lg flex items-center justify-center mb-6">
+                    <Layout className="w-10 h-10 text-slate-300" />
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-400">Ready to Create?</h3>
+                  <p className="text-slate-400 mt-2 max-w-xs">
+                    Enter a topic on the left and click Generate to see platform-perfect social media posts.
+                  </p>
+
+                  <div className="mt-8 grid grid-cols-2 gap-4 max-w-md w-full">
+                    <div className="p-4 bg-white/60 rounded-xl text-left border border-white">
+                      <div className="w-8 h-8 rounded-lg bg-pink-50 flex items-center justify-center text-pink-500 mb-2">
+                        <Linkedin className="w-4 h-4" />
+                      </div>
+                      <p className="text-xs font-bold text-slate-500">Professional Tone</p>
+                      <p className="text-[10px] text-slate-400 mt-1">Thought leadership for LinkedIn networks.</p>
+                    </div>
+                    <div className="p-4 bg-white/60 rounded-xl text-left border border-white">
+                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-500 mb-2">
+                        <Facebook className="w-4 h-4" />
+                      </div>
+                      <p className="text-xs font-bold text-slate-500">Community Focused</p>
+                      <p className="text-[10px] text-slate-400 mt-1">Engaging stories for Facebook audiences.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Quick Tips Box */}
+          <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-6 text-white overflow-hidden relative group">
+            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform duration-700">
+              <Info className="w-32 h-32" />
+            </div>
+            <div className="relative z-10">
+              <h4 className="font-bold flex items-center gap-2 mb-2">
+                <Sparkles className="w-4 h-4 text-pink-400" />
+                Industry Optimization Active
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4 max-w-lg">
+                Your content is currently being optimized for{' '}
+                <span className="text-pink-400 font-bold">{industry.replace('_', ' ')}</span> with a focus on{' '}
+                <span className="text-blue-400 font-bold">{goal}</span>. Our AI considers current trends, platform
+                algorithm preferences, and your specific industry voice guide.
+              </p>
+              <div className="flex gap-4">
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Tone</span>
+                  <span className="text-sm font-medium">Expert / Bold</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Hook Style</span>
+                  <span className="text-sm font-medium">Pain Point First</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Algorithm Fit</span>
+                  <span className="text-sm font-medium">High Engagement</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
