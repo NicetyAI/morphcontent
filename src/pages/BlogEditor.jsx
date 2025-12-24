@@ -47,6 +47,7 @@ import ContentAnalysisDashboard from '@/components/blog/ContentAnalysisDashboard
 import AdvancedSEOAudit from '@/components/blog/AdvancedSEOAudit';
 import ContentExpander from '@/components/blog/ContentExpander';
 import SEOAnalysisPanel from '@/components/blog/SEOAnalysisPanel';
+import RichTextEditor from '@/components/blog/RichTextEditor';
 import { getIndustryVoiceGuide } from '@/components/blog/IndustryVoices';
 import { jsPDF } from 'jspdf';
 
@@ -72,6 +73,7 @@ export default function BlogEditor() {
   const [seoTitle, setSeoTitle] = useState('');
   const [metaDescription, setMetaDescription] = useState('');
   const [showSEOPanel, setShowSEOPanel] = useState(false);
+  const [editingSection, setEditingSection] = useState(null);
 
   // Get blog settings from URL params
   const params = new URLSearchParams(window.location.search);
@@ -1046,29 +1048,55 @@ Return only the content text, no JSON wrapper needed.`,
                         )}
 
                         {/* Section Content */}
-                        <div className="prose prose-gray max-w-none relative">
-                          <ContentExpander
+                        {editingSection === section.id ? (
+                          <RichTextEditor
                             content={sections[section.id]}
-                            sectionTitle={section.title}
-                            blogTitle={blogTitle}
-                            onExpand={(expandedContent) => {
+                            onSave={(newContent) => {
                               setSections(prev => ({
                                 ...prev,
-                                [section.id]: expandedContent
+                                [section.id]: newContent
                               }));
+                              setEditingSection(null);
                             }}
+                            onCancel={() => setEditingSection(null)}
                           />
-                          {sections[section.id]
-                            .replace(/^##\s+/gm, '')
-                            .replace(/\*\*/g, '')
-                            .replace(/^#\s+/gm, '')
-                            .split('\n\n')
-                            .map((paragraph, idx) => (
-                              <p key={idx} className="text-gray-700 leading-relaxed mb-4">
-                                {paragraph}
-                              </p>
-                            ))}
-                        </div>
+                        ) : (
+                          <div className="prose prose-gray max-w-none relative">
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex-1" />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setEditingSection(section.id)}
+                                className="gap-2 border-indigo-300 text-indigo-700 hover:bg-indigo-50"
+                              >
+                                <span className="text-sm">✏️ Edit Content</span>
+                              </Button>
+                            </div>
+                            
+                            <ContentExpander
+                              content={sections[section.id]}
+                              sectionTitle={section.title}
+                              blogTitle={blogTitle}
+                              onExpand={(expandedContent) => {
+                                setSections(prev => ({
+                                  ...prev,
+                                  [section.id]: expandedContent
+                                }));
+                              }}
+                            />
+                            {sections[section.id]
+                              .replace(/^##\s+/gm, '')
+                              .replace(/\*\*/g, '')
+                              .replace(/^#\s+/gm, '')
+                              .split('\n\n')
+                              .map((paragraph, idx) => (
+                                <p key={idx} className="text-gray-700 leading-relaxed mb-4">
+                                  {paragraph}
+                                </p>
+                              ))}
+                          </div>
+                        )}
                       </div>
                     ) : generatingSection === section.id ? (
                       <div className="flex items-center justify-center py-12">
