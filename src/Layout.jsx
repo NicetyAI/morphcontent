@@ -125,6 +125,15 @@ export default function Layout({ children, currentPageName }) {
           box-shadow: 0 8px 32px 0 var(--glass-shadow);
         }
 
+        /* Force visibility for Content Strategy Dashboard */
+        [class*="bg-purple-50"] *,
+        [class*="bg-blue-50"] *,
+        [class*="bg-amber-50"] *,
+        [class*="bg-green-50"] * {
+          color: #000000 !important;
+          opacity: 1 !important;
+        }
+
         /* Sidebar styles */
         .sidebar {
           transition: transform 0.3s ease;
