@@ -115,10 +115,10 @@ export default function ContentAnalysisDashboard({
   };
 
   return (
-    <Card className="p-6 bg-gradient-to-br from-purple-50 to-indigo-50 border-purple-100">
+    <Card className="p-6 bg-white border-purple-100">
       <div className="flex items-center gap-2 mb-6">
         <TrendingUp className="w-5 h-5 text-purple-600" />
-        <h3 className="text-lg font-bold text-gray-900">Content Strategy Dashboard</h3>
+        <h3 className="text-lg font-bold text-black">Content Strategy Dashboard</h3>
       </div>
 
       <div className="space-y-3">
@@ -182,8 +182,8 @@ export default function ContentAnalysisDashboard({
               <div className="flex items-center gap-3">
                 <Search className="w-5 h-5 text-blue-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-gray-900">Competitor Content Analysis</p>
-                  <p className="text-xs text-gray-500">Learn from competitor strategies</p>
+                  <p className="font-semibold text-black">Competitor Content Analysis</p>
+                  <p className="text-xs text-black">Learn from competitor strategies</p>
                 </div>
               </div>
               {showCompetitor ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -212,21 +212,21 @@ export default function ContentAnalysisDashboard({
                 {competitorAnalysis && (
                   <div className="space-y-3 mt-4">
                     <div className="bg-blue-50 rounded p-3 border border-blue-200">
-                      <p className="text-xs font-semibold text-blue-900 mb-2">Key Strategies:</p>
+                      <p className="text-xs font-semibold text-black mb-2">Key Strategies:</p>
                       {competitorAnalysis.strategies?.map((strategy, idx) => (
-                        <p key={idx} className="text-sm text-gray-700 mb-1">• {strategy}</p>
+                        <p key={idx} className="text-sm text-black mb-1">• {strategy}</p>
                       ))}
                     </div>
                     <div className="bg-blue-50 rounded p-3 border border-blue-200">
-                      <p className="text-xs font-semibold text-blue-900 mb-2">What They Do Better:</p>
+                      <p className="text-xs font-semibold text-black mb-2">What They Do Better:</p>
                       {competitorAnalysis.advantages?.map((adv, idx) => (
-                        <p key={idx} className="text-sm text-gray-700 mb-1">• {adv}</p>
+                        <p key={idx} className="text-sm text-black mb-1">• {adv}</p>
                       ))}
                     </div>
                     <div className="bg-green-50 rounded p-3 border border-green-200">
-                      <p className="text-xs font-semibold text-green-900 mb-2">Your Opportunities:</p>
+                      <p className="text-xs font-semibold text-black mb-2">Your Opportunities:</p>
                       {competitorAnalysis.opportunities?.map((opp, idx) => (
-                        <p key={idx} className="text-sm text-gray-700 mb-1">• {opp}</p>
+                        <p key={idx} className="text-sm text-black mb-1">• {opp}</p>
                       ))}
                     </div>
                   </div>
@@ -243,8 +243,8 @@ export default function ContentAnalysisDashboard({
               <div className="flex items-center gap-3">
                 <Target className="w-5 h-5 text-amber-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-gray-900">Content Gap Analysis</p>
-                  <p className="text-xs text-gray-500">Missing subtopics to cover</p>
+                  <p className="font-semibold text-black">Content Gap Analysis</p>
+                  <p className="text-xs text-black">Missing subtopics to cover</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -273,14 +273,14 @@ export default function ContentAnalysisDashboard({
                 <div className="space-y-3">
                   {contentGaps.gaps?.map((gap, idx) => (
                     <div key={idx} className="bg-amber-50 rounded p-3 border border-amber-200">
-                      <p className="font-semibold text-amber-900 mb-1">{gap.subtopic}</p>
-                      <p className="text-xs text-gray-600 mb-2">{gap.why_important}</p>
-                      <p className="text-xs text-gray-700 italic">Suggestion: {gap.how_to_address}</p>
+                      <p className="font-semibold text-black mb-1">{gap.subtopic}</p>
+                      <p className="text-xs text-black mb-2">{gap.why_important}</p>
+                      <p className="text-xs text-black italic">Suggestion: {gap.how_to_address}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Click Analyze to identify content gaps</p>
+                <p className="text-sm text-black">Click Analyze to identify content gaps</p>
               )}
             </CollapsibleContent>
           </div>
@@ -293,8 +293,8 @@ export default function ContentAnalysisDashboard({
               <div className="flex items-center gap-3">
                 <Link2 className="w-5 h-5 text-green-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-gray-900">Internal Linking Opportunities</p>
-                  <p className="text-xs text-gray-500">Connect with your existing content</p>
+                  <p className="font-semibold text-black">Internal Linking Opportunities</p>
+                  <p className="text-xs text-black">Connect with your existing content</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -323,18 +323,18 @@ export default function ContentAnalysisDashboard({
                 <div className="space-y-3">
                   {linkingOpportunities.opportunities?.map((opp, idx) => (
                     <div key={idx} className="bg-green-50 rounded p-3 border border-green-200">
-                      <p className="text-sm text-gray-700 mb-2">
+                      <p className="text-sm text-black mb-2">
                         <span className="font-semibold">Anchor text:</span> "{opp.anchor_text}"
                       </p>
-                      <p className="text-xs text-gray-600 mb-1">
+                      <p className="text-xs text-black mb-1">
                         <span className="font-semibold">Link to:</span> {opp.suggested_content}
                       </p>
-                      <p className="text-xs text-gray-500 italic">{opp.rationale}</p>
+                      <p className="text-xs text-black italic">{opp.rationale}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Click Analyze to find linking opportunities</p>
+                <p className="text-sm text-black">Click Analyze to find linking opportunities</p>
               )}
             </CollapsibleContent>
           </div>
