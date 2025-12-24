@@ -672,20 +672,19 @@ You MUST return valid JSON with this exact structure:
             </div>
 
             {suggestedKeywords.length > 0 && (
-              <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-200">
-                <p className="text-sm font-medium mb-3" style={{color: '#000000'}}>Recommended Keywords to Target:</p>
+              <div className="bg-white rounded-lg p-4 border-2 border-purple-200">
+                <p className="text-sm font-semibold mb-3 text-black">Related Keywords to Target</p>
                 <div className="flex flex-wrap gap-2">
                   {suggestedKeywords.map((keyword, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-purple-200 rounded-full text-sm font-medium shadow-sm"
-                      style={{color: '#7c3aed'}}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 border border-purple-300 rounded-full text-sm font-medium text-black"
                     >
                       {keyword}
                     </span>
                   ))}
                 </div>
-                <p className="text-xs mt-3" style={{color: '#000000'}}>
+                <p className="text-xs mt-3 text-black">
                   These keywords will help optimize your content for search engines and target audience
                 </p>
               </div>
