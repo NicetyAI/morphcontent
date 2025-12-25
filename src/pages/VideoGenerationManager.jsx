@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, X, Eye, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { base44 } from '@/api/base44Client';
+import SceneSuggestions from '@/components/video/SceneSuggestions';
+import AudioUpload from '@/components/video/AudioUpload';
+import SceneTransitions from '@/components/video/SceneTransitions';
+import TextOverlays from '@/components/video/TextOverlays';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -91,6 +96,15 @@ export default function VideoGenerationManager() {
     locationBackground: ''
   });
 
+  // New state for enhancements
+  const [suggestedScenes, setSuggestedScenes] = useState([]);
+  const [isGeneratingScenes, setIsGeneratingScenes] = useState(false);
+  const [customVoiceover, setCustomVoiceover] = useState(null);
+  const [customMusic, setCustomMusic] = useState(null);
+  const [selectedTransition, setSelectedTransition] = useState('fade');
+  const [transitionDuration, setTransitionDuration] = useState('normal');
+  const [textOverlays, setTextOverlays] = useState([]);
+
   const handleGenerate = () => {
     setIsGenerating(true);
     setTimeout(() => setIsGenerating(false), 3000);
@@ -100,6 +114,41 @@ export default function VideoGenerationManager() {
     setSelectedPlatforms(prev => 
       prev.includes(p) ? prev.filter(item => item !== p) : [...prev, p]
     );
+  };
+
+  const handleGenerateScenes = async () => {
+    setIsGeneratingScenes(true);
+    try {
+      const { data } = await base44.functions.invoke('generateSceneSuggestions', {
+        contentType,
+        industry: selectedIndustry,
+        videoDuration: 30
+      });
+      setSuggestedScenes(data.scenes || []);
+    } catch (error) {
+      console.error('Failed to generate scenes:', error);
+      alert('Failed to generate scene suggestions. Please try again.');
+    } finally {
+      setIsGeneratingScenes(false);
+    }
+  };
+
+  const handleAddScene = (scene) => {
+    // Add scene to the video timeline/storyboard
+    console.log('Adding scene:', scene);
+    // You can implement further logic to add this to a timeline
+  };
+
+  const handleAddTextOverlay = (overlay) => {
+    setTextOverlays([...textOverlays, overlay]);
+  };
+
+  const handleUpdateTextOverlay = (id, updates) => {
+    setTextOverlays(textOverlays.map(o => o.id === id ? { ...o, ...updates } : o));
+  };
+
+  const handleRemoveTextOverlay = (id) => {
+    setTextOverlays(textOverlays.filter(o => o.id !== id));
   };
 
   return (
@@ -203,6 +252,18 @@ export default function VideoGenerationManager() {
                 </div>
               </section>
 
+              {/* Scene Suggestions */}
+              <section>
+                <SceneSuggestions
+                  scenes={suggestedScenes}
+                  isGenerating={isGeneratingScenes}
+                  onGenerate={handleGenerateScenes}
+                  onAddScene={handleAddScene}
+                  contentType={contentType}
+                  industry={selectedIndustry}
+                />
+              </section>
+
               {/* Style Settings */}
               <section className="space-y-4">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
@@ -257,6 +318,40 @@ export default function VideoGenerationManager() {
                     </button>
                   ))}
                 </div>
+              </section>
+
+              {/* Custom Audio Uploads */}
+              <section className="space-y-4">
+                <AudioUpload
+                  type="voiceover"
+                  currentFile={customVoiceover}
+                  onUpload={setCustomVoiceover}
+                />
+                <AudioUpload
+                  type="music"
+                  currentFile={customMusic}
+                  onUpload={setCustomMusic}
+                />
+              </section>
+
+              {/* Scene Transitions */}
+              <section>
+                <SceneTransitions
+                  selectedTransition={selectedTransition}
+                  transitionDuration={transitionDuration}
+                  onTransitionChange={setSelectedTransition}
+                  onDurationChange={setTransitionDuration}
+                />
+              </section>
+
+              {/* Text Overlays */}
+              <section>
+                <TextOverlays
+                  overlays={textOverlays}
+                  onAdd={handleAddTextOverlay}
+                  onUpdate={handleUpdateTextOverlay}
+                  onRemove={handleRemoveTextOverlay}
+                />
               </section>
             </div>
 
