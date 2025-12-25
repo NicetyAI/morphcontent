@@ -141,6 +141,50 @@ HOOK EXAMPLES:
 "Your body is trying to tell you something. Are you listening?"`
 };
 
+const CONTENT_TYPE_GUIDES = {
+  post: `SINGLE POST FORMAT:
+- One cohesive piece of content
+- Clear beginning, middle, end
+- Self-contained message
+- Standard platform structure`,
+
+  carousel: `CAROUSEL FORMAT (Multi-slide):
+- Slide 1: Attention-grabbing hook/question
+- Slides 2-8: One key point per slide
+- Last slide: Summary + CTA
+- Each slide must be skimmable
+- Use numbers ("1/8", "2/8") for structure
+- Write as if each slide is standalone
+- Format: "SLIDE 1: [content]\n\nSLIDE 2: [content]..." etc.`,
+
+  story: `STORY FORMAT (24-hour content):
+- Ultra casual, personal tone
+- Direct address to viewer
+- Behind-the-scenes feel
+- Shorter, punchier text
+- Poll/question/swipe-up friendly
+- More emoji usage than standard posts
+- "Quick tip" or "Real talk" vibe`,
+
+  ad: `PAID AD FORMAT:
+- Interrupt pattern instantly
+- Lead with specific benefit/result
+- Problem-agitate-solve structure
+- Clear, compelling CTA
+- Overcome ad skepticism
+- Use social proof if possible
+- Tight, benefit-focused copy`,
+
+  thread: `TWITTER/X THREAD FORMAT:
+- Tweet 1: Hook that promises value
+- Tweets 2-10: One insight per tweet
+- Each tweet stands alone but flows
+- Use numbers "1/10, 2/10..." 
+- Final tweet: Summary + CTA
+- Keep each tweet under 280 characters
+- Format: "TWEET 1: [content]\n\nTWEET 2: [content]..." etc.`
+};
+
 const PLATFORM_GUIDES = {
   linkedin: `LINKEDIN PSYCHOLOGY:
 - Users scroll during work breaks - looking for career value
@@ -249,6 +293,7 @@ Deno.serve(async (req) => {
       platform,
       industry,
       goal,
+      contentType,
       topic,
       includeHashtags,
       includeEmojis,
@@ -259,6 +304,7 @@ Deno.serve(async (req) => {
 
     const industryVoice = INDUSTRY_VOICES[industry] || INDUSTRY_VOICES.automation_ai;
     const platformGuide = PLATFORM_GUIDES[platform] || PLATFORM_GUIDES.linkedin;
+    const contentTypeGuide = CONTENT_TYPE_GUIDES[contentType] || CONTENT_TYPE_GUIDES.post;
 
     const prompt = `You are the Social Media Manager Agent for Morph Content Studio. You create social media content that industry insiders would write - content that demonstrates deep expertise, authentic voice, and platform mastery.
 
@@ -267,6 +313,7 @@ GENERATION PARAMETERS
 ═══════════════════════════════════════════════════════
 Platform: ${platform}
 Industry: ${industry}
+Content Type: ${contentType}
 Topic: ${topic}
 Campaign Goal: ${goal}
 Character Limit: ${characterLimit}
@@ -274,6 +321,13 @@ Include Hashtags: ${includeHashtags}
 Include Emojis: ${includeEmojis}
 End with Question: ${includeQuestion}
 CTA Type: ${ctaType}
+
+═══════════════════════════════════════════════════════
+CONTENT TYPE FORMAT REQUIREMENTS
+═══════════════════════════════════════════════════════
+${contentTypeGuide}
+
+CRITICAL: Follow the exact format specified for "${contentType}" content type above.
 
 ═══════════════════════════════════════════════════════
 INDUSTRY VOICE FOUNDATION
