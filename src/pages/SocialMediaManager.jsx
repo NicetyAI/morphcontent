@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout, Image as ImageIcon, Loader2, Library } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import TrendingTopics from '@/components/social/TrendingTopics';
+import SavedPostsLibrary from '@/components/social/SavedPostsLibrary';
 
 const PLATFORMS = [
   { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
@@ -93,6 +94,8 @@ export default function SocialMediaManager() {
   const [generatingImage, setGeneratingImage] = useState(false);
   const [generatedImageUrl, setGeneratedImageUrl] = useState(null);
   const [pollingImageStatus, setPollingImageStatus] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSavedPosts, setShowSavedPosts] = useState(false);
 
   const handleGenerate = async () => {
     if (!topic) return;
@@ -128,6 +131,36 @@ export default function SocialMediaManager() {
       navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!variations.length) return;
+    setIsSaving(true);
+    try {
+      await base44.entities.SocialMediaPost.create({
+        title: topic,
+        platform: platform,
+        industry: industry,
+        content_type: contentType,
+        variations: variations,
+        selected_variation: selectedVariation,
+        goal: goal,
+        settings: {
+          includeHashtags,
+          includeEmojis,
+          includeQuestion,
+          ctaType,
+          targetAudience
+        },
+        generated_image_url: generatedImageUrl
+      });
+      alert('Draft saved successfully!');
+    } catch (error) {
+      console.error('Failed to save draft:', error);
+      alert('Failed to save draft. Please try again.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -663,9 +696,13 @@ export default function SocialMediaManager() {
                       {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       {copied ? 'Copied!' : 'Copy to Clipboard'}
                     </button>
-                    <button className="px-6 py-3.5 rounded-xl border border-slate-200 bg-white font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-50 active:scale-95">
+                    <button 
+                      onClick={handleSave}
+                      disabled={isSaving}
+                      className="px-6 py-3.5 rounded-xl border border-slate-200 bg-white font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
                       <Save className="w-4 h-4" />
-                      Save Draft
+                      {isSaving ? 'Saving...' : 'Save Draft'}
                     </button>
                     <button
                       onClick={handleGenerate}
@@ -749,6 +786,27 @@ export default function SocialMediaManager() {
         onSelectTopic={(trendTitle) => setTopic(trendTitle)}
         open={showTrending}
         onClose={() => setShowTrending(false)}
+      />
+
+      <SavedPostsLibrary
+        open={showSavedPosts}
+        onClose={() => setShowSavedPosts(false)}
+        onLoadPost={(post) => {
+          setTopic(post.title);
+          setPlatform(post.platform);
+          setIndustry(post.industry);
+          setContentType(post.content_type);
+          setGoal(post.goal);
+          setVariations(post.variations || []);
+          setSelectedVariation(post.selected_variation || 0);
+          setGeneratedImageUrl(post.generated_image_url || null);
+          if (post.settings) {
+            setIncludeHashtags(post.settings.includeHashtags ?? true);
+            setIncludeEmojis(post.settings.includeEmojis ?? true);
+            setIncludeQuestion(post.settings.includeQuestion ?? true);
+            setCtaType(post.settings.ctaType || 'learn_more');
+          }
+        }}
       />
     </div>
   );
