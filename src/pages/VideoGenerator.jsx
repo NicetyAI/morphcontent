@@ -665,7 +665,7 @@ export default function VideoGenerator() {
                 {/* 6. Input Content */}
               <section className="space-y-3">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <CloudUpload size={16} className="text-pink-600" /> 5. Input Content
+                  <CloudUpload size={16} className="text-pink-600" /> 6. Input Content
                 </label>
                 <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 bg-slate-50 hover:bg-slate-100 hover:border-pink-300 transition-all cursor-pointer group">
                   <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-400 group-hover:text-pink-500 transition-colors">
