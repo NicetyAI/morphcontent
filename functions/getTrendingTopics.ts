@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { industry } = await req.json();
+    const { industry, country } = await req.json();
 
     const industryLabels = {
       business_law: 'Business Law & Corporate Legal',
@@ -17,20 +17,45 @@ Deno.serve(async (req) => {
       regenerative_medicine: 'Regenerative Medicine & Alternative Therapies',
       long_term_care: 'Senior Care & Home Health Services',
       chiropractor: 'Chiropractic Care & Wellness',
-      health_wellness: 'Health & Wellness Coaching'
+      health_wellness: 'Health & Wellness Coaching',
+      medical_dental: 'Medical & Dental Healthcare',
+      home_services: 'Home Services & Contractors',
+      real_estate: 'Real Estate & Property',
+      restaurants: 'Restaurants & Food Service',
+      retail: 'Retail & E-commerce',
+      financial_services: 'Financial Services & Wealth Management'
+    };
+
+    const countryLabels = {
+      us: 'United States',
+      uk: 'United Kingdom',
+      ca: 'Canada',
+      au: 'Australia',
+      de: 'Germany',
+      fr: 'France',
+      es: 'Spain',
+      it: 'Italy',
+      br: 'Brazil',
+      mx: 'Mexico',
+      jp: 'Japan',
+      in: 'India',
+      sg: 'Singapore',
+      ae: 'UAE',
+      za: 'South Africa'
     };
 
     const industryName = industryLabels[industry] || 'Business';
+    const countryName = countryLabels[country] || 'United States';
 
     const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `Find the top 5 trending topics in ${industryName} for social media content RIGHT NOW (December 2024 - January 2025).
+      prompt: `Find the top 5 trending topics in ${industryName} for social media content RIGHT NOW (December 2024 - January 2025) specifically in ${countryName}.
 
 I need CURRENT, REAL trending topics - not generic evergreen content. Look for:
-- Recent news and developments
-- Industry conversations happening now
-- Seasonal/timely topics
-- Emerging trends and innovations
-- Hot debates or discussions
+- Recent news and developments specific to ${countryName}
+- Industry conversations happening now in ${countryName}
+- Seasonal/timely topics relevant to ${countryName}
+- Emerging trends and innovations in the ${countryName} market
+- Hot debates or discussions in ${countryName}
 
 For each trend, provide:
 1. Trend title (catchy, specific)
