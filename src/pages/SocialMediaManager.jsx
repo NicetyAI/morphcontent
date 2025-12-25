@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import TrendingTopics from '@/components/social/TrendingTopics';
 import { useImageQueue } from '@/components/ImageQueueProvider';
+import { Helmet } from 'react-helmet-async';
 
 const PLATFORMS = [
   { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
@@ -268,7 +269,14 @@ export default function SocialMediaManager() {
   const currentTotal = (variations[selectedVariation]?.hook?.length || 0) + currentContent.length + (variations[selectedVariation]?.hashtags.join(' ').length || 0);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans p-6 lg:p-10">
+    <>
+      <Helmet>
+        <title>AI Social Media Manager - Create Posts for All Platforms | Morph Content</title>
+        <meta name="description" content="Generate platform-optimized social media content with AI. Create posts for LinkedIn, Instagram, Facebook, Twitter with industry-specific strategies." />
+        <meta name="keywords" content="social media manager, AI social posts, LinkedIn posts, Instagram content, Facebook ads, Twitter threads" />
+      </Helmet>
+      
+      <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans p-6 lg:p-10">
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* Left Column: Form Controls */}
@@ -981,7 +989,8 @@ export default function SocialMediaManager() {
         onSelectTopic={(trendTitle) => setTopic(trendTitle)}
         open={showTrending}
         onClose={() => setShowTrending(false)}
-      />
-    </div>
-  );
-}
+        />
+        </div>
+        </>
+        );
+        }

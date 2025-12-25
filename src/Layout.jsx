@@ -9,9 +9,11 @@ import {
   Menu, 
   X,
   PenLine,
-  Calendar
+  Calendar,
+  Video
 } from 'lucide-react';
 import { ImageQueueProvider } from '@/components/ImageQueueProvider';
+import { HelmetProvider, Helmet } from 'react-helmet-async';
 
 export default function Layout({ children, currentPageName }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -20,14 +22,26 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Home', icon: Home, page: 'Home' },
     { name: 'Blog Generator', icon: FileText, page: 'BlogGenerator' },
     { name: 'Social Media', icon: PenLine, page: 'SocialMediaManager' },
+    { name: 'Video Generator', icon: Video, page: 'VideoGenerationManager' },
     { name: 'Content Calendar', icon: Calendar, page: 'ContentCalendar' },
     { name: 'Content Library', icon: Library, page: 'ContentLibrary' },
     { name: 'Media Library', icon: Image, page: 'MediaLibrary' },
   ];
 
   return (
-    <div className="app-wrapper flex h-screen overflow-hidden">
-      <style>{`
+    <HelmetProvider>
+      <Helmet>
+        <title>Morph Content Studio - AI-Powered Content Creation Platform</title>
+        <meta name="description" content="Create professional blogs, social media posts, images, and videos with AI. All-in-one content creation platform for businesses." />
+        <meta name="keywords" content="AI content creation, blog generator, social media manager, AI video generator, content automation, marketing content" />
+        <meta property="og:title" content="Morph Content Studio - AI Content Creation" />
+        <meta property="og:description" content="Transform your content creation with AI-powered tools for blogs, social media, and videos." />
+        <meta property="og:type" content="website" />
+        <link rel="canonical" href={`https://morphcontent.com${window.location.pathname}`} />
+      </Helmet>
+      
+      <div className="app-wrapper flex h-screen overflow-hidden">
+        <style>{`
         :root {
           --bg-color: #f3f4f4;
           --primary-color: #0b63c1;
@@ -218,10 +232,11 @@ export default function Layout({ children, currentPageName }) {
 
         {/* Main Content */}
         <div className="flex-1 overflow-auto bg-gray-50">
-        <ImageQueueProvider>
-          {children}
-        </ImageQueueProvider>
+          <ImageQueueProvider>
+            {children}
+          </ImageQueueProvider>
         </div>
         </div>
+        </HelmetProvider>
         );
         }
