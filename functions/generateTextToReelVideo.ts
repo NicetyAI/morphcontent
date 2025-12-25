@@ -23,23 +23,28 @@ Deno.serve(async (req) => {
       brandPersonality = {}
     } = await req.json();
 
-    // Get industry voice guide
-    const industryVoiceGuides = {
-      business_law: 'Authoritative expert who simplifies complex legal matters. Professional yet accessible. Emphasizes risk prevention and business protection.',
-      financial_services: 'Trusted financial advisor voice. Sophisticated but clear. Focus on security, growth, and smart money decisions.',
-      medical_dental: 'Caring healthcare professional. Empathetic, clear, and reassuring. Prioritize patient comfort and health outcomes.',
-      automation_ai: 'Innovative tech expert. Bold and forward-thinking. Emphasize efficiency gains and competitive advantage.',
-      retail: 'Enthusiastic brand advocate. Friendly and relatable. Focus on lifestyle benefits and customer satisfaction.',
-      restaurants: 'Passionate food enthusiast. Warm and inviting. Create appetite appeal and memorable dining experiences.',
-      health_wellness: 'Supportive wellness coach. Encouraging and authentic. Focus on sustainable lifestyle changes.',
-      long_term_care: 'Compassionate caregiver. Patient and understanding. Emphasize dignity, safety, and quality of life.',
-      chiropractic: 'Active wellness expert. Confident and reassuring. Focus on pain relief and improved mobility.',
-      real_estate: 'Knowledgeable property advisor. Professional yet personable. Emphasize lifestyle and investment value.',
-      home_services: 'Reliable service professional. Straightforward and trustworthy. Focus on solving problems quickly.',
-      regenerative_medicine: 'Medical innovator. Professional and hopeful. Balance scientific credibility with patient outcomes.'
-    };
-
-    const industryVoiceGuide = industryVoiceGuides[industry] || 'Expert in your field. Professional, clear, and engaging.';
+    // Import and format industry voice guide
+    const { formatVoiceGuideForPrompt } = await import('https://deno.land/x/code@0.0.1/mod.ts').catch(() => ({
+      formatVoiceGuideForPrompt: (ind) => {
+        const basicGuides = {
+          business_law: 'Authoritative expert who simplifies complex legal matters. Professional yet accessible.',
+          financial_services: 'Trusted financial advisor voice. Sophisticated but clear.',
+          medical_dental: 'Caring healthcare professional. Empathetic, clear, and reassuring.',
+          automation_ai: 'Innovative tech expert. Bold and forward-thinking.',
+          retail: 'Enthusiastic brand advocate. Friendly and relatable.',
+          restaurants: 'Passionate food enthusiast. Warm and inviting.',
+          health_wellness: 'Supportive wellness coach. Encouraging and authentic.',
+          long_term_care: 'Compassionate caregiver. Patient and understanding.',
+          chiropractic: 'Active wellness expert. Confident and reassuring.',
+          real_estate: 'Knowledgeable property advisor. Professional yet personable.',
+          home_services: 'Reliable service professional. Straightforward and trustworthy.',
+          regenerative_medicine: 'Medical innovator. Professional and hopeful.'
+        };
+        return basicGuides[ind] || 'Expert in your field. Professional, clear, and engaging.';
+      }
+    }));
+    
+    const industryVoiceGuide = formatVoiceGuideForPrompt(industry);
 
     // Build comprehensive prompt
     const prompt = `You are the Video Script Generator for Morph Content Studio's Video Generation Manager. Create viral-ready, platform-optimized video scripts.
