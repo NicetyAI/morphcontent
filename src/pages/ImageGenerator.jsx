@@ -3,6 +3,7 @@ import { Sparkles, Upload, Smartphone, Layout, ChevronDown, ChevronUp, Download,
 import { motion, AnimatePresence } from 'framer-motion';
 import SEO from '@/components/SEO';
 import ImageEditingPanel from '@/components/image/ImageEditingPanel';
+import BrandKitGenerator from '@/components/image/BrandKitGenerator';
 import toast from 'react-hot-toast';
 
 const INDUSTRY_OPTIONS = [
@@ -480,6 +481,16 @@ export default function ImageGenerator() {
                 </span>
               </div>
             </div>
+          </section>
+
+          {/* Brand Kit Generator */}
+          <section className="space-y-4">
+            <BrandKitGenerator
+              industry={industry}
+              platforms={platforms}
+              headline={headline}
+              description={description}
+            />
           </section>
 
           {/* Optimization Tip */}
