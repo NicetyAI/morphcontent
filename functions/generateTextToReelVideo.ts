@@ -20,7 +20,8 @@ Deno.serve(async (req) => {
       tone,
       pacing,
       brandArchetype = 'everyman',
-      brandPersonality = {}
+      brandPersonality = {},
+      brandKit = null
     } = await req.json();
 
     // Import and format industry voice guide

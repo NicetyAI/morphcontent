@@ -24,7 +24,8 @@ Deno.serve(async (req) => {
       durationSeconds = 30,
       backgroundMusic = 'upbeat_energetic',
       brandArchetype = 'everyman',
-      brandPersonality = {}
+      brandPersonality = {},
+      brandKit = null
     } = await req.json();
 
     const prompt = `You are the UGC Video Creator for Morph Content Studio. Generate authentic User-Generated Content style video scripts that feel like real customers sharing genuine experiences.

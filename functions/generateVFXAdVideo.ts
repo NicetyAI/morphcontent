@@ -24,7 +24,8 @@ Deno.serve(async (req) => {
       aspectRatio = '9:16',
       backgroundMusic = 'upbeat_energetic',
       brandArchetype = 'magician',
-      brandPersonality = {}
+      brandPersonality = {},
+      brandKit = null
     } = await req.json();
 
     const prompt = `You are the VFX Ad Video Creator for Morph Content Studio. Design eye-catching, scroll-stopping advertisement videos with dynamic visual effects.
