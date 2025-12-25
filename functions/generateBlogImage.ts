@@ -19,11 +19,10 @@ Deno.serve(async (req) => {
         'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
       },
       body: JSON.stringify({
-        model: 'nano-banana-pro',
+        model: 'google/nano-banana',
         input: {
           prompt: prompt,
-          aspect_ratio: aspectRatio,
-          resolution: '2K',
+          image_size: aspectRatio,
           output_format: 'png'
         }
       })
