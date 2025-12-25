@@ -121,6 +121,12 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     console.error('Check image status error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('Error stack:', error.stack);
+    
+    // Don't mark as failed on error - just return error and let it retry
+    return Response.json({ 
+      error: error.message,
+      status: 'pending' // Return pending so it retries instead of marking failed
+    }, { status: 200 });
   }
 });
