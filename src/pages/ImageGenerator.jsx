@@ -291,17 +291,18 @@ export default function ImageGenerator() {
                   onClick={() => setShowTemplates(!showTemplates)}
                   className="flex items-center gap-2 px-3 py-2 glass border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  <FolderOpen className="w-4 h-4 text-gray-900" />
-                  <span className="text-xs font-semibold text-gray-900">Templates</span>
+                  <FolderOpen className="w-4 h-4" style={{ color: '#000000' }} />
+                  <span className="text-xs font-semibold" style={{ color: '#000000' }}>Templates</span>
                 </button>
                 <button
                   onClick={() => setShowSaveDialog(true)}
-                  className="flex items-center gap-2 px-3 py-2 bg-indigo-100 border border-indigo-200 rounded-lg hover:bg-indigo-200 transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg transition-colors"
+                  style={{ backgroundColor: '#E0E7FF' }}
                 >
-                  <Save className="w-4 h-4 text-gray-900" />
-                  <span className="text-xs font-semibold text-gray-900">Save as Template</span>
+                  <Save className="w-4 h-4" style={{ color: '#000000' }} />
+                  <span className="text-xs font-semibold" style={{ color: '#000000' }}>Save as Template</span>
                 </button>
-                <div className="px-3 py-1 bg-indigo-100 border border-indigo-200 rounded-full text-xs font-bold tracking-wider uppercase" style={{ color: '#000000' }}>
+                <div className="px-3 py-1 border border-gray-300 rounded-full text-xs font-bold tracking-wider uppercase" style={{ backgroundColor: '#E0E7FF', color: '#000000' }}>
                   Pro
                 </div>
               </div>
