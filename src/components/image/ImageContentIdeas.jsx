@@ -117,7 +117,7 @@ export default function ImageContentIdeas({ industry, platforms, creativeType, o
                   <span className="text-[10px] font-bold text-gray-500 uppercase min-w-[60px]">
                     Colors:
                   </span>
-                  <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-[10px] font-semibold">
+                  <span className="px-2 py-0.5 bg-purple-100 rounded-full text-[10px] font-semibold" style={{ color: '#000000' }}>
                     {idea.color_mood}
                   </span>
                 </div>
