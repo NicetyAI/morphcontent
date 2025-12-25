@@ -60,20 +60,23 @@ Deno.serve(async (req) => {
       // Parse resultJson string to get the actual result URLs
       let imageUrl = null;
       
-      if (statusData.data?.resultJson) {
+      console.log('Raw resultJson:', statusData.data?.resultJson);
+      console.log('resultJson type:', typeof statusData.data?.resultJson);
+      
+      if (statusData.data?.resultJson && statusData.data.resultJson !== '') {
         try {
           const resultData = JSON.parse(statusData.data.resultJson);
-          console.log('Parsed resultJson:', resultData);
-          imageUrl = resultData.resultUrls?.[0];
+          console.log('Parsed resultJson:', JSON.stringify(resultData, null, 2));
+          imageUrl = resultData.resultUrls?.[0] || resultData.result?.[0] || resultData.url;
         } catch (e) {
           console.error('Failed to parse resultJson:', e);
+          console.error('resultJson value was:', statusData.data.resultJson);
         }
       }
       
-      console.log('Extracted image URL:', imageUrl);
+      console.log('Final extracted image URL:', imageUrl);
       
       if (imageUrl) {
-        // Update the media image record
         await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
           status: 'completed',
           image_url: imageUrl
@@ -84,11 +87,12 @@ Deno.serve(async (req) => {
           image_url: imageUrl
         });
       } else {
-        // Mark as failed if no URL found despite success status
-        console.error('No image URL found in completed response:', statusData);
+        // Log the full response for debugging
+        console.error('SUCCESS state but no URL found. Full response:', JSON.stringify(statusData, null, 2));
+        
         await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
           status: 'failed',
-          error_message: 'Image generation completed but no URL was returned'
+          error_message: `Image generation completed but no URL found. resultJson: ${statusData.data?.resultJson || 'empty'}`
         });
         
         return Response.json({ 
