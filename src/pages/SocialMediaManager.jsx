@@ -21,7 +21,13 @@ const INDUSTRIES = [
   { id: 'automation_ai', label: 'Automation & AI', icon: '🤖' },
   { id: 'long_term_care', label: 'Long-Term Home Care', icon: '🏡' },
   { id: 'chiropractor', label: 'Chiropractic Care', icon: '💆' },
-  { id: 'health_wellness', label: 'Health & Wellness', icon: '🌿' }
+  { id: 'health_wellness', label: 'Health & Wellness', icon: '🌿' },
+  { id: 'medical_dental', label: 'Medical/Dental', icon: '🦷' },
+  { id: 'home_services', label: 'Home Services', icon: '🔧' },
+  { id: 'real_estate', label: 'Real Estate', icon: '🏠' },
+  { id: 'restaurants', label: 'Restaurants', icon: '🍽️' },
+  { id: 'retail', label: 'Retail', icon: '🛍️' },
+  { id: 'financial_services', label: 'Financial Services', icon: '💰' }
 ];
 
 const GOALS = [

@@ -5,6 +5,22 @@ const anthropic = new Anthropic({
   apiKey: Deno.env.get('CLAUDE_API_KEY'),
 });
 
+// Voice Matrix for precise voice parameter control
+const VOICE_MATRIX = {
+  business_law: { formality: 8, hookIntensity: 6, ctaDirectness: 5, emojiFreq: 'minimal', hashtags: '2-3' },
+  automation_ai: { formality: 5, hookIntensity: 9, ctaDirectness: 9, emojiFreq: 'selective', hashtags: '2-3' },
+  regenerative_medicine: { formality: 7, hookIntensity: 5, ctaDirectness: 4, emojiFreq: 'minimal', hashtags: '2-4' },
+  long_term_care: { formality: 6, hookIntensity: 3, ctaDirectness: 4, emojiFreq: 'minimal', hashtags: '2-3' },
+  chiropractor: { formality: 5, hookIntensity: 7, ctaDirectness: 8, emojiFreq: 'selective', hashtags: '3-5' },
+  health_wellness: { formality: 4, hookIntensity: 6, ctaDirectness: 6, emojiFreq: 'moderate', hashtags: '4-6' },
+  medical_dental: { formality: 8, hookIntensity: 5, ctaDirectness: 6, emojiFreq: 'minimal', hashtags: '2-4' },
+  home_services: { formality: 4, hookIntensity: 7, ctaDirectness: 8, emojiFreq: 'selective', hashtags: '3-5' },
+  real_estate: { formality: 6, hookIntensity: 7, ctaDirectness: 7, emojiFreq: 'selective', hashtags: '4-6' },
+  restaurants: { formality: 3, hookIntensity: 6, ctaDirectness: 7, emojiFreq: 'moderate', hashtags: '6-10' },
+  retail: { formality: 4, hookIntensity: 8, ctaDirectness: 9, emojiFreq: 'moderate', hashtags: '5-8' },
+  financial_services: { formality: 9, hookIntensity: 4, ctaDirectness: 5, emojiFreq: 'none', hashtags: '1-2' }
+};
+
 const INDUSTRY_VOICES = {
   business_law: `BUSINESS LAW VOICE (David Ogilvy meets Bob Bly):
 - Professional but not stuffy
@@ -138,7 +154,189 @@ FORBIDDEN PHRASES:
 HOOK EXAMPLES:
 "You don't need a perfect routine to feel better. You need this one shift:"
 "Three months ago, I could barely get through the day. Here's what changed:"
-"Your body is trying to tell you something. Are you listening?"`
+"Your body is trying to tell you something. Are you listening?"`,
+
+  medical_dental: `MEDICAL/DENTAL VOICE (Healthcare Authority + Patient Trust):
+- Professional, reassuring, credible
+- Patient education focused
+- Ethical and compliant (HIPAA conscious)
+- Empathetic without being patronizing
+- Science-backed, evidence-based
+
+VOCABULARY BANK:
+✓ preventive care, oral health, wellness, treatment options
+✓ smile confidence, pain relief, comprehensive care
+✓ "Your comfort is our priority"
+✓ "Evidence-based approach"
+
+FORBIDDEN PHRASES:
+✗ Guarantees of specific outcomes
+✗ Fear-mongering tactics
+✗ Before/after patient photos (privacy concerns)
+✗ Medical jargon without explanation
+
+HOOK EXAMPLES:
+"Most people don't realize [condition] can be prevented with [simple action]:"
+"Your [symptom] might be telling you something important. Here's what to look for:"
+"We see patients every day who wish they'd known this earlier:"
+
+VOICE MATRIX:
+- Formality: 8/10
+- Hook Intensity: 5/10
+- CTA Directness: 6/10
+- Emoji Frequency: minimal
+- Hashtag Count: 2-4`,
+
+  home_services: `HOME SERVICES VOICE (Local Expert + Problem Solver):
+- Helpful neighbor energy
+- Emergency-ready, reliable
+- Value and transparency focused
+- Before/after transformation emphasis
+- Community-oriented
+
+VOCABULARY BANK:
+✓ same-day service, licensed & insured, satisfaction guaranteed
+✓ peace of mind, expert craftsmanship, transparent pricing
+✓ "We've got you covered"
+✓ "Local family-owned"
+
+FORBIDDEN PHRASES:
+✗ Pushy sales tactics
+✗ Unrealistic timing promises
+✗ Hidden fee implications
+
+HOOK EXAMPLES:
+"That weird noise your [appliance] is making? Here's what it means:"
+"Before you DIY that [project], know this:"
+"We just saved a homeowner $[amount] by catching this early:"
+
+VOICE MATRIX:
+- Formality: 4/10
+- Hook Intensity: 7/10
+- CTA Directness: 8/10
+- Emoji Frequency: selective
+- Hashtag Count: 3-5`,
+
+  real_estate: `REAL ESTATE VOICE (Market Insider + Trusted Advisor):
+- Knowledgeable, market-savvy
+- Aspiration meets practicality
+- Data-driven with emotional appeal
+- Community and lifestyle focused
+- Confidence-building
+
+VOCABULARY BANK:
+✓ market insights, investment opportunity, dream home
+✓ neighborhood guide, move-in ready, equity building
+✓ "Your next chapter starts here"
+✓ "Market conditions favor [buyers/sellers]"
+
+FORBIDDEN PHRASES:
+✗ Desperate urgency tactics
+✗ "Once in a lifetime opportunity"
+✗ Pressure-based messaging
+
+HOOK EXAMPLES:
+"Just sold a home in [neighborhood] for [X]% over asking. Here's what made the difference:"
+"Thinking about selling in [season]? Here's what you need to know now:"
+"The [neighborhood] housing market just shifted. What this means for you:"
+
+VOICE MATRIX:
+- Formality: 6/10
+- Hook Intensity: 7/10
+- CTA Directness: 7/10
+- Emoji Frequency: selective
+- Hashtag Count: 4-6`,
+
+  restaurants: `RESTAURANT VOICE (Culinary Storyteller + Community Hub):
+- Mouth-watering, sensory-driven
+- Authentic, personality-rich
+- Behind-the-scenes intimate
+- Experience and atmosphere focused
+- Event and seasonal emphasis
+
+VOCABULARY BANK:
+✓ farm-to-table, handcrafted, fresh daily, signature dish
+✓ culinary experience, reservations available, chef's special
+✓ "Made with love"
+✓ "Your new favorite spot"
+
+FORBIDDEN PHRASES:
+✗ Generic food descriptions
+✗ Stock photo vibe
+✗ Over-promising taste
+
+HOOK EXAMPLES:
+"Our chef just created something you've never tasted before:"
+"Behind every dish is a story. Here's the inspiration behind [menu item]:"
+"Locals know [neighborhood] is changing. And we're honored to be part of it:"
+
+VOICE MATRIX:
+- Formality: 3/10
+- Hook Intensity: 6/10
+- CTA Directness: 7/10
+- Emoji Frequency: moderate
+- Hashtag Count: 6-10`,
+
+  retail: `RETAIL VOICE (Lifestyle Curator + Style Authority):
+- Trendy, aspirational, accessible
+- Value and styling tips focused
+- Community and customer-love heavy
+- Product education without being salesy
+- Urgency through scarcity, not pressure
+
+VOCABULARY BANK:
+✓ new arrivals, limited edition, customer favorite, styling tips
+✓ exclusive offer, trending now, perfect for [season/occasion]
+✓ "Shop the look"
+✓ "While supplies last"
+
+FORBIDDEN PHRASES:
+✗ Constant sales pressure
+✗ "Everything must go" desperation
+✗ Generic product descriptions
+
+HOOK EXAMPLES:
+"This [product] just sold out in 3 hours. We restocked and here's why everyone loves it:"
+"How to style [item] 3 different ways:"
+"Our customers asked for [product feature]. We listened. Here's what's new:"
+
+VOICE MATRIX:
+- Formality: 4/10
+- Hook Intensity: 8/10
+- CTA Directness: 9/10
+- Emoji Frequency: moderate
+- Hashtag Count: 5-8`,
+
+  financial_services: `FINANCIAL SERVICES VOICE (Trusted Guide + Wealth Builder):
+- Professional, ethical, transparent
+- Education-first, not sales-first
+- Regulatory compliant language
+- Long-term relationship focused
+- Jargon-free explanations
+
+VOCABULARY BANK:
+✓ financial planning, retirement readiness, wealth management
+✓ tax-efficient, portfolio diversification, peace of mind
+✓ "Your financial future"
+✓ "Strategies that work for you"
+
+FORBIDDEN PHRASES:
+✗ Get rich quick implications
+✗ Guaranteed returns
+✗ Fear-based selling
+✗ Market timing promises
+
+HOOK EXAMPLES:
+"Most people make this mistake with their [financial instrument]. Here's what to do instead:"
+"You're 10 years from retirement. Here's your checklist:"
+"The tax law change that might affect your [situation]:"
+
+VOICE MATRIX:
+- Formality: 9/10
+- Hook Intensity: 4/10
+- CTA Directness: 5/10
+- Emoji Frequency: none
+- Hashtag Count: 1-2`
 };
 
 const CONTENT_TYPE_GUIDES = {
@@ -305,6 +503,7 @@ Deno.serve(async (req) => {
     const industryVoice = INDUSTRY_VOICES[industry] || INDUSTRY_VOICES.automation_ai;
     const platformGuide = PLATFORM_GUIDES[platform] || PLATFORM_GUIDES.linkedin;
     const contentTypeGuide = CONTENT_TYPE_GUIDES[contentType] || CONTENT_TYPE_GUIDES.post;
+    const voiceParams = VOICE_MATRIX[industry] || VOICE_MATRIX.automation_ai;
 
     const prompt = `You are the Social Media Manager Agent for Morph Content Studio. You create social media content that industry insiders would write - content that demonstrates deep expertise, authentic voice, and platform mastery.
 
@@ -321,6 +520,19 @@ Include Hashtags: ${includeHashtags}
 Include Emojis: ${includeEmojis}
 End with Question: ${includeQuestion}
 CTA Type: ${ctaType}
+
+═══════════════════════════════════════════════════════
+VOICE MATRIX PARAMETERS
+═══════════════════════════════════════════════════════
+These EXACT parameters define the voice you must use:
+
+FORMALITY LEVEL: ${voiceParams.formality}/10 (1=very casual, 10=very formal)
+HOOK INTENSITY: ${voiceParams.hookIntensity}/10 (1=soft/gentle, 10=bold/aggressive)
+CTA DIRECTNESS: ${voiceParams.ctaDirectness}/10 (1=subtle suggestion, 10=direct command)
+EMOJI FREQUENCY: ${voiceParams.emojiFreq} (none/minimal/selective/moderate/liberal/heavy)
+HASHTAG RANGE: ${voiceParams.hashtags} tags
+
+Apply these parameters to EVERY aspect of the content generation.
 
 ═══════════════════════════════════════════════════════
 CONTENT TYPE FORMAT REQUIREMENTS
