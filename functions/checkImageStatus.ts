@@ -28,20 +28,17 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Check status with KIE API
-    const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/queryTask?taskId=${mediaImage.task_id}`, {
+    // Check status with KIE API using correct endpoint
+    const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${mediaImage.task_id}`, {
       headers: {
         'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
       }
     });
 
-    console.log('Status check response status:', statusResponse.status);
-
     if (!statusResponse.ok) {
       const errorText = await statusResponse.text();
       console.error('KIE API error:', errorText);
       
-      // Mark as failed if the API returns an error
       await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
         status: 'failed',
         error_message: `API error: ${errorText}`
@@ -54,27 +51,24 @@ Deno.serve(async (req) => {
     }
 
     const statusData = await statusResponse.json();
-    console.log('KIE Status Response:', JSON.stringify(statusData, null, 2));
+    console.log('KIE recordInfo Response:', JSON.stringify(statusData, null, 2));
     
-    // Handle the response structure: {code, message, data: {status, images}}
-    const status = statusData.data?.status || statusData.status;
+    const state = statusData.data?.state;
+    console.log('Task state:', state);
     
-    console.log('Extracted status:', status);
-    
-    if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
-      // KIE API returns results in data.results array
-      console.log('Full KIE success response:', JSON.stringify(statusData, null, 2));
+    if (state === 'success') {
+      // Parse resultJson string to get the actual result URLs
+      let imageUrl = null;
       
-      const imageUrl = statusData.data?.results?.[0] ||
-                      statusData.data?.images?.[0] || 
-                      statusData.data?.output?.[0] ||
-                      statusData.results?.[0] ||
-                      statusData.data?.result?.[0] ||
-                      statusData.data?.url ||
-                      statusData.images?.[0] ||
-                      statusData.output?.[0] ||
-                      statusData.result?.[0] ||
-                      statusData.url;
+      if (statusData.data?.resultJson) {
+        try {
+          const resultData = JSON.parse(statusData.data.resultJson);
+          console.log('Parsed resultJson:', resultData);
+          imageUrl = resultData.resultUrls?.[0];
+        } catch (e) {
+          console.error('Failed to parse resultJson:', e);
+        }
+      }
       
       console.log('Extracted image URL:', imageUrl);
       
@@ -102,8 +96,8 @@ Deno.serve(async (req) => {
           error_message: 'No image URL in response'
         });
       }
-    } else if (status === 'failed' || status === 'error' || status === 'FAILED' || status === 'ERROR') {
-      const errorMsg = statusData.data?.error || statusData.data?.message || statusData.message || 'Image generation failed';
+    } else if (state === 'failed' || state === 'error') {
+      const errorMsg = statusData.data?.failMsg || statusData.data?.message || 'Image generation failed';
       
       await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
         status: 'failed',
@@ -116,8 +110,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Still pending - log the full response to help debug
-    console.log('Still pending. Current status:', status);
+    // Still pending
+    console.log('Still pending. Current state:', state);
     return Response.json({ 
       status: 'pending'
     });
