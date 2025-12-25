@@ -179,6 +179,7 @@ export default function SocialMediaManager() {
         variations: variations,
         selected_variation: selectedVariation,
         goal: goal,
+        status: 'draft',
         settings: {
           includeHashtags,
           includeEmojis,

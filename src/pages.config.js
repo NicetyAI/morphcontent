@@ -6,6 +6,7 @@ import MediaLibrary from './pages/MediaLibrary';
 import SharedBlogPreview from './pages/SharedBlogPreview';
 import SocialMediaManager from './pages/SocialMediaManager';
 import SavedSocialPosts from './pages/SavedSocialPosts';
+import ContentCalendar from './pages/ContentCalendar';
 import __Layout from './Layout.jsx';
 
 
@@ -18,6 +19,7 @@ export const PAGES = {
     "SharedBlogPreview": SharedBlogPreview,
     "SocialMediaManager": SocialMediaManager,
     "SavedSocialPosts": SavedSocialPosts,
+    "ContentCalendar": ContentCalendar,
 }
 
 export const pagesConfig = {
