@@ -11,6 +11,7 @@ import VideoConceptGenerator from '@/components/video/VideoConceptGenerator';
 import SaveTemplateDialog from '@/components/video/SaveTemplateDialog';
 import TemplateSelector from '@/components/video/TemplateSelector';
 import ModelSelector from '@/components/video/ModelSelector';
+import GeneratedVideosList from '@/components/video/GeneratedVideosList';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -940,6 +941,15 @@ export default function VideoGenerator() {
                 <TemplateSelector onSelectTemplate={handleApplyTemplate} />
               </div>
             )}
+
+            {/* Generated Videos */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
+                <Video size={18} className="text-pink-600" />
+                Your Generated Videos
+              </h3>
+              <GeneratedVideosList />
+            </div>
 
             {/* Content Ideas Generator */}
             <ContentIdeasGenerator
