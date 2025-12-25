@@ -14,7 +14,8 @@ export default function GeneratedVideosList() {
     queryFn: () => base44.entities.GeneratedVideo.list('-created_date', 20),
     refetchInterval: (data) => {
       // Poll every 10 seconds if there are pending/processing videos
-      const hasPending = data?.some(v => ['pending', 'processing'].includes(v.status));
+      const videoList = Array.isArray(data) ? data : [];
+      const hasPending = videoList.some(v => ['pending', 'processing'].includes(v.status));
       return hasPending ? 10000 : false;
     },
     initialData: []
