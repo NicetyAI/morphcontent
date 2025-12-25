@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout, Image as ImageIcon, Loader2, Library } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -6,7 +6,6 @@ import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import TrendingTopics from '@/components/social/TrendingTopics';
-import SavedPostsLibrary from '@/components/social/SavedPostsLibrary';
 
 const PLATFORMS = [
   { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
@@ -95,7 +94,40 @@ export default function SocialMediaManager() {
   const [generatedImageUrl, setGeneratedImageUrl] = useState(null);
   const [pollingImageStatus, setPollingImageStatus] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [showSavedPosts, setShowSavedPosts] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const loadPostId = params.get('loadPostId');
+    
+    if (loadPostId) {
+      loadPost(loadPostId);
+    }
+  }, []);
+
+  const loadPost = async (postId) => {
+    try {
+      const posts = await base44.entities.SocialMediaPost.filter({ id: postId });
+      if (posts.length > 0) {
+        const post = posts[0];
+        setTopic(post.title);
+        setPlatform(post.platform);
+        setIndustry(post.industry);
+        setContentType(post.content_type);
+        setGoal(post.goal);
+        setVariations(post.variations || []);
+        setSelectedVariation(post.selected_variation || 0);
+        setGeneratedImageUrl(post.generated_image_url || null);
+        if (post.settings) {
+          setIncludeHashtags(post.settings.includeHashtags ?? true);
+          setIncludeEmojis(post.settings.includeEmojis ?? true);
+          setIncludeQuestion(post.settings.includeQuestion ?? true);
+          setCtaType(post.settings.ctaType || 'learn_more');
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load post:', error);
+    }
+  };
 
   const handleGenerate = async () => {
     if (!topic) return;
@@ -235,15 +267,16 @@ export default function SocialMediaManager() {
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-800">Social Media Manager</h1>
               </div>
-              <Button
-                onClick={() => setShowSavedPosts(true)}
-                variant="outline"
-                size="sm"
-                className="gap-2"
-              >
-                <Library className="w-4 h-4" />
-                Saved Drafts
-              </Button>
+              <Link to={createPageUrl('SavedSocialPosts')}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                >
+                  <Library className="w-4 h-4" />
+                  Saved Drafts
+                </Button>
+              </Link>
             </div>
             <p className="text-slate-500 text-sm">Create platform-optimized content in seconds with AI.</p>
           </header>
@@ -796,27 +829,6 @@ export default function SocialMediaManager() {
         onSelectTopic={(trendTitle) => setTopic(trendTitle)}
         open={showTrending}
         onClose={() => setShowTrending(false)}
-      />
-
-      <SavedPostsLibrary
-        open={showSavedPosts}
-        onClose={() => setShowSavedPosts(false)}
-        onLoadPost={(post) => {
-          setTopic(post.title);
-          setPlatform(post.platform);
-          setIndustry(post.industry);
-          setContentType(post.content_type);
-          setGoal(post.goal);
-          setVariations(post.variations || []);
-          setSelectedVariation(post.selected_variation || 0);
-          setGeneratedImageUrl(post.generated_image_url || null);
-          if (post.settings) {
-            setIncludeHashtags(post.settings.includeHashtags ?? true);
-            setIncludeEmojis(post.settings.includeEmojis ?? true);
-            setIncludeQuestion(post.settings.includeQuestion ?? true);
-            setCtaType(post.settings.ctaType || 'learn_more');
-          }
-        }}
       />
     </div>
   );
