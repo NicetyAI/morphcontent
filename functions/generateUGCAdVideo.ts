@@ -22,7 +22,9 @@ Deno.serve(async (req) => {
       numberOfScenes = 4,
       aspectRatio = '9:16',
       durationSeconds = 30,
-      backgroundMusic = 'upbeat_energetic'
+      backgroundMusic = 'upbeat_energetic',
+      brandArchetype = 'everyman',
+      brandPersonality = {}
     } = await req.json();
 
     const prompt = `You are the UGC Video Creator for Morph Content Studio. Generate authentic User-Generated Content style video scripts that feel like real customers sharing genuine experiences.
@@ -41,6 +43,24 @@ Character: ${characterDescription}
 Location: ${locationBackground}
 Scenes: ${numberOfScenes}
 Duration: ${durationSeconds}s
+Brand Archetype: ${brandArchetype}
+
+═══════════════════════════════════════════════════════
+BRAND PERSONALITY ADAPTATION
+═══════════════════════════════════════════════════════
+${brandPersonality.archetypeData ? `
+Character Personality should reflect ${brandPersonality.archetypeData.name} archetype:
+- Delivery Style: ${brandPersonality.voiceoverTone}
+- Energy Level: ${brandPersonality.energy}
+- Visual Aesthetic: ${brandPersonality.visualStyle}
+
+${brandArchetype === 'everyman' ? 'Character should be highly relatable and down-to-earth' : ''}
+${brandArchetype === 'ruler' ? 'Character should be sophisticated and refined, curated authenticity' : ''}
+${brandArchetype === 'jester' ? 'Character should be playful, fun, and entertaining' : ''}
+${brandArchetype === 'innocent' ? 'Character should be warm, genuine, and sincere' : ''}
+${brandArchetype === 'sage' ? 'Character should be knowledgeable and trustworthy' : ''}
+${brandArchetype === 'magician' ? 'Character should be innovative and inspiring' : ''}
+` : ''}
 
 ═══════════════════════════════════════════════════════
 UGC AUTHENTICITY PRINCIPLES

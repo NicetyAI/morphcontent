@@ -23,7 +23,8 @@ Deno.serve(async (req) => {
       durationSeconds = 5,
       aspectRatio = '9:16',
       backgroundMusic = 'upbeat_energetic',
-      brandArchetype = 'magician'
+      brandArchetype = 'magician',
+      brandPersonality = {}
     } = await req.json();
 
     const prompt = `You are the VFX Ad Video Creator for Morph Content Studio. Design eye-catching, scroll-stopping advertisement videos with dynamic visual effects.
@@ -42,6 +43,24 @@ Headline: ${headline}
 Subtext: ${subtext}
 Duration: ${durationSeconds}s
 Brand Archetype: ${brandArchetype}
+
+═══════════════════════════════════════════════════════
+BRAND PERSONALITY VFX ADAPTATION
+═══════════════════════════════════════════════════════
+${brandPersonality.archetypeData ? `
+VFX Style for ${brandPersonality.archetypeData.name}:
+- Visual Aesthetic: ${brandPersonality.visualStyle}
+- VFX Intensity: ${brandPersonality.archetypeData.visualStyle.vfxIntensity}
+- Color Palette: ${brandPersonality.colorPalette?.slice(0, 4).join(', ')}
+- Effect Mood: ${brandPersonality.archetypeData.visualStyle.mood}
+
+${brandArchetype === 'magician' ? 'VFX should be transformative, premium, high-end with magical flourishes' : ''}
+${brandArchetype === 'jester' ? 'VFX should be playful, unexpected, high-energy with comedic timing' : ''}
+${brandArchetype === 'ruler' ? 'VFX should be elegant, sophisticated, subtle premium effects' : ''}
+${brandArchetype === 'hero' ? 'VFX should be bold, powerful, dynamic with high impact' : ''}
+${brandArchetype === 'innocent' ? 'VFX should be gentle, pure, minimal with soft effects' : ''}
+${brandArchetype === 'outlaw' ? 'VFX should be aggressive, edgy, intense with gritty effects' : ''}
+` : ''}
 
 ═══════════════════════════════════════════════════════
 VFX AD PRINCIPLES

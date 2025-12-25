@@ -19,7 +19,8 @@ Deno.serve(async (req) => {
       backgroundMusic,
       tone,
       pacing,
-      brandArchetype = 'everyman'
+      brandArchetype = 'everyman',
+      brandPersonality = {}
     } = await req.json();
 
     // Get industry voice guide
@@ -54,8 +55,26 @@ Duration Target: ${durationSeconds} seconds
 Video Style: ${videoStyle}
 Background Music: ${backgroundMusic}
 Tone: ${tone}
-Pacing: ${pacing}
+Pacing: ${pacing || brandPersonality.energy || 'moderate'}
 Brand Archetype: ${brandArchetype}
+
+═══════════════════════════════════════════════════════
+BRAND PERSONALITY INTEGRATION
+═══════════════════════════════════════════════════════
+${brandPersonality.archetypeData ? `
+Visual Style: ${brandPersonality.visualStyle}
+Music Style: ${brandPersonality.musicStyle}
+Transition Style: ${brandPersonality.transitionStyle}
+Voiceover Tone: ${brandPersonality.voiceoverTone}
+Energy Level: ${brandPersonality.energy}
+Color Palette: ${brandPersonality.colorPalette?.slice(0, 4).join(', ')}
+
+Apply this brand personality throughout the video:
+- Use ${brandPersonality.transitionStyle.replace('_', ' ')} for scene transitions
+- Match voiceover tone to ${brandPersonality.voiceoverTone}
+- Visual aesthetic should reflect ${brandPersonality.visualStyle.replace('_', ' ')}
+- Overall energy level: ${brandPersonality.energy}
+` : ''}
 
 ═══════════════════════════════════════════════════════
 INDUSTRY VOICE FOUNDATION

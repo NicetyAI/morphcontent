@@ -267,9 +267,62 @@ export default function VideoGenerationManager() {
   const [textOverlays, setTextOverlays] = useState([]);
   const [selectedArchetype, setSelectedArchetype] = useState('everyman');
 
-  const handleGenerate = () => {
+  const handleGenerateVideo = async () => {
+    if (!contentType) return;
+    
     setIsGenerating(true);
-    setTimeout(() => setIsGenerating(false), 3000);
+    try {
+      const archetype = BRAND_ARCHETYPES[selectedArchetype];
+      const industryConfig = INDUSTRY_CONFIGS[selectedIndustry];
+      
+      // Build brand personality payload
+      const brandPersonality = {
+        archetype: selectedArchetype,
+        archetypeData: archetype,
+        tone: archetype.commonTones?.[0] || archetype.voiceover.tone,
+        energy: archetype.pacing.speed,
+        visualStyle: archetype.visualStyle.aesthetic,
+        colorPalette: archetype.visualStyle.colorPalette,
+        musicStyle: archetype.music.genre,
+        transitionStyle: archetype.transitions[0],
+        voiceoverTone: archetype.voiceover.tone
+      };
+
+      let response;
+      
+      if (contentType === 'text_to_reel') {
+        response = await base44.functions.invoke('generateTextToReelVideo', {
+          topic: 'Sample topic', // This should come from a form field
+          industry: selectedIndustry,
+          platform: selectedPlatforms[0] || 'instagram_reels',
+          aspectRatio: selectedRatio,
+          videoStyle: selectedStyle,
+          backgroundMusic: customMusic ? 'custom' : selectedMusic,
+          brandArchetype: selectedArchetype,
+          brandPersonality,
+          durationSeconds: 30
+        });
+      } else if (contentType === 'image_to_ugc') {
+        response = await base44.functions.invoke('generateUGCAdVideo', {
+          productName: 'Sample Product',
+          industry: selectedIndustry,
+          platform: selectedPlatforms[0] || 'instagram_reels',
+          ugcStyle: 'review',
+          brandArchetype: selectedArchetype,
+          brandPersonality,
+          aspectRatio: selectedRatio,
+          backgroundMusic: customMusic ? 'custom' : selectedMusic
+        });
+      }
+      
+      console.log('Video generation result:', response);
+      alert('Video script generated! Check console for details.');
+    } catch (error) {
+      console.error('Video generation failed:', error);
+      alert('Failed to generate video: ' + error.message);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const togglePlatform = (p) => {
@@ -542,7 +595,7 @@ export default function VideoGenerationManager() {
             {/* Generate Button */}
             <div className="mt-auto p-6 bg-white border-t border-slate-200 sticky bottom-0">
               <button
-                onClick={handleGenerate}
+                onClick={handleGenerateVideo}
                 disabled={isGenerating}
                 className={`w-full py-4 rounded-2xl flex items-center justify-center gap-3 font-bold text-white shadow-lg transition-all ${
                   isGenerating ? 'bg-slate-400' : 'bg-gradient-to-r from-pink-600 to-rose-500 hover:shadow-pink-200'
