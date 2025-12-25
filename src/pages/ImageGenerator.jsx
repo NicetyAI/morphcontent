@@ -55,6 +55,8 @@ export default function ImageGenerator() {
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [templateName, setTemplateName] = useState('');
+  const [uploadedImages, setUploadedImages] = useState([]);
+  const [isUploading, setIsUploading] = useState(false);
   const queryClient = useQueryClient();
   const [variations, setVariations] = useState([
     {
@@ -121,6 +123,37 @@ export default function ImageGenerator() {
     }
   };
 
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+
+    setIsUploading(true);
+    const uploadToast = toast.loading('Uploading images...');
+
+    try {
+      const uploadedUrls = [];
+      for (const file of files) {
+        const response = await base44.integrations.Core.UploadFile({ file });
+        if (response.file_url) {
+          uploadedUrls.push(response.file_url);
+        }
+      }
+      
+      setUploadedImages(prev => [...prev, ...uploadedUrls]);
+      toast.dismiss(uploadToast);
+      toast.success(`Uploaded ${uploadedUrls.length} image(s)`);
+    } catch (error) {
+      toast.dismiss(uploadToast);
+      toast.error('Failed to upload images: ' + error.message);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const removeUploadedImage = (url) => {
+    setUploadedImages(prev => prev.filter(img => img !== url));
+  };
+
   const handleGenerate = async () => {
     if (!description && !headline) {
       toast.error('Please enter a headline or description');
@@ -137,7 +170,8 @@ export default function ImageGenerator() {
         description: description,
         platform: platforms[0],
         aspectRatio: '1:1',
-        numImages: 6
+        numImages: 6,
+        referenceImages: uploadedImages.length > 0 ? uploadedImages : undefined
       });
 
       toast.dismiss(loadingToast);
@@ -466,13 +500,50 @@ export default function ImageGenerator() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
                 <Upload className="w-4 h-4 text-indigo-600" /> 5. Visual Input
               </label>
-              <div className="border-2 border-dashed border-gray-300 hover:border-indigo-400 rounded-xl p-6 transition-all group cursor-pointer glass-subtle text-center">
+              <input
+                type="file"
+                id="image-upload"
+                accept="image/*"
+                multiple
+                onChange={handleImageUpload}
+                className="hidden"
+                disabled={isUploading}
+              />
+              <label
+                htmlFor="image-upload"
+                className={`border-2 border-dashed border-gray-300 hover:border-indigo-400 rounded-xl p-6 transition-all group cursor-pointer glass-subtle text-center block ${
+                  isUploading ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+              >
                 <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-indigo-200 transition-colors">
                   <Upload className="w-5 h-5 text-indigo-600" />
                 </div>
-                <p className="text-sm font-medium text-gray-700">Upload Product Image</p>
+                <p className="text-sm font-medium text-gray-700">
+                  {isUploading ? 'Uploading...' : 'Upload Product Image'}
+                </p>
                 <p className="text-[11px] text-gray-500 mt-1">JPG, PNG up to 10MB</p>
-              </div>
+              </label>
+
+              {/* Uploaded Images Preview */}
+              {uploadedImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {uploadedImages.map((url, index) => (
+                    <div key={index} className="relative group">
+                      <img
+                        src={url}
+                        alt={`Upload ${index + 1}`}
+                        className="w-full aspect-square object-cover rounded-lg border border-gray-200"
+                      />
+                      <button
+                        onClick={() => removeUploadedImage(url)}
+                        className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* 6. Advanced Toggle */}
