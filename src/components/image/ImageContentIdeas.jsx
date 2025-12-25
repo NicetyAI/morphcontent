@@ -77,7 +77,7 @@ export default function ImageContentIdeas({ industry, platforms, creativeType, o
                 {onUseIdea && (
                   <button
                     onClick={() => onUseIdea(idea)}
-                    className="px-3 py-1 bg-indigo-100 rounded-lg text-[10px] font-bold hover:bg-indigo-200 transition-colors"
+                    className="px-3 py-1 bg-green-100 rounded-lg text-[10px] font-bold hover:bg-green-200 transition-colors"
                     style={{ color: '#000000' }}
                   >
                     Use This
@@ -117,7 +117,7 @@ export default function ImageContentIdeas({ industry, platforms, creativeType, o
                   <span className="text-[10px] font-bold text-gray-500 uppercase min-w-[60px]">
                     Colors:
                   </span>
-                  <span className="px-2 py-0.5 bg-purple-100 rounded-full text-[10px] font-semibold" style={{ color: '#000000' }}>
+                  <span className="px-2 py-0.5 bg-green-100 rounded-full text-[10px] font-semibold" style={{ color: '#000000' }}>
                     {idea.color_mood}
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export default function ImageContentIdeas({ industry, platforms, creativeType, o
                   <span className="text-[10px] font-bold text-gray-500 uppercase min-w-[60px]">
                     CTA:
                   </span>
-                  <span className="px-2 py-0.5 bg-indigo-100 rounded-full text-[10px] font-semibold" style={{ color: '#000000' }}>
+                  <span className="px-2 py-0.5 bg-green-100 rounded-full text-[10px] font-semibold" style={{ color: '#000000' }}>
                     {idea.cta}
                   </span>
                 </div>
