@@ -62,12 +62,13 @@ Deno.serve(async (req) => {
     console.log('Extracted status:', status);
     
     if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
-      // Try multiple paths to find the image URL
-      const imageUrl = statusData.data?.images?.[0] || 
-                      statusData.data?.output?.[0] ||
+      // KIE API returns images array in data.output
+      const imageUrl = statusData.data?.output?.[0] || 
+                      statusData.data?.images?.[0] || 
                       statusData.data?.output?.url || 
                       statusData.data?.output || 
                       statusData.data?.imageUrl ||
+                      statusData.data?.result?.[0] ||
                       statusData.data?.result?.url ||
                       statusData.data?.url ||
                       statusData.images?.[0] ||
@@ -75,8 +76,10 @@ Deno.serve(async (req) => {
                       statusData.output?.url || 
                       statusData.output ||
                       statusData.imageUrl ||
+                      statusData.result?.[0] ||
                       statusData.url;
       
+      console.log('Full KIE response data:', JSON.stringify(statusData.data, null, 2));
       console.log('Found image URL:', imageUrl);
       
       if (imageUrl) {
