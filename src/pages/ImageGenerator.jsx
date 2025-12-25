@@ -557,6 +557,21 @@ export default function ImageGenerator() {
             />
           </section>
 
+          {/* AI Copywriting Assistant */}
+          <section className="space-y-4">
+            <AdCopyAssistant
+              initialHeadline={headline}
+              initialDescription={description}
+              platform={platforms[0]}
+              industry={industry}
+              onCopySelect={(newHeadline, newDescription) => {
+                setHeadline(newHeadline);
+                setDescription(newDescription);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </section>
+
           {/* Brand Kit Generator */}
           <section className="space-y-4">
             <BrandKitGenerator
