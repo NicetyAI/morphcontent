@@ -10,6 +10,7 @@ import ContentIdeasGenerator from '@/components/video/ContentIdeasGenerator';
 import VideoConceptGenerator from '@/components/video/VideoConceptGenerator';
 import SaveTemplateDialog from '@/components/video/SaveTemplateDialog';
 import TemplateSelector from '@/components/video/TemplateSelector';
+import ModelSelector from '@/components/video/ModelSelector';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -319,6 +320,7 @@ export default function VideoGenerator() {
   const [videoTopic, setVideoTopic] = useState('');
   const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('veo3_fast');
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -650,9 +652,17 @@ export default function VideoGenerator() {
                   selectedBrandKit={selectedBrandKit}
                   onSelectBrandKit={setSelectedBrandKit}
                 />
-              </section>
+                </section>
 
-              {/* 5. Input Content */}
+                {/* 5. AI Model Selection */}
+                <section>
+                <ModelSelector
+                  selectedModel={selectedModel}
+                  onSelectModel={setSelectedModel}
+                />
+                </section>
+
+                {/* 6. Input Content */}
               <section className="space-y-3">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
                   <CloudUpload size={16} className="text-pink-600" /> 5. Input Content
@@ -668,10 +678,10 @@ export default function VideoGenerator() {
                 </div>
               </section>
 
-              {/* 6. Style Settings */}
+              {/* 7. Style Settings */}
               <section className="space-y-6">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <Palette size={16} className="text-pink-600" /> 6. Style Settings
+                  <Palette size={16} className="text-pink-600" /> 7. Style Settings
                 </label>
                 
                 {/* Video Style */}
@@ -751,10 +761,10 @@ export default function VideoGenerator() {
                 </div>
               </section>
 
-              {/* 7. Advanced Settings */}
+              {/* 8. Advanced Settings */}
               <section className="space-y-3 pb-10">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <Settings size={16} className="text-pink-600" /> 7. Advanced Settings
+                  <Settings size={16} className="text-pink-600" /> 8. Advanced Settings
                 </label>
                 
                 <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
