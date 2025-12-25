@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
       : description || prompt;
 
     // Call KIE API to generate image
-    const response = await fetch('https://api.klingai.com/v1/images/generations', {
+    const response = await fetch('https://api.kie.ai/api/v1/jobs/text-to-image', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -41,9 +41,8 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         prompt: fullPrompt,
-        aspect_ratio: aspectRatio,
-        n: numImages,
-        model: 'kling-v1'
+        aspectRatio: aspectRatio,
+        numImages: numImages
       })
     });
 
@@ -57,15 +56,18 @@ Deno.serve(async (req) => {
 
     const data = await response.json();
     
+    // KIE API returns task IDs that need to be checked for status
+    const taskIds = data.data?.taskIds || [];
+    
     // Create MediaImage records for tracking
     const imageRecords = [];
-    for (let i = 0; i < (data.images?.length || 0); i++) {
+    for (const taskId of taskIds) {
       const imageData = {
         prompt: fullPrompt,
         aspect_ratio: aspectRatio,
-        task_id: data.task_id || `kie-${Date.now()}-${i}`,
-        status: data.status === 'completed' ? 'completed' : 'pending',
-        image_url: data.images?.[i]?.url || null,
+        task_id: taskId,
+        status: 'pending',
+        image_url: null,
         created_by: user.email
       };
       
@@ -75,9 +77,8 @@ Deno.serve(async (req) => {
     
     return Response.json({ 
       success: true, 
-      taskId: data.task_id,
-      status: data.status,
-      images: data.images,
+      taskIds: taskIds,
+      status: 'pending',
       imageRecords: imageRecords
     });
 
