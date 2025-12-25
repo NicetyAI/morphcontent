@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import SEO from '@/components/SEO';
 import {
   Select,
   SelectContent,
@@ -210,8 +211,14 @@ You MUST return valid JSON with this exact structure:
   };
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
+    <>
+      <SEO 
+        title="AI Blog Generator - SEO-Optimized Content Writer | Morph Content Studio"
+        description="Generate professional, SEO-optimized blog posts with AI. Create comprehensive content briefs, optimize keywords, and write engaging articles for any industry in minutes."
+        keywords="AI blog writer, blog generator, SEO blog content, automatic blog writing, content brief, SEO optimization, blog post generator"
+      />
+      <div className="min-h-screen">
+        {/* Header */}
       <div className="glass-strong border-b border-gray-100">
         <div className="max-w-4xl mx-auto px-6 py-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Morph Content</h1>
