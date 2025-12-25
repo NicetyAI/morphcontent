@@ -201,6 +201,42 @@ export default function SocialMediaManager() {
     }
   };
 
+  const handleRegenerateImagePrompt = async () => {
+    if (!variations[selectedVariation]) return;
+    setIsGenerating(true);
+
+    try {
+      const { data: result } = await base44.functions.invoke('generateSocialMediaPost', {
+        platform,
+        industry,
+        goal,
+        contentType,
+        topic,
+        includeHashtags,
+        includeEmojis,
+        includeQuestion,
+        ctaType,
+        characterLimit: currentLimit,
+        articleToSummarize
+      });
+
+      // Keep current content but update visual brief
+      setVariations(prevVariations => {
+        const updatedVariations = [...prevVariations];
+        updatedVariations[selectedVariation] = {
+          ...updatedVariations[selectedVariation],
+          visualBrief: result.variations[selectedVariation].visualBrief
+        };
+        return updatedVariations;
+      });
+    } catch (error) {
+      console.error('Failed to regenerate image prompt:', error);
+      alert('Failed to regenerate image prompt. Please try again.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleGenerateImage = async () => {
     if (!variations[selectedVariation]?.visualBrief) return;
     
@@ -860,7 +896,14 @@ export default function SocialMediaManager() {
                       className="px-6 py-3.5 rounded-xl border border-slate-200 bg-white font-bold flex items-center justify-center gap-2 transition-all hover:bg-slate-50 active:scale-95 text-pink-600"
                     >
                       <RefreshCw className="w-4 h-4" />
-                      Regenerate
+                      Regenerate Content
+                    </button>
+                    <button
+                      onClick={handleRegenerateImagePrompt}
+                      className="px-6 py-3.5 rounded-xl border border-purple-200 bg-purple-50 font-bold flex items-center justify-center gap-2 transition-all hover:bg-purple-100 active:scale-95 text-purple-600"
+                    >
+                      <ImageIcon className="w-4 h-4" />
+                      Regenerate Image Prompt
                     </button>
                   </div>
 
