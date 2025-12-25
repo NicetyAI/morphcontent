@@ -5,6 +5,7 @@ import SEO from '@/components/SEO';
 import ImageEditingPanel from '@/components/image/ImageEditingPanel';
 import BrandKitGenerator from '@/components/image/BrandKitGenerator';
 import ImageContentIdeas from '@/components/image/ImageContentIdeas';
+import StyleTransferPanel from '@/components/image/StyleTransferPanel';
 import { base44 } from '@/api/base44Client';
 import toast from 'react-hot-toast';
 
@@ -426,6 +427,14 @@ export default function ImageGenerator() {
                 imageUrl={activeVariation.imageUrl}
                 onEditComplete={(result) => {
                   toast.success('Edit queued! Results will appear soon.');
+                }}
+              />
+
+              {/* Style Transfer */}
+              <StyleTransferPanel
+                sourceImageUrl={activeVariation.imageUrl}
+                onTransferComplete={(result) => {
+                  toast.success('Style transfer queued! Check results soon.');
                 }}
               />
 
