@@ -1,0 +1,230 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const {
+      productName,
+      productImageUrl,
+      industry,
+      platform,
+      effectType = 'particles',
+      customEffectPrompt,
+      effectColors = ['#FF6B6B', '#4ECDC4', '#FFE66D'],
+      backgroundStyle = 'gradient',
+      headline,
+      subtext,
+      durationSeconds = 5,
+      aspectRatio = '9:16',
+      backgroundMusic = 'upbeat_energetic',
+      brandArchetype = 'magician'
+    } = await req.json();
+
+    const prompt = `You are the VFX Ad Video Creator for Morph Content Studio. Design eye-catching, scroll-stopping advertisement videos with dynamic visual effects.
+
+═══════════════════════════════════════════════════════
+GENERATION PARAMETERS
+═══════════════════════════════════════════════════════
+Product: ${productName}
+Industry: ${industry}
+Platform: ${platform}
+Effect Type: ${effectType}
+${customEffectPrompt ? `Custom Effect: ${customEffectPrompt}` : ''}
+Effect Colors: ${effectColors.join(', ')}
+Background: ${backgroundStyle}
+Headline: ${headline}
+Subtext: ${subtext}
+Duration: ${durationSeconds}s
+Brand Archetype: ${brandArchetype}
+
+═══════════════════════════════════════════════════════
+VFX AD PRINCIPLES
+═══════════════════════════════════════════════════════
+
+PURPOSE: Create thumb-stopping visual spectacle that:
+✓ Grabs attention in first 0.5 seconds
+✓ Showcases product memorably
+✓ Drives emotional response
+✓ Encourages engagement
+
+${effectType === 'particles' ? `
+PARTICLE BURST EFFECT:
+- Product emerges from particle streams
+- Particles: geometric shapes, sparkles, orbs
+- Swirl, orbit, or burst outward
+- Colors: ${effectColors.join(', ')}
+- Creates sense of energy, innovation
+
+SEQUENCE:
+[0-1s] Particle gathering
+[1-2s] Product materializes
+[2-4s] Particles orbit product
+[4-5s] Particles disperse
+` : ''}
+
+${effectType === 'explosion' ? `
+COLOR EXPLOSION EFFECT:
+- Product revealed through explosive burst
+- Paint splash/powder explosion aesthetic
+- High-energy, celebratory
+- Vibrant, saturated colors: ${effectColors.join(', ')}
+
+SEQUENCE:
+[0-0.5s] Build-up tension
+[0.5-1.5s] EXPLOSION - colors burst
+[1.5-3s] Product emerges clean
+[3-4s] Colors settle
+[4-5s] Clean product + text
+` : ''}
+
+${effectType === 'glow' ? `
+GLOW & LIGHT EFFECT:
+- Product illuminated by dramatic lighting
+- Glowing edges, light trails, energy auras
+- Premium, almost magical quality
+- Colors: ${effectColors.join(', ')}
+
+SEQUENCE:
+[0-1s] Product in shadow
+[1-2s] Light sources activate
+[2-4s] Pulsing glow effect
+[4-5s] Full reveal
+` : ''}
+
+${effectType === 'transition' ? `
+SMOOTH TRANSITION EFFECT:
+- Product morphs, unfolds, assembles
+- Sophisticated, high-end aesthetic
+- Progressive reveal building anticipation
+
+SEQUENCE:
+[0-1s] Initial state
+[1-3s] Transformation
+[3-4s] Final product revealed
+[4-5s] Hold + text
+` : ''}
+
+TEXT OVERLAYS:
+- Headline: "${headline}"
+  • Appears at 2-3s
+  • Bold, large, high-contrast
+  • May have glow matching VFX
+  
+- Subtext: "${subtext}"
+  • Appears 0.5s after headline
+  • Smaller, complementary
+  • Subtle effects
+
+PLATFORM: ${platform}
+${platform.includes('instagram') || platform.includes('tiktok') ? '• First frame is thumbnail - make it striking' : ''}
+${platform.includes('instagram') || platform.includes('tiktok') ? '• Ultra-fast hook (0-0.5s)' : ''}
+${platform.includes('youtube') ? '• First 5 seconds before skip' : ''}
+
+Generate a complete VFX ad video specification with detailed animation sequences.`;
+
+    const response = await base44.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: {
+        type: "object",
+        properties: {
+          vfx_ad_video: {
+            type: "object",
+            properties: {
+              product_name: { type: "string" },
+              effect_type: { type: "string" },
+              vfx_sequence: {
+                type: "object",
+                properties: {
+                  pre_effect: {
+                    type: "object",
+                    properties: {
+                      duration: { type: "string" },
+                      visual_state: { type: "string" },
+                      camera: { type: "string" },
+                      music_cue: { type: "string" }
+                    }
+                  },
+                  effect_peak: {
+                    type: "object",
+                    properties: {
+                      duration: { type: "string" },
+                      visual_description: { type: "string" },
+                      particle_count: { type: "number" },
+                      color_palette: { type: "array", items: { type: "string" } },
+                      motion_description: { type: "string" }
+                    }
+                  },
+                  product_reveal: {
+                    type: "object",
+                    properties: {
+                      duration: { type: "string" },
+                      visual_state: { type: "string" },
+                      effects_present: { type: "string" }
+                    }
+                  },
+                  message_delivery: {
+                    type: "object",
+                    properties: {
+                      duration: { type: "string" },
+                      headline_animation: {
+                        type: "object",
+                        properties: {
+                          text: { type: "string" },
+                          entry_effect: { type: "string" },
+                          position: { type: "string" }
+                        }
+                      },
+                      subtext_animation: {
+                        type: "object",
+                        properties: {
+                          text: { type: "string" },
+                          entry_effect: { type: "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              color_grading: {
+                type: "object",
+                properties: {
+                  overall_mood: { type: "string" },
+                  primary_colors: { type: "array", items: { type: "string" } },
+                  saturation: { type: "string" }
+                }
+              },
+              audio_direction: {
+                type: "object",
+                properties: {
+                  music_style: { type: "string" },
+                  sync_points: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        timestamp: { type: "string" },
+                        element: { type: "string" },
+                        sound: { type: "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    return Response.json(response);
+  } catch (error) {
+    console.error('Failed to generate VFX ad video:', error);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
