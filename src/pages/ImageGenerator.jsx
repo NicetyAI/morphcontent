@@ -289,19 +289,19 @@ export default function ImageGenerator() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowTemplates(!showTemplates)}
-                  className="p-2 glass border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                  title="My Templates"
+                  className="flex items-center gap-2 px-3 py-2 glass border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   <FolderOpen className="w-4 h-4 text-gray-600" />
+                  <span className="text-xs font-semibold text-gray-700">Templates</span>
                 </button>
                 <button
                   onClick={() => setShowSaveDialog(true)}
-                  className="p-2 bg-indigo-100 border border-indigo-200 rounded-lg hover:bg-indigo-200 transition-colors"
-                  title="Save as Template"
+                  className="flex items-center gap-2 px-3 py-2 bg-indigo-100 border border-indigo-200 rounded-lg hover:bg-indigo-200 transition-colors"
                 >
                   <Save className="w-4 h-4 text-indigo-700" />
+                  <span className="text-xs font-semibold text-indigo-700">Save as Template</span>
                 </button>
-                <div className="px-3 py-1 bg-indigo-100 border border-indigo-200 rounded-full text-[10px] text-indigo-700 font-bold tracking-wider uppercase">
+                <div className="px-3 py-1 bg-indigo-100 border border-indigo-200 rounded-full text-xs text-indigo-700 font-bold tracking-wider uppercase">
                   Pro
                 </div>
               </div>
