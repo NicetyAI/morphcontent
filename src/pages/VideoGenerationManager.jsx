@@ -9,6 +9,7 @@ import SceneTransitions from '@/components/video/SceneTransitions';
 import TextOverlays from '@/components/video/TextOverlays';
 import BrandPersonalitySelector from '@/components/video/BrandPersonalitySelector';
 import BrandKitManager from '@/components/video/BrandKitManager';
+import ScriptAnalysis from '@/components/video/ScriptAnalysis';
 import { BRAND_ARCHETYPES, getArchetypeRecommendations } from '@/components/video/BrandPersonalityConfig';
 
 const VIDEO_STYLES = [{
@@ -268,6 +269,9 @@ export default function VideoGenerationManager() {
   const [textOverlays, setTextOverlays] = useState([]);
   const [selectedArchetype, setSelectedArchetype] = useState('everyman');
   const [selectedBrandKit, setSelectedBrandKit] = useState(null);
+  const [generatedScript, setGeneratedScript] = useState(null);
+  const [scriptAnalysis, setScriptAnalysis] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const handleGenerateVideo = async () => {
     if (!contentType) return;
@@ -329,7 +333,30 @@ export default function VideoGenerationManager() {
       }
       
       console.log('Video generation result:', response);
-      alert('Video script generated! Check console for details.');
+      
+      // Store generated script for analysis
+      if (response.data?.video_script) {
+        setGeneratedScript(response.data.video_script);
+        
+        // Auto-analyze the script
+        setIsAnalyzing(true);
+        try {
+          const analysisResponse = await base44.functions.invoke('analyzeVideoScript', {
+            script: response.data.video_script,
+            industry: selectedIndustry,
+            platform: selectedPlatforms[0] || 'instagram_reels',
+            brandVoice: selectedBrandKit?.brand_voice || {},
+            contentType
+          });
+          setScriptAnalysis(analysisResponse.data);
+        } catch (analysisError) {
+          console.error('Script analysis failed:', analysisError);
+        } finally {
+          setIsAnalyzing(false);
+        }
+      }
+      
+      alert('Video script generated! Check the Script Analysis section below.');
     } catch (error) {
       console.error('Video generation failed:', error);
       alert('Failed to generate video: ' + error.message);
@@ -699,6 +726,24 @@ export default function VideoGenerationManager() {
                   </button>
                 </div>
               </motion.div>
+            )}
+
+            {/* Script Analysis */}
+            {(generatedScript || isAnalyzing) && (
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
+                  <TrendingUp size={18} className="text-pink-600" /> Script Analysis
+                </h3>
+
+                {isAnalyzing ? (
+                  <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center">
+                    <RefreshCw className="animate-spin w-8 h-8 text-pink-600 mx-auto mb-3" />
+                    <p className="text-sm text-slate-600">Analyzing script engagement potential...</p>
+                  </div>
+                ) : (
+                  <ScriptAnalysis analysis={scriptAnalysis} />
+                )}
+              </div>
             )}
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
