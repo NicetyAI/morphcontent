@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight, TrendingUp } from 'lucide-react';
+import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight, TrendingUp, Save, BookmarkPlus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import SEO from '@/components/SEO';
@@ -8,6 +8,8 @@ import BrandKitManager from '@/components/video/BrandKitManager';
 import ScriptAnalysis from '@/components/video/ScriptAnalysis';
 import ContentIdeasGenerator from '@/components/video/ContentIdeasGenerator';
 import VideoConceptGenerator from '@/components/video/VideoConceptGenerator';
+import SaveTemplateDialog from '@/components/video/SaveTemplateDialog';
+import TemplateSelector from '@/components/video/TemplateSelector';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -315,6 +317,8 @@ export default function VideoGenerator() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedIdea, setSelectedIdea] = useState(null);
   const [videoTopic, setVideoTopic] = useState('');
+  const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -457,6 +461,33 @@ export default function VideoGenerator() {
     // Scroll to form
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleSaveAsTemplate = () => {
+    const currentSettings = {
+      content_type: contentType,
+      industry: selectedIndustry,
+      platforms: selectedPlatforms,
+      archetype: selectedArchetype,
+      video_style: selectedStyle,
+      music_style: selectedMusic,
+      aspect_ratio: selectedRatio,
+      settings
+    };
+    setShowSaveTemplateDialog(true);
+  };
+
+  const handleApplyTemplate = (template) => {
+    setContentType(template.content_type);
+    setSelectedIndustry(template.industry);
+    setSelectedPlatforms(template.platforms || []);
+    setSelectedArchetype(template.archetype);
+    setSelectedStyle(template.video_style);
+    setSelectedMusic(template.music_style);
+    setSelectedRatio(template.aspect_ratio);
+    setSettings(template.settings || settings);
+    setShowTemplates(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   
   const currentIndustryConfig = INDUSTRY_CONFIGS[selectedIndustry];
   const currentArchetype = BRAND_ARCHETYPES[selectedArchetype];
@@ -481,11 +512,21 @@ export default function VideoGenerator() {
             </h1>
             <span className="px-2 py-0.5 bg-pink-100 text-pink-700 text-[10px] font-bold rounded uppercase tracking-wider">Beta</span>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
-              <Layers size={16} />
-              <span>Studio Sync Active</span>
-            </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowTemplates(!showTemplates)}
+              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold transition-all"
+            >
+              <FileText size={16} />
+              My Templates
+            </button>
+            <button
+              onClick={handleSaveAsTemplate}
+              className="flex items-center gap-2 px-4 py-2 bg-pink-100 hover:bg-pink-200 text-pink-700 rounded-xl text-sm font-bold transition-all"
+            >
+              <Save size={16} />
+              Save as Template
+            </button>
           </div>
         </header>
 
@@ -871,6 +912,25 @@ export default function VideoGenerator() {
 
           {/* Right Panel */}
           <section className="flex-1 bg-slate-50 overflow-y-auto p-8 flex flex-col gap-8 custom-scrollbar">
+            {/* Templates Section */}
+            {showTemplates && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
+                    <BookmarkPlus size={18} className="text-pink-600" />
+                    My Templates
+                  </h3>
+                  <button
+                    onClick={() => setShowTemplates(false)}
+                    className="text-slate-400 hover:text-slate-600"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <TemplateSelector onSelectTemplate={handleApplyTemplate} />
+              </div>
+            )}
+
             {/* Content Ideas Generator */}
             <ContentIdeasGenerator
               industry={selectedIndustry}
@@ -1085,6 +1145,21 @@ export default function VideoGenerator() {
             background: #cbd5e1;
           }
         `}</style>
+
+        <SaveTemplateDialog
+          isOpen={showSaveTemplateDialog}
+          onClose={() => setShowSaveTemplateDialog(false)}
+          currentSettings={{
+            content_type: contentType,
+            industry: selectedIndustry,
+            platforms: selectedPlatforms,
+            archetype: selectedArchetype,
+            video_style: selectedStyle,
+            music_style: selectedMusic,
+            aspect_ratio: selectedRatio,
+            settings
+          }}
+        />
       </div>
     </>
   );
