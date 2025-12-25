@@ -7,6 +7,7 @@ import { BRAND_ARCHETYPES } from '@/components/video/BrandPersonalityConfig';
 import BrandKitManager from '@/components/video/BrandKitManager';
 import ScriptAnalysis from '@/components/video/ScriptAnalysis';
 import ContentIdeasGenerator from '@/components/video/ContentIdeasGenerator';
+import VideoConceptGenerator from '@/components/video/VideoConceptGenerator';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -428,6 +429,34 @@ export default function VideoGenerator() {
     // Scroll to top of form
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleUseConcept = (conceptDetails) => {
+    setSettings({
+      ...settings,
+      characterDescription: conceptDetails.character_description,
+      locationBackground: conceptDetails.location_background,
+      numberOfScenes: conceptDetails.number_of_scenes
+    });
+    
+    // Map style recommendations
+    setSelectedStyle(conceptDetails.video_style || 'realistic');
+    setSelectedMusic(conceptDetails.music_style || 'upbeat_energetic');
+    
+    // Map pacing to speaking pace
+    const pacingMap = {
+      'slow': 'slow',
+      'moderate': 'moderate',
+      'fast': 'fast',
+      'energetic': 'fast'
+    };
+    setSettings(prev => ({
+      ...prev,
+      speakingPace: pacingMap[conceptDetails.pacing] || 'moderate'
+    }));
+    
+    // Scroll to form
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   
   const currentIndustryConfig = INDUSTRY_CONFIGS[selectedIndustry];
   const currentArchetype = BRAND_ARCHETYPES[selectedArchetype];
@@ -464,6 +493,13 @@ export default function VideoGenerator() {
           {/* Left Panel */}
           <aside className="w-[40%] border-r border-slate-200 bg-white overflow-y-auto custom-scrollbar flex flex-col">
             <div className="p-6 space-y-8">
+              {/* AI Concept Generator */}
+              <VideoConceptGenerator
+                industry={selectedIndustry}
+                contentType={contentType}
+                onUseConcept={handleUseConcept}
+              />
+
               {/* Selected Idea Preview */}
               {selectedIdea && (
                 <div className="bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-200 rounded-2xl p-4">
