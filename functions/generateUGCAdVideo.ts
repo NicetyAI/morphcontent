@@ -46,21 +46,132 @@ Duration: ${durationSeconds}s
 Brand Archetype: ${brandArchetype}
 
 ═══════════════════════════════════════════════════════
-BRAND PERSONALITY ADAPTATION
+BRAND PERSONALITY ADAPTATION FOR UGC
 ═══════════════════════════════════════════════════════
-${brandPersonality.archetypeData ? `
-Character Personality should reflect ${brandPersonality.archetypeData.name} archetype:
-- Delivery Style: ${brandPersonality.voiceoverTone}
-- Energy Level: ${brandPersonality.energy}
-- Visual Aesthetic: ${brandPersonality.visualStyle}
 
-${brandArchetype === 'everyman' ? 'Character should be highly relatable and down-to-earth' : ''}
-${brandArchetype === 'ruler' ? 'Character should be sophisticated and refined, curated authenticity' : ''}
-${brandArchetype === 'jester' ? 'Character should be playful, fun, and entertaining' : ''}
-${brandArchetype === 'innocent' ? 'Character should be warm, genuine, and sincere' : ''}
-${brandArchetype === 'sage' ? 'Character should be knowledgeable and trustworthy' : ''}
-${brandArchetype === 'magician' ? 'Character should be innovative and inspiring' : ''}
+Brand Archetype: ${brandArchetype}
+
+${brandArchetype === 'innocent' ? `
+INNOCENT UGC CHARACTER:
+- Personality: Genuine, pure-hearted, sincere
+- Setting: Clean, minimal, well-lit home space
+- Delivery: Honest and straightforward, no tricks
+- Authenticity Level: Very high, no sales tactics
+- Language: Simple, clear, positive
+- Energy: Calm, warm, reassuring
 ` : ''}
+
+${brandArchetype === 'sage' ? `
+SAGE UGC CHARACTER:
+- Personality: Knowledgeable expert, trustworthy
+- Setting: Organized workspace, books/resources visible
+- Delivery: Educational, clear explanations
+- Authenticity Level: High, backed by knowledge
+- Language: Informative, clear, helpful
+- Energy: Thoughtful, measured, confident
+` : ''}
+
+${brandArchetype === 'explorer' ? `
+EXPLORER UGC CHARACTER:
+- Personality: Adventurous, curious, open to new
+- Setting: Varied locations, outdoor elements
+- Delivery: Excited about discovery
+- Authenticity Level: High, genuine enthusiasm
+- Language: Adventurous, discovery-focused
+- Energy: Dynamic, enthusiastic, free-spirited
+` : ''}
+
+${brandArchetype === 'magician' ? `
+MAGICIAN UGC CHARACTER:
+- Personality: Innovative, visionary, inspiring
+- Setting: Modern, tech-forward environment
+- Delivery: Shows transformation dramatically
+- Authenticity Level: Medium-high, polished but real
+- Language: Transformative, possibility-focused
+- Energy: Inspiring, confident, visionary
+` : ''}
+
+${brandArchetype === 'hero' ? `
+HERO UGC CHARACTER:
+- Personality: Determined, accomplished, motivating
+- Setting: Active environment showing achievement
+- Delivery: Confident, goal-oriented
+- Authenticity Level: High, proven results
+- Language: Achievement-focused, motivational
+- Energy: Strong, determined, inspiring
+` : ''}
+
+${brandArchetype === 'jester' ? `
+JESTER UGC CHARACTER:
+- Personality: Fun, playful, entertaining
+- Setting: Casual, fun environment
+- Delivery: Humorous, self-aware, entertaining
+- Authenticity Level: High but playful
+- Language: Funny, clever, relatable
+- Energy: High, playful, comedic timing
+` : ''}
+
+${brandArchetype === 'ruler' ? `
+RULER UGC CHARACTER:
+- Personality: Sophisticated, refined, discerning
+- Setting: Upscale, minimalist, premium space
+- Delivery: Polished, authoritative, curated
+- Authenticity Level: Medium (curated authenticity)
+- Language: Premium, exclusive, quality-focused
+- Energy: Calm, commanding, sophisticated
+` : ''}
+
+${brandArchetype === 'lover' ? `
+LOVER UGC CHARACTER:
+- Personality: Passionate, appreciative, sensory
+- Setting: Beautiful, sensual environment
+- Delivery: Emotional, experiential, personal
+- Authenticity Level: High, emotionally genuine
+- Language: Sensory, emotional, beautiful
+- Energy: Warm, passionate, intimate
+` : ''}
+
+${brandArchetype === 'caregiver' ? `
+CAREGIVER UGC CHARACTER:
+- Personality: Caring, supportive, nurturing
+- Setting: Comfortable, warm home environment
+- Delivery: Empathetic, helpful, supportive
+- Authenticity Level: Very high, genuinely caring
+- Language: Supportive, caring, helpful
+- Energy: Gentle, warm, reassuring
+` : ''}
+
+${brandArchetype === 'everyman' ? `
+EVERYMAN UGC CHARACTER:
+- Personality: Relatable, down-to-earth, honest
+- Setting: Normal home, everyday environment
+- Delivery: Natural, conversational, real
+- Authenticity Level: Maximum, highly relatable
+- Language: Casual, everyday, relatable
+- Energy: Comfortable, friendly, authentic
+` : ''}
+
+${brandArchetype === 'creator' ? `
+CREATOR UGC CHARACTER:
+- Personality: Artistic, expressive, unique
+- Setting: Creative space, artistic elements
+- Delivery: Passionate about craft/creation
+- Authenticity Level: High, genuine creativity
+- Language: Creative, imaginative, expressive
+- Energy: Inspired, passionate, artistic
+` : ''}
+
+${brandArchetype === 'outlaw' ? `
+OUTLAW UGC CHARACTER:
+- Personality: Rebellious, bold, unfiltered
+- Setting: Edgy, unconventional space
+- Delivery: Direct, no-BS, provocative
+- Authenticity Level: Maximum, brutally honest
+- Language: Bold, disruptive, real
+- Energy: Intense, rebellious, unapologetic
+` : ''}
+
+Apply this archetype personality to character, setting, and delivery style.
 
 ═══════════════════════════════════════════════════════
 UGC AUTHENTICITY PRINCIPLES

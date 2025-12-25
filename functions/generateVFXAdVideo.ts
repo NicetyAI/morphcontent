@@ -47,20 +47,130 @@ Brand Archetype: ${brandArchetype}
 ═══════════════════════════════════════════════════════
 BRAND PERSONALITY VFX ADAPTATION
 ═══════════════════════════════════════════════════════
-${brandPersonality.archetypeData ? `
-VFX Style for ${brandPersonality.archetypeData.name}:
-- Visual Aesthetic: ${brandPersonality.visualStyle}
-- VFX Intensity: ${brandPersonality.archetypeData.visualStyle.vfxIntensity}
-- Color Palette: ${brandPersonality.colorPalette?.slice(0, 4).join(', ')}
-- Effect Mood: ${brandPersonality.archetypeData.visualStyle.mood}
 
-${brandArchetype === 'magician' ? 'VFX should be transformative, premium, high-end with magical flourishes' : ''}
-${brandArchetype === 'jester' ? 'VFX should be playful, unexpected, high-energy with comedic timing' : ''}
-${brandArchetype === 'ruler' ? 'VFX should be elegant, sophisticated, subtle premium effects' : ''}
-${brandArchetype === 'hero' ? 'VFX should be bold, powerful, dynamic with high impact' : ''}
-${brandArchetype === 'innocent' ? 'VFX should be gentle, pure, minimal with soft effects' : ''}
-${brandArchetype === 'outlaw' ? 'VFX should be aggressive, edgy, intense with gritty effects' : ''}
+Brand Archetype: ${brandArchetype}
+
+${brandArchetype === 'innocent' ? `
+INNOCENT VFX STYLE:
+- VFX Intensity: Minimal, subtle
+- Effect Type: Soft glows, gentle particles, light sparkles
+- Color Palette: Whites, pastels, soft blues
+- Motion: Gentle, flowing, peaceful
+- Complexity: Simple, clean
+- Feeling: Pure, simple, trustworthy
 ` : ''}
+
+${brandArchetype === 'sage' ? `
+SAGE VFX STYLE:
+- VFX Intensity: Educational, informative
+- Effect Type: Data visualization, diagrams, knowledge networks
+- Color Palette: Navy blues, grays, white
+- Motion: Structured, logical, clear
+- Complexity: Organized, meaningful
+- Feeling: Intelligent, clear, trustworthy
+` : ''}
+
+${brandArchetype === 'explorer' ? `
+EXPLORER VFX STYLE:
+- VFX Intensity: Dynamic, adventurous
+- Effect Type: Travel effects, map animations, discovery reveals
+- Color Palette: Earth tones, sky blues, greens
+- Motion: Wide, expansive, revealing
+- Complexity: Varied, exciting
+- Feeling: Adventure, freedom, discovery
+` : ''}
+
+${brandArchetype === 'magician' ? `
+MAGICIAN VFX STYLE:
+- VFX Intensity: High-end, transformative
+- Effect Type: Premium transformations, particle magic, morphing
+- Color Palette: Black, white, metallics, electric blue
+- Motion: Dramatic, transformative, fluid
+- Complexity: Sophisticated, premium
+- Feeling: Innovation, wonder, possibility
+` : ''}
+
+${brandArchetype === 'hero' ? `
+HERO VFX STYLE:
+- VFX Intensity: Powerful, high-impact
+- Effect Type: Dynamic impacts, power bursts, energy waves
+- Color Palette: Strong reds, blacks, metallics
+- Motion: Bold, powerful, climactic
+- Complexity: High energy, intense
+- Feeling: Strength, triumph, achievement
+` : ''}
+
+${brandArchetype === 'jester' ? `
+JESTER VFX STYLE:
+- VFX Intensity: Playful, exaggerated
+- Effect Type: Cartoon-style, unexpected, comedic effects
+- Color Palette: Bright primaries, neons, high contrast
+- Motion: Bouncy, unexpected, fun
+- Complexity: Varied, entertaining
+- Feeling: Fun, humorous, memorable
+` : ''}
+
+${brandArchetype === 'ruler' ? `
+RULER VFX STYLE:
+- VFX Intensity: Subtle, premium, refined
+- Effect Type: Elegant glows, sophisticated particle work, luxury reveals
+- Color Palette: Deep blacks, golds, rich colors
+- Motion: Slow, deliberate, commanding
+- Complexity: Tasteful, exclusive
+- Feeling: Luxury, prestige, power
+` : ''}
+
+${brandArchetype === 'lover' ? `
+LOVER VFX STYLE:
+- VFX Intensity: Romantic, sensual
+- Effect Type: Soft glows, romantic particles, flowing effects
+- Color Palette: Deep reds, warm golds, soft pinks
+- Motion: Smooth, intimate, flowing
+- Complexity: Beautiful, emotional
+- Feeling: Passion, beauty, connection
+` : ''}
+
+${brandArchetype === 'caregiver' ? `
+CAREGIVER VFX STYLE:
+- VFX Intensity: Gentle, comforting
+- Effect Type: Warm glows, soft effects, protective auras
+- Color Palette: Soft blues, gentle greens, warm neutrals
+- Motion: Gentle, nurturing, calm
+- Complexity: Simple, supportive
+- Feeling: Comfort, safety, care
+` : ''}
+
+${brandArchetype === 'everyman' ? `
+EVERYMAN VFX STYLE:
+- VFX Intensity: Practical, minimal
+- Effect Type: Straightforward effects, practical demonstrations
+- Color Palette: Natural, approachable colors
+- Motion: Natural, relatable
+- Complexity: Simple, effective
+- Feeling: Authentic, relatable, honest
+` : ''}
+
+${brandArchetype === 'creator' ? `
+CREATOR VFX STYLE:
+- VFX Intensity: Artistic, expressive
+- Effect Type: Creative flourishes, artistic effects, unique visuals
+- Color Palette: Vibrant, inspiring colors
+- Motion: Creative, varied, expressive
+- Complexity: Artistic, imaginative
+- Feeling: Creativity, inspiration, expression
+` : ''}
+
+${brandArchetype === 'outlaw' ? `
+OUTLAW VFX STYLE:
+- VFX Intensity: Aggressive, intense
+- Effect Type: Glitch effects, explosions, gritty textures, disruption
+- Color Palette: Dark blacks, intense reds, bold oranges
+- Motion: Aggressive, fast, jarring
+- Complexity: Raw, intense, edgy
+- Feeling: Rebellion, disruption, boldness
+` : ''}
+
+Apply this VFX personality to ALL visual effects in the video.
 
 ═══════════════════════════════════════════════════════
 VFX AD PRINCIPLES
