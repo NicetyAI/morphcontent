@@ -1,10 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Sparkles, Upload, Smartphone, Layout, ChevronDown, ChevronUp, Download, RefreshCcw, Check, Image as ImageIcon, Monitor, CheckCircle2, Star, Info, Maximize2, Zap, Layers, Briefcase, Camera } from 'lucide-react';
+import { Sparkles, Upload, Smartphone, Layout, ChevronDown, ChevronUp, Download, RefreshCcw, Check, Image as ImageIcon, Monitor, CheckCircle2, Star, Info, Maximize2, Zap, Layers, Briefcase, Camera, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import SEO from '@/components/SEO';
 import ImageEditingPanel from '@/components/image/ImageEditingPanel';
 import BrandKitGenerator from '@/components/image/BrandKitGenerator';
 import ImageContentIdeas from '@/components/image/ImageContentIdeas';
+import { base44 } from '@/api/base44Client';
 import toast from 'react-hot-toast';
 
 const INDUSTRY_OPTIONS = [
@@ -41,6 +42,7 @@ export default function ImageGenerator() {
   const [description, setDescription] = useState('Limited time only. Shop now & save!');
   const [ctaType, setCtaType] = useState('shop_now');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isEnhancingPrompt, setIsEnhancingPrompt] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [variations, setVariations] = useState([
     {
@@ -80,6 +82,32 @@ export default function ImageGenerator() {
     () => variations.find(v => v.id === selectedVarId) || variations[0],
     [variations, selectedVarId]
   );
+
+  const handleEnhancePrompt = async () => {
+    if (!description) {
+      toast.error('Please enter a description first');
+      return;
+    }
+
+    setIsEnhancingPrompt(true);
+    try {
+      const response = await base44.functions.invoke('enhanceImagePrompt', {
+        basePrompt: description,
+        industry,
+        platforms,
+        creativeType
+      });
+
+      if (response.data?.success) {
+        setDescription(response.data.enhanced_prompt);
+        toast.success('Prompt enhanced with AI!');
+      }
+    } catch (error) {
+      toast.error('Failed to enhance prompt');
+    } finally {
+      setIsEnhancingPrompt(false);
+    }
+  };
 
   const handleGenerate = () => {
     setIsGenerating(true);
@@ -202,12 +230,31 @@ export default function ImageGenerator() {
                   <span className="text-[11px] text-gray-600 font-semibold block mb-1.5 ml-1">
                     Description
                   </span>
-                  <textarea
-                    value={description}
-                    onChange={e => setDescription(e.target.value)}
-                    rows={2}
-                    className="w-full glass border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none"
-                  />
+                  <div className="relative">
+                    <textarea
+                      value={description}
+                      onChange={e => setDescription(e.target.value)}
+                      rows={2}
+                      className="w-full glass border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none"
+                    />
+                    <button
+                      onClick={handleEnhancePrompt}
+                      disabled={isEnhancingPrompt || !description}
+                      className="absolute bottom-2 right-2 px-3 py-1.5 bg-purple-100 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                    >
+                      {isEnhancingPrompt ? (
+                        <>
+                          <RefreshCw className="w-3 h-3 animate-spin" />
+                          Enhancing...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-3 h-3" />
+                          Enhance AI
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <span className="text-[11px] text-gray-600 font-semibold block mb-1.5 ml-1">
