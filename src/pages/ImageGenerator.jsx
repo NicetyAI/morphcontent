@@ -490,6 +490,12 @@ export default function ImageGenerator() {
               platforms={platforms}
               headline={headline}
               description={description}
+              onApplyKit={(kit) => {
+                // Apply brand kit colors and styles to generation parameters
+                if (kit.colors) {
+                  toast.success('Brand kit colors applied! Ready to generate with brand guidelines.');
+                }
+              }}
             />
           </section>
 

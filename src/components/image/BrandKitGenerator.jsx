@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
-import { Sparkles, Palette, Type, MessageSquare, Eye, Save, Trash2, Star, RefreshCw } from 'lucide-react';
+import { Sparkles, Palette, Type, MessageSquare, Eye, Save, Trash2, Star, RefreshCw, Share2, CheckCircle, Copy } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
-export default function BrandKitGenerator({ industry, platforms, headline, description }) {
+export default function BrandKitGenerator({ industry, platforms, headline, description, onApplyKit }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedKit, setGeneratedKit] = useState(null);
   const [kitName, setKitName] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [campaignName, setCampaignName] = useState('');
   const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [sharingKit, setSharingKit] = useState(null);
+  const [shareUrl, setShareUrl] = useState('');
   const queryClient = useQueryClient();
 
   const { data: savedKits = [] } = useQuery({
@@ -94,14 +98,19 @@ export default function BrandKitGenerator({ industry, platforms, headline, descr
       return;
     }
 
+    const shareId = Math.random().toString(36).substring(2, 15);
+    
     saveKitMutation.mutate({
       name: kitName,
+      client_name: clientName,
+      campaign_name: campaignName,
       industry,
       platforms,
       color_palette: generatedKit.color_palette,
       typography: generatedKit.typography,
       brand_voice: generatedKit.brand_voice,
       visual_style: generatedKit.visual_style,
+      share_id: shareId,
       is_default: false
     });
   };
@@ -114,6 +123,29 @@ export default function BrandKitGenerator({ industry, platforms, headline, descr
       visual_style: kit.visual_style
     });
     toast.success(`Loaded "${kit.name}"`);
+  };
+
+  const handleApplyKit = (kit) => {
+    if (onApplyKit) {
+      onApplyKit({
+        colors: kit.color_palette,
+        typography: kit.typography,
+        voice: kit.brand_voice,
+        visual: kit.visual_style
+      });
+      toast.success(`Applied "${kit.name}" to generation parameters`);
+    }
+  };
+
+  const handleShare = (kit) => {
+    const url = `${window.location.origin}/shared-brand-kit/${kit.share_id}`;
+    setShareUrl(url);
+    setSharingKit(kit);
+  };
+
+  const copyShareLink = () => {
+    navigator.clipboard.writeText(shareUrl);
+    toast.success('Share link copied to clipboard!');
   };
 
   return (
@@ -278,7 +310,21 @@ export default function BrandKitGenerator({ industry, platforms, headline, descr
                 type="text"
                 value={kitName}
                 onChange={(e) => setKitName(e.target.value)}
-                placeholder="Enter brand kit name..."
+                placeholder="Brand kit name *"
+                className="w-full glass border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              />
+              <input
+                type="text"
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                placeholder="Client/Company name (optional)"
+                className="w-full glass border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              />
+              <input
+                type="text"
+                value={campaignName}
+                onChange={(e) => setCampaignName(e.target.value)}
+                placeholder="Campaign/Project name (optional)"
                 className="w-full glass border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               />
               <div className="flex gap-2">
@@ -290,7 +336,12 @@ export default function BrandKitGenerator({ industry, platforms, headline, descr
                   Save
                 </button>
                 <button
-                  onClick={() => setShowSaveDialog(false)}
+                  onClick={() => {
+                    setShowSaveDialog(false);
+                    setKitName('');
+                    setClientName('');
+                    setCampaignName('');
+                  }}
                   className="flex-1 py-2 glass border border-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors"
                 >
                   Cancel
@@ -307,64 +358,130 @@ export default function BrandKitGenerator({ industry, platforms, headline, descr
           <h4 className="text-xs font-bold text-gray-700 uppercase tracking-tight">
             Saved Brand Kits ({savedKits.length})
           </h4>
-          <div className="space-y-2">
+          <div className="space-y-2 max-h-96 overflow-y-auto">
             {savedKits.map((kit) => (
               <div
                 key={kit.id}
-                className="glass border border-gray-200 rounded-lg p-3 flex items-center gap-3 hover:border-indigo-300 transition-all group"
+                className="glass border border-gray-200 rounded-lg p-3 hover:border-indigo-300 transition-all"
               >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold text-gray-900 truncate">{kit.name}</p>
-                    {kit.is_default && (
-                      <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded text-[9px] font-bold">
-                        DEFAULT
-                      </span>
+                <div className="flex items-start gap-3 mb-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-bold text-gray-900 truncate">{kit.name}</p>
+                      {kit.is_default && (
+                        <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded text-[9px] font-bold">
+                          DEFAULT
+                        </span>
+                      )}
+                    </div>
+                    {kit.client_name && (
+                      <p className="text-xs text-gray-600">Client: {kit.client_name}</p>
                     )}
+                    {kit.campaign_name && (
+                      <p className="text-xs text-gray-500">Campaign: {kit.campaign_name}</p>
+                    )}
+                    <p className="text-xs text-gray-500 capitalize mt-0.5">{kit.industry}</p>
+                    <div className="flex gap-1 mt-1">
+                      {Object.entries(kit.color_palette).slice(0, 5).map(([key, value], i) => {
+                        if (key === 'rationale') return null;
+                        return (
+                          <div
+                            key={i}
+                            className="w-4 h-4 rounded border border-gray-200"
+                            style={{ backgroundColor: value }}
+                          />
+                        );
+                      })}
+                    </div>
                   </div>
-                  <p className="text-xs text-gray-500 capitalize">{kit.industry}</p>
-                  <div className="flex gap-1 mt-1">
-                    {Object.entries(kit.color_palette).slice(0, 5).map(([key, value], i) => {
-                      if (key === 'rationale') return null;
-                      return (
-                        <div
-                          key={i}
-                          className="w-4 h-4 rounded border border-gray-200"
-                          style={{ backgroundColor: value }}
-                        />
-                      );
-                    })}
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => setDefaultMutation.mutate(kit.id)}
+                      className={`p-1.5 rounded transition-colors ${
+                        kit.is_default
+                          ? 'text-amber-500 bg-amber-50'
+                          : 'hover:bg-amber-50 text-gray-400'
+                      }`}
+                      title="Set as default"
+                    >
+                      <Star className={`w-4 h-4 ${kit.is_default ? 'fill-current' : ''}`} />
+                    </button>
+                    <button
+                      onClick={() => deleteKitMutation.mutate(kit.id)}
+                      className="p-1.5 hover:bg-red-100 rounded text-red-600 transition-colors"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-2">
                   <button
                     onClick={() => loadKit(kit)}
-                    className="p-1.5 hover:bg-indigo-100 rounded text-indigo-600 transition-colors"
-                    title="Load kit"
+                    className="flex-1 py-1.5 glass border border-gray-300 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-1"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye className="w-3 h-3" />
+                    View
                   </button>
                   <button
-                    onClick={() => setDefaultMutation.mutate(kit.id)}
-                    className={`p-1.5 rounded transition-colors ${
-                      kit.is_default
-                        ? 'text-amber-500 bg-amber-50'
-                        : 'hover:bg-amber-50 text-gray-400'
-                    }`}
-                    title="Set as default"
+                    onClick={() => handleApplyKit(kit)}
+                    className="flex-1 py-1.5 bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-200 transition-colors flex items-center justify-center gap-1"
                   >
-                    <Star className={`w-4 h-4 ${kit.is_default ? 'fill-current' : ''}`} />
+                    <CheckCircle className="w-3 h-3" />
+                    Apply
                   </button>
                   <button
-                    onClick={() => deleteKitMutation.mutate(kit.id)}
-                    className="p-1.5 hover:bg-red-100 rounded text-red-600 transition-colors"
-                    title="Delete"
+                    onClick={() => handleShare(kit)}
+                    className="flex-1 py-1.5 glass border border-gray-300 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-1"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Share2 className="w-3 h-3" />
+                    Share
                   </button>
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Share Dialog */}
+      {sharingKit && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="glass-strong border border-gray-200 rounded-2xl p-6 max-w-md w-full shadow-2xl">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Share Brand Kit</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Share "{sharingKit.name}" with your team members
+            </p>
+            <div className="glass border border-gray-300 rounded-lg p-3 mb-4">
+              <p className="text-xs text-gray-500 mb-2">Shareable Link:</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={shareUrl}
+                  readOnly
+                  className="flex-1 glass border border-gray-300 rounded-lg px-3 py-2 text-xs font-mono"
+                />
+                <button
+                  onClick={copyShareLink}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2"
+                >
+                  <Copy className="w-3 h-3" />
+                  Copy
+                </button>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+              Anyone with this link can view and import this brand kit.
+            </p>
+            <button
+              onClick={() => {
+                setSharingKit(null);
+                setShareUrl('');
+              }}
+              className="w-full py-2 glass border border-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors"
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
