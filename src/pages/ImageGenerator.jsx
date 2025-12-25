@@ -6,6 +6,7 @@ import ImageEditingPanel from '@/components/image/ImageEditingPanel';
 import BrandKitGenerator from '@/components/image/BrandKitGenerator';
 import ImageContentIdeas from '@/components/image/ImageContentIdeas';
 import StyleTransferPanel from '@/components/image/StyleTransferPanel';
+import AdCopyAssistant from '@/components/image/AdCopyAssistant';
 import { base44 } from '@/api/base44Client';
 import toast from 'react-hot-toast';
 
