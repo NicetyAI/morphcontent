@@ -497,13 +497,28 @@ Deno.serve(async (req) => {
       includeEmojis,
       includeQuestion,
       ctaType,
-      characterLimit
+      characterLimit,
+      articleToSummarize
     } = await req.json();
 
     const industryVoice = INDUSTRY_VOICES[industry] || INDUSTRY_VOICES.automation_ai;
     const platformGuide = PLATFORM_GUIDES[platform] || PLATFORM_GUIDES.linkedin;
     const contentTypeGuide = CONTENT_TYPE_GUIDES[contentType] || CONTENT_TYPE_GUIDES.post;
     const voiceParams = VOICE_MATRIX[industry] || VOICE_MATRIX.automation_ai;
+
+    // Summarize article if provided
+    let articleSummary = '';
+    if (articleToSummarize && articleToSummarize.trim()) {
+      const summaryResponse = await anthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 1024,
+        messages: [{
+          role: 'user',
+          content: `Summarize this article in 3-5 key points that can be used for social media content:\n\n${articleToSummarize}`
+        }]
+      });
+      articleSummary = summaryResponse.content[0].text;
+    }
 
     const prompt = `You are the Social Media Manager Agent for Morph Content Studio. You create social media content that industry insiders would write - content that demonstrates deep expertise, authentic voice, and platform mastery.
 
@@ -520,6 +535,7 @@ Include Hashtags: ${includeHashtags}
 Include Emojis: ${includeEmojis}
 End with Question: ${includeQuestion}
 CTA Type: ${ctaType}
+${articleSummary ? `\nARTICLE SUMMARY:\n${articleSummary}\n` : ''}
 
 ═══════════════════════════════════════════════════════
 VOICE MATRIX PARAMETERS
@@ -639,6 +655,15 @@ QUALITY STANDARDS:
 ✓ Define text treatment: font style, size hierarchy, positioning
 ✓ Detail composition: rule of thirds, centered, asymmetric, etc.
 
+═══════════════════════════════════════════════════════
+ADDITIONAL FEATURES
+═══════════════════════════════════════════════════════
+
+1. HEADLINE VARIATIONS: Generate 4-5 alternative headlines for each variation
+2. LINKING OPPORTUNITIES: Suggest 2-3 relevant links for each variation:
+   - Internal links (to business resources, services, or content)
+   - External authoritative links (industry reports, studies, news)
+
 Return ONLY valid JSON with this exact structure:
 {
   "variations": [
@@ -649,7 +674,12 @@ Return ONLY valid JSON with this exact structure:
       "content": "Full post with natural rhythm and strategic whitespace",
       "hashtags": ["relevant", "tags"] or null if not requested,
       "visualBrief": "HIGHLY DETAILED image generation prompt following requirements above",
-      "characterCount": 0
+      "characterCount": 0,
+      "headlineVariations": ["headline 1", "headline 2", "headline 3", "headline 4"],
+      "linkingSuggestions": {
+        "internal": ["Description of internal link 1", "Description of internal link 2"],
+        "external": ["Topic for external link 1 (e.g., 'Latest industry report on AI automation')", "Topic for external link 2"]
+      }
     },
     {
       "id": 2,
@@ -658,7 +688,12 @@ Return ONLY valid JSON with this exact structure:
       "content": "...",
       "hashtags": [...] or null,
       "visualBrief": "...",
-      "characterCount": 0
+      "characterCount": 0,
+      "headlineVariations": ["...", "...", "...", "..."],
+      "linkingSuggestions": {
+        "internal": ["...", "..."],
+        "external": ["...", "..."]
+      }
     },
     {
       "id": 3,
@@ -667,7 +702,12 @@ Return ONLY valid JSON with this exact structure:
       "content": "...",
       "hashtags": [...] or null,
       "visualBrief": "...",
-      "characterCount": 0
+      "characterCount": 0,
+      "headlineVariations": ["...", "...", "...", "..."],
+      "linkingSuggestions": {
+        "internal": ["...", "..."],
+        "external": ["...", "..."]
+      }
     }
   ]
 }

@@ -95,6 +95,8 @@ export default function SocialMediaManager() {
   const [pollingImageStatus, setPollingImageStatus] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [country, setCountry] = useState('us');
+  const [articleToSummarize, setArticleToSummarize] = useState('');
+  const [showArticleInput, setShowArticleInput] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -145,7 +147,8 @@ export default function SocialMediaManager() {
         includeEmojis,
         includeQuestion,
         ctaType,
-        characterLimit: currentLimit
+        characterLimit: currentLimit,
+        articleToSummarize
       });
 
       setVariations(result.variations);
@@ -396,14 +399,28 @@ export default function SocialMediaManager() {
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Topic or Brief</label>
-                <button
-                  type="button"
-                  onClick={() => setShowTrending(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-bold rounded-lg hover:shadow-lg transition-all"
-                >
-                  <Sparkles className="w-3 h-3" />
-                  Trending Topics
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowArticleInput(!showArticleInput)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                      showArticleInput 
+                        ? 'bg-blue-600 text-white' 
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <FileText className="w-3 h-3" />
+                    {showArticleInput ? 'Hide Article' : 'Summarize Article'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowTrending(true)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-bold rounded-lg hover:shadow-lg transition-all"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Trending Topics
+                  </button>
+                </div>
               </div>
               <textarea
                 value={topic}
@@ -411,6 +428,20 @@ export default function SocialMediaManager() {
                 placeholder="e.g., 'The benefits of automating client intake for boutique law firms'..."
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500/20 min-h-[100px]"
               />
+
+              {showArticleInput && (
+                <div className="mt-3">
+                  <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">
+                    Article to Summarize (Optional)
+                  </label>
+                  <textarea
+                    value={articleToSummarize}
+                    onChange={e => setArticleToSummarize(e.target.value)}
+                    placeholder="Paste a long article or URL here. AI will summarize key points to help generate better social content..."
+                    className="w-full bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 min-h-[120px]"
+                  />
+                </div>
+              )}
             </div>
 
             <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 block">Campaign Goal</label>
@@ -675,10 +706,75 @@ export default function SocialMediaManager() {
                           <p className="text-sm text-purple-900/70">{variations[selectedVariation].visualBrief}</p>
                         </div>
                       </div>
-                    </div>
-                  )}
+                      </div>
+                      )}
 
-                  {/* Image Generation Section */}
+                      {/* Headline Variations Section */}
+                      {variations[selectedVariation]?.headlineVariations && (
+                      <div className="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border-2 border-blue-100">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Sparkles className="w-5 h-5 text-blue-600" />
+                        <h4 className="font-bold text-gray-900">Alternative Headlines</h4>
+                      </div>
+                      <div className="space-y-2">
+                        {variations[selectedVariation].headlineVariations.map((headline, idx) => (
+                          <div 
+                            key={idx}
+                            className="bg-white/80 rounded-lg p-3 border border-blue-200 hover:border-blue-400 transition-colors cursor-pointer"
+                            onClick={() => {
+                              navigator.clipboard.writeText(headline);
+                            }}
+                          >
+                            <p className="text-sm text-gray-800 font-medium">{headline}</p>
+                          </div>
+                        ))}
+                      </div>
+                      </div>
+                      )}
+
+                      {/* Linking Suggestions Section */}
+                      {variations[selectedVariation]?.linkingSuggestions && (
+                      <div className="mt-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-100">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Globe className="w-5 h-5 text-green-600" />
+                        <h4 className="font-bold text-gray-900">Suggested Links</h4>
+                      </div>
+
+                      <div className="space-y-4">
+                        {variations[selectedVariation].linkingSuggestions.internal?.length > 0 && (
+                          <div>
+                            <p className="text-xs font-semibold text-green-700 uppercase tracking-wider mb-2">
+                              Internal Links (Your Business)
+                            </p>
+                            <div className="space-y-2">
+                              {variations[selectedVariation].linkingSuggestions.internal.map((link, idx) => (
+                                <div key={idx} className="bg-white/80 rounded-lg p-3 border border-green-200">
+                                  <p className="text-sm text-gray-700">• {link}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {variations[selectedVariation].linkingSuggestions.external?.length > 0 && (
+                          <div>
+                            <p className="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-2">
+                              External Authority Links
+                            </p>
+                            <div className="space-y-2">
+                              {variations[selectedVariation].linkingSuggestions.external.map((link, idx) => (
+                                <div key={idx} className="bg-white/80 rounded-lg p-3 border border-blue-200">
+                                  <p className="text-sm text-gray-700">• {link}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      </div>
+                      )}
+
+                      {/* Image Generation Section */}
                   <div className="mt-8 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border-2 border-purple-100">
                     <div className="flex items-center gap-2 mb-4">
                       <ImageIcon className="w-5 h-5 text-purple-600" />

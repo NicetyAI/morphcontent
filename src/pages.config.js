@@ -1,25 +1,25 @@
 import BlogEditor from './pages/BlogEditor';
 import BlogGenerator from './pages/BlogGenerator';
+import ContentCalendar from './pages/ContentCalendar';
 import ContentLibrary from './pages/ContentLibrary';
 import Home from './pages/Home';
 import MediaLibrary from './pages/MediaLibrary';
+import SavedSocialPosts from './pages/SavedSocialPosts';
 import SharedBlogPreview from './pages/SharedBlogPreview';
 import SocialMediaManager from './pages/SocialMediaManager';
-import SavedSocialPosts from './pages/SavedSocialPosts';
-import ContentCalendar from './pages/ContentCalendar';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "BlogEditor": BlogEditor,
     "BlogGenerator": BlogGenerator,
+    "ContentCalendar": ContentCalendar,
     "ContentLibrary": ContentLibrary,
     "Home": Home,
     "MediaLibrary": MediaLibrary,
+    "SavedSocialPosts": SavedSocialPosts,
     "SharedBlogPreview": SharedBlogPreview,
     "SocialMediaManager": SocialMediaManager,
-    "SavedSocialPosts": SavedSocialPosts,
-    "ContentCalendar": ContentCalendar,
 }
 
 export const pagesConfig = {
