@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import TrendingTopics from '@/components/social/TrendingTopics';
 import { useImageQueue } from '@/components/ImageQueueProvider';
+import SEO from '@/components/SEO';
 import { Helmet } from 'react-helmet-async';
 
 const PLATFORMS = [
