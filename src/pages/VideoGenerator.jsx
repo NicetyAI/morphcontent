@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight } from 'lucide-react';
+import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import SEO from '@/components/SEO';
 import { BRAND_ARCHETYPES } from '@/components/video/BrandPersonalityConfig';
+import BrandKitManager from '@/components/video/BrandKitManager';
+import ScriptAnalysis from '@/components/video/ScriptAnalysis';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -305,6 +307,10 @@ export default function VideoGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewPlaying, setPreviewPlaying] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(true);
+  const [selectedBrandKit, setSelectedBrandKit] = useState(null);
+  const [generatedScript, setGeneratedScript] = useState(null);
+  const [scriptAnalysis, setScriptAnalysis] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -332,9 +338,63 @@ export default function VideoGenerator() {
     locationBackground: ''
   });
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setIsGenerating(true);
-    setTimeout(() => setIsGenerating(false), 3000);
+    try {
+      const archetype = BRAND_ARCHETYPES[selectedArchetype];
+      const brandPersonality = {
+        archetype: selectedArchetype,
+        energy: archetype.pacing.speed,
+        colorPalette: archetype.visualStyle.colorPalette
+      };
+      
+      const brandKitSettings = selectedBrandKit ? {
+        logo_url: selectedBrandKit.logo_url,
+        brand_colors: selectedBrandKit.brand_colors?.map(c => c.hex) || [],
+        typography: selectedBrandKit.typography,
+        brand_voice: selectedBrandKit.brand_voice,
+        visual_style: selectedBrandKit.visual_style
+      } : null;
+
+      const response = await base44.functions.invoke('generateTextToReelVideo', {
+        topic: 'Sample Product Showcase',
+        industry: selectedIndustry,
+        platform: selectedPlatforms[0] || 'instagram_reels',
+        aspectRatio: selectedRatio,
+        videoStyle: selectedStyle,
+        backgroundMusic: selectedMusic,
+        brandArchetype: selectedArchetype,
+        brandPersonality,
+        brandKit: brandKitSettings,
+        durationSeconds: 30
+      });
+
+      if (response.data?.video_script) {
+        setGeneratedScript(response.data.video_script);
+        
+        // Auto-analyze
+        setIsAnalyzing(true);
+        try {
+          const analysisResponse = await base44.functions.invoke('analyzeVideoScript', {
+            script: response.data.video_script,
+            industry: selectedIndustry,
+            platform: selectedPlatforms[0] || 'instagram_reels',
+            brandVoice: selectedBrandKit?.brand_voice || {},
+            contentType
+          });
+          setScriptAnalysis(analysisResponse.data);
+        } catch (err) {
+          console.error('Analysis failed:', err);
+        } finally {
+          setIsAnalyzing(false);
+        }
+      }
+    } catch (error) {
+      console.error('Generation failed:', error);
+      alert('Failed to generate video: ' + error.message);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const togglePlatform = (p) => {
@@ -467,10 +527,18 @@ export default function VideoGenerator() {
                 </div>
               </section>
 
-              {/* 4. Input Content */}
+              {/* 4. Brand Kit */}
+              <section>
+                <BrandKitManager
+                  selectedBrandKit={selectedBrandKit}
+                  onSelectBrandKit={setSelectedBrandKit}
+                />
+              </section>
+
+              {/* 5. Input Content */}
               <section className="space-y-3">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <CloudUpload size={16} className="text-pink-600" /> 4. Input Content
+                  <CloudUpload size={16} className="text-pink-600" /> 5. Input Content
                 </label>
                 <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 bg-slate-50 hover:bg-slate-100 hover:border-pink-300 transition-all cursor-pointer group">
                   <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-400 group-hover:text-pink-500 transition-colors">
@@ -483,10 +551,10 @@ export default function VideoGenerator() {
                 </div>
               </section>
 
-              {/* 5. Style Settings */}
+              {/* 6. Style Settings */}
               <section className="space-y-6">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <Palette size={16} className="text-pink-600" /> 5. Style Settings
+                  <Palette size={16} className="text-pink-600" /> 6. Style Settings
                 </label>
                 
                 {/* Video Style */}
@@ -566,10 +634,10 @@ export default function VideoGenerator() {
                 </div>
               </section>
 
-              {/* 6. Advanced Settings */}
+              {/* 7. Advanced Settings */}
               <section className="space-y-3 pb-10">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <Settings size={16} className="text-pink-600" /> 6. Advanced Settings
+                  <Settings size={16} className="text-pink-600" /> 7. Advanced Settings
                 </label>
                 
                 <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
@@ -727,6 +795,24 @@ export default function VideoGenerator() {
 
           {/* Right Panel */}
           <section className="flex-1 bg-slate-50 overflow-y-auto p-8 flex flex-col gap-8 custom-scrollbar">
+            {/* Script Analysis */}
+            {(generatedScript || isAnalyzing) && (
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
+                  <TrendingUp size={18} className="text-pink-600" /> Script Analysis
+                </h3>
+                
+                {isAnalyzing ? (
+                  <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center">
+                    <RefreshCw className="animate-spin w-8 h-8 text-pink-600 mx-auto mb-3" />
+                    <p className="text-sm text-slate-600">Analyzing script engagement potential...</p>
+                  </div>
+                ) : (
+                  <ScriptAnalysis analysis={scriptAnalysis} />
+                )}
+              </div>
+            )}
+
             {/* Smart Recommendations */}
             {showRecommendations && (
               <motion.div 
