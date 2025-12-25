@@ -111,9 +111,51 @@ export default function ImageGenerator() {
     }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    if (!description && !headline) {
+      toast.error('Please enter a headline or description');
+      return;
+    }
+
     setIsGenerating(true);
-    setTimeout(() => setIsGenerating(false), 3000);
+    const loadingToast = toast.loading('Generating images with AI...');
+
+    try {
+      const response = await base44.functions.invoke('generateKIEImage', {
+        prompt: description,
+        headline: headline,
+        description: description,
+        platform: platforms[0],
+        aspectRatio: '1:1',
+        numImages: 6
+      });
+
+      toast.dismiss(loadingToast);
+
+      if (response.data?.success && response.data.images) {
+        const newVariations = response.data.images.map((img, index) => ({
+          id: `${Date.now()}-${index}`,
+          imageUrl: img.url,
+          thumbnailUrl: img.url,
+          format: 'png',
+          width: 1080,
+          height: 1080,
+          fileSize: 250000,
+          isFavorite: false
+        }));
+
+        setVariations(newVariations);
+        setSelectedVarId(newVariations[0]?.id);
+        toast.success(`Generated ${newVariations.length} images!`);
+      } else {
+        toast.error('No images generated. Please try again.');
+      }
+    } catch (error) {
+      toast.dismiss(loadingToast);
+      toast.error('Failed to generate images: ' + error.message);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const togglePlatform = (p) => {
