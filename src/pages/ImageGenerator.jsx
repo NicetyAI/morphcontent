@@ -170,6 +170,22 @@ export default function ImageGenerator() {
     );
   };
 
+  const handleSaveToLibrary = async (variation) => {
+    try {
+      await base44.entities.MediaImage.create({
+        prompt: description || headline,
+        aspect_ratio: platforms[0] || '1:1',
+        task_id: variation.id,
+        status: 'completed',
+        image_url: variation.imageUrl,
+        tags: [industry, creativeType, ...platforms]
+      });
+      toast.success('Image saved to library!');
+    } catch (error) {
+      toast.error('Failed to save image: ' + error.message);
+    }
+  };
+
   return (
     <>
       <SEO
@@ -516,7 +532,10 @@ export default function ImageGenerator() {
                 <button className="w-full py-3 glass border border-gray-300 text-gray-700 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors">
                   <RefreshCcw className="w-4 h-4" /> Regenerate
                 </button>
-                <button className="w-full py-3 border border-gray-300 text-gray-600 rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors">
+                <button 
+                  onClick={() => handleSaveToLibrary(activeVariation)}
+                  className="w-full py-3 border border-gray-300 text-gray-600 rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors"
+                >
                   Save to Library
                 </button>
               </div>
