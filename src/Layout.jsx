@@ -22,7 +22,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Home', icon: Home, page: 'Home' },
     { name: 'Blog Generator', icon: FileText, page: 'BlogGenerator' },
     { name: 'Social Media', icon: PenLine, page: 'SocialMediaManager' },
-    { name: 'Video Generator', icon: Video, page: 'VideoGenerationManager' },
+    { name: 'Video Generator', icon: Video, page: 'VideoGenerator' },
     { name: 'Content Calendar', icon: Calendar, page: 'ContentCalendar' },
     { name: 'Content Library', icon: Library, page: 'ContentLibrary' },
     { name: 'Media Library', icon: Image, page: 'MediaLibrary' },
