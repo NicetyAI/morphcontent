@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import SEO from '@/components/SEO';
 import ImageEditingPanel from '@/components/image/ImageEditingPanel';
 import BrandKitGenerator from '@/components/image/BrandKitGenerator';
+import ImageContentIdeas from '@/components/image/ImageContentIdeas';
 import toast from 'react-hot-toast';
 
 const INDUSTRY_OPTIONS = [
@@ -481,6 +482,22 @@ export default function ImageGenerator() {
                 </span>
               </div>
             </div>
+          </section>
+
+          {/* Content Ideas */}
+          <section className="space-y-4">
+            <ImageContentIdeas
+              industry={industry}
+              platforms={platforms}
+              creativeType={creativeType}
+              onUseIdea={(idea) => {
+                setHeadline(idea.headline);
+                setDescription(idea.visual_description);
+                setCtaType(idea.cta.toLowerCase().replace(' ', '_'));
+                toast.success('Idea applied to form!');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           </section>
 
           {/* Brand Kit Generator */}
