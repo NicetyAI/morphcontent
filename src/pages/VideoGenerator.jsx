@@ -352,6 +352,31 @@ export default function VideoGenerator() {
   const handleGenerate = async () => {
     setIsGenerating(true);
     try {
+      // Handle Sora model
+      if (selectedModel === 'sora-2-pro') {
+        const aspectRatioMap = {
+          'portrait': 'portrait',
+          'landscape': 'landscape',
+          'square': 'landscape',
+          'classic': 'portrait',
+          'twitter': 'landscape'
+        };
+
+        const response = await base44.functions.invoke('generateSoraVideo', {
+          prompt: videoTopic || 'A professional product showcase video',
+          aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
+          n_frames: '10',
+          size: 'high',
+          remove_watermark: true
+        });
+
+        if (response.data?.success) {
+          alert('Video generation started! Check the Generated Videos section for status.');
+        }
+        return;
+      }
+
+      // Handle Veo models
       const archetype = BRAND_ARCHETYPES[selectedArchetype];
       const brandPersonality = {
         archetype: selectedArchetype,

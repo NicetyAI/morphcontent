@@ -16,6 +16,11 @@ const VIDEO_MODELS = [
     id: 'veo3_extend',
     name: 'Veo 3.1 Extend',
     description: 'Extend existing videos with new content'
+  },
+  {
+    id: 'sora-2-pro',
+    name: 'Sora 2 Pro',
+    description: 'OpenAI\'s text-to-video model with cinematic quality'
   }
 ];
 
