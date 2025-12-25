@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
       : description || prompt;
 
     // Call KIE API to generate image
-    const response = await fetch('https://api.kie.ai/v1/image-generation/generate', {
+    const response = await fetch('https://api.klingai.com/v1/images/generations', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -42,8 +42,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         prompt: fullPrompt,
         aspect_ratio: aspectRatio,
-        num_images: numImages,
-        model: 'flux-1.1-pro'
+        n: numImages,
+        model: 'kling-v1'
       })
     });
 
