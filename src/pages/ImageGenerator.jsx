@@ -18,7 +18,11 @@ const INDUSTRY_OPTIONS = [
   { value: 'real_estate', label: 'Real Estate' },
   { value: 'financial_services', label: 'Financial Services' },
   { value: 'medical_dental', label: 'Medical/Dental' },
-  { value: 'home_services', label: 'Home Services' }
+  { value: 'home_services', label: 'Home Services' },
+  { value: 'business_law', label: 'Business & Law' },
+  { value: 'long_term_care', label: 'Long-Term Care' },
+  { value: 'chiropractic', label: 'Chiropractic' },
+  { value: 'regenerative_medicine', label: 'Regenerative Medicine' }
 ];
 
 const PLATFORMS = [
