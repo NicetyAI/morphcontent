@@ -7,6 +7,8 @@ import SceneSuggestions from '@/components/video/SceneSuggestions';
 import AudioUpload from '@/components/video/AudioUpload';
 import SceneTransitions from '@/components/video/SceneTransitions';
 import TextOverlays from '@/components/video/TextOverlays';
+import BrandPersonalitySelector from '@/components/video/BrandPersonalitySelector';
+import { BRAND_ARCHETYPES, getArchetypeRecommendations } from '@/components/video/BrandPersonalityConfig';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -263,6 +265,7 @@ export default function VideoGenerationManager() {
   const [selectedTransition, setSelectedTransition] = useState('fade');
   const [transitionDuration, setTransitionDuration] = useState('normal');
   const [textOverlays, setTextOverlays] = useState([]);
+  const [selectedArchetype, setSelectedArchetype] = useState('everyman');
 
   const handleGenerate = () => {
     setIsGenerating(true);
@@ -352,6 +355,15 @@ export default function VideoGenerationManager() {
                   <option value="explainer">🎓 Explainer Video</option>
                   <option value="testimonial">🗣️ Customer Testimonial</option>
                 </select>
+              </section>
+
+              {/* Brand Personality */}
+              <section>
+                <BrandPersonalitySelector
+                  selectedArchetype={selectedArchetype}
+                  onSelect={setSelectedArchetype}
+                  showDetails={true}
+                />
               </section>
 
               {/* Platform Selection */}
@@ -562,31 +574,50 @@ export default function VideoGenerationManager() {
                 <div className="flex items-start gap-4">
                   <Zap size={24} className="text-pink-400" />
                   <div className="flex-1">
-                    <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
-                      {INDUSTRY_CONFIGS[selectedIndustry].icon} AI Recommendations for {INDUSTRY_CONFIGS[selectedIndustry].name}
+                    <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
+                      {INDUSTRY_CONFIGS[selectedIndustry].icon} AI Recommendations
                     </h3>
+                    
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="bg-white/10 rounded-lg p-3">
+                        <p className="text-xs text-white/60 mb-1">Industry</p>
+                        <p className="text-sm font-semibold">{INDUSTRY_CONFIGS[selectedIndustry].name}</p>
+                        <p className="text-xs text-white/70 mt-1">{INDUSTRY_CONFIGS[selectedIndustry].visualStyle.replace('_', ' ')}</p>
+                      </div>
+                      
+                      <div className="bg-white/10 rounded-lg p-3">
+                        <p className="text-xs text-white/60 mb-1">Brand Archetype</p>
+                        <p className="text-sm font-semibold flex items-center gap-1">
+                          {BRAND_ARCHETYPES[selectedArchetype].icon} {BRAND_ARCHETYPES[selectedArchetype].name}
+                        </p>
+                        <p className="text-xs text-white/70 mt-1">{BRAND_ARCHETYPES[selectedArchetype].visualStyle.aesthetic.replace('_', ' ')}</p>
+                      </div>
+                    </div>
+
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-white/70">
-                        <span className="font-semibold text-white">Visual Style:</span> {INDUSTRY_CONFIGS[selectedIndustry].visualStyle.replace('_', ' ')}
+                        <span className="font-semibold text-white">Music Style:</span> {BRAND_ARCHETYPES[selectedArchetype].music.genre}
                       </p>
                       <p className="text-sm text-white/70">
-                        <span className="font-semibold text-white">Recommended Tone:</span> {INDUSTRY_CONFIGS[selectedIndustry].commonTones.join(', ')}
+                        <span className="font-semibold text-white">Pacing:</span> {BRAND_ARCHETYPES[selectedArchetype].pacing.speed}
                       </p>
                       <p className="text-sm text-white/70">
-                        <span className="font-semibold text-white">Music:</span> {INDUSTRY_CONFIGS[selectedIndustry].recommendedMusicStyle[0].replace('_', ' ')}
+                        <span className="font-semibold text-white">Voiceover Tone:</span> {BRAND_ARCHETYPES[selectedArchetype].voiceover.tone}
                       </p>
                       <p className="text-sm text-white/70">
-                        <span className="font-semibold text-white">Pacing:</span> {INDUSTRY_CONFIGS[selectedIndustry].recommendedPacing}
+                        <span className="font-semibold text-white">Transitions:</span> {BRAND_ARCHETYPES[selectedArchetype].transitions.slice(0, 2).join(', ')}
                       </p>
                     </div>
+                    
                     <button
                       onClick={() => {
                         setSelectedMusic(INDUSTRY_CONFIGS[selectedIndustry].recommendedMusicStyle[0]);
+                        setSelectedTransition(BRAND_ARCHETYPES[selectedArchetype].transitions[0]);
                         setShowRecommendations(false);
                       }}
                       className="bg-white text-slate-900 px-6 py-2 rounded-xl font-bold text-sm hover:bg-slate-100 transition-colors"
                     >
-                      Apply Recommendations
+                      Apply All Recommendations
                     </button>
                   </div>
                   <button onClick={() => setShowRecommendations(false)} className="text-white/40 hover:text-white/60 transition-colors">
