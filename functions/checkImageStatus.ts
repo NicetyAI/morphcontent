@@ -56,17 +56,22 @@ Deno.serve(async (req) => {
     const statusData = await statusResponse.json();
     console.log('KIE Status Response:', JSON.stringify(statusData, null, 2));
     
+    // Handle the response structure: {code, message, data: {status, images}}
     const status = statusData.data?.status || statusData.status;
+    
+    console.log('Extracted status:', status);
     
     if (status === 'completed' || status === 'success' || status === 'COMPLETED' || status === 'SUCCESS') {
       // Try multiple paths to find the image URL
       const imageUrl = statusData.data?.images?.[0] || 
+                      statusData.data?.output?.[0] ||
                       statusData.data?.output?.url || 
                       statusData.data?.output || 
                       statusData.data?.imageUrl ||
                       statusData.data?.result?.url ||
                       statusData.data?.url ||
                       statusData.images?.[0] ||
+                      statusData.output?.[0] ||
                       statusData.output?.url || 
                       statusData.output ||
                       statusData.imageUrl ||
@@ -86,22 +91,34 @@ Deno.serve(async (req) => {
           image_url: imageUrl
         });
       } else {
+        // Mark as failed if no URL found despite success status
         console.error('No image URL found in completed response:', statusData);
+        await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
+          status: 'failed',
+          error_message: 'Image generation completed but no URL was returned'
+        });
+        
+        return Response.json({ 
+          status: 'failed',
+          error_message: 'No image URL in response'
+        });
       }
     } else if (status === 'failed' || status === 'error' || status === 'FAILED' || status === 'ERROR') {
-      // Update as failed
+      const errorMsg = statusData.data?.error || statusData.data?.message || statusData.message || 'Image generation failed';
+      
       await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
         status: 'failed',
-        error_message: JSON.stringify(statusData)
+        error_message: errorMsg
       });
       
       return Response.json({ 
         status: 'failed',
-        error_message: 'Image generation failed'
+        error_message: errorMsg
       });
     }
 
-    // Still pending
+    // Still pending - log the full response to help debug
+    console.log('Still pending. Current status:', status);
     return Response.json({ 
       status: 'pending'
     });
