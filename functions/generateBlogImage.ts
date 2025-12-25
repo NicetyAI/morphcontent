@@ -9,7 +9,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { prompt, aspectRatio = '16:9', blogPostId = null } = await req.json();
+    const { prompt, aspectRatio = '16:9', blogPostId = null, isVariation = false, parentImageId } = await req.json();
+
+    // Modify prompt slightly if this is a variation
+    const finalPrompt = isVariation 
+      ? `${prompt} [Variation: Different angle, lighting variation, alternative composition, creative interpretation]`
+      : prompt;
 
     // Create the image generation task
     const response = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
@@ -21,7 +26,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: 'google/nano-banana',
         input: {
-          prompt: prompt,
+          prompt: finalPrompt,
           image_size: aspectRatio,
           output_format: 'png'
         }
@@ -44,13 +49,24 @@ Deno.serve(async (req) => {
       throw new Error(`No task ID returned from API. Response: ${JSON.stringify(taskData)}`);
     }
 
+    // Get variation number if this is a variation
+    let variationNumber = null;
+    if (isVariation && parentImageId) {
+      const existingVariations = await base44.asServiceRole.entities.MediaImage.filter({ 
+        parent_image_id: parentImageId 
+      });
+      variationNumber = existingVariations.length + 1;
+    }
+
     // Save to MediaImage entity with pending status
     const mediaImage = await base44.asServiceRole.entities.MediaImage.create({
       prompt: prompt,
       aspect_ratio: aspectRatio,
       task_id: taskId,
       status: 'pending',
-      blog_post_id: blogPostId
+      blog_post_id: blogPostId,
+      parent_image_id: parentImageId || null,
+      variation_number: variationNumber
     });
 
     // Return immediately with task info

@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Edit
+  Edit,
+  Sparkles
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -112,6 +113,23 @@ export default function MediaLibrary() {
     } catch (error) {
       console.error('Failed to save edited image:', error);
       alert('Failed to save edited image. Please try again.');
+    }
+  };
+
+  const handleGenerateVariation = async (image) => {
+    try {
+      const response = await base44.functions.invoke('generateBlogImage', {
+        prompt: image.prompt,
+        aspectRatio: image.aspect_ratio || '16:9',
+        isVariation: true,
+        parentImageId: image.id
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['mediaImages'] });
+      alert('Generating variation...');
+    } catch (error) {
+      console.error('Failed to generate variation:', error);
+      alert('Failed to generate variation');
     }
   };
 
@@ -258,6 +276,12 @@ export default function MediaLibrary() {
               >
                 {/* Image Display */}
                 <div className="aspect-video bg-gray-100 relative">
+                  {image.parent_image_id && (
+                    <div className="absolute top-2 left-2 z-10 bg-purple-500 text-white px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      Variation {image.variation_number || ''}
+                    </div>
+                  )}
                   {image.status === 'completed' && image.image_url ? (
                     <img
                       src={image.image_url}
@@ -312,7 +336,7 @@ export default function MediaLibrary() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-wrap">
                     {image.status === 'completed' && (
                       <>
                         <Button
@@ -337,6 +361,15 @@ export default function MediaLibrary() {
                           onClick={() => downloadImage(image.image_url, image.prompt)}
                         >
                           <Download className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-700"
+                          onClick={() => handleGenerateVariation(image)}
+                        >
+                          <Sparkles className="w-3 h-3 mr-1" />
+                          Generate Variation
                         </Button>
                       </>
                     )}
