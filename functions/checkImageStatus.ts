@@ -28,8 +28,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Check status with KIE API - correct endpoint
-    const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/queryTask/${mediaImage.task_id}`, {
+    // Check status with KIE API
+    const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/queryTask?taskId=${mediaImage.task_id}`, {
       headers: {
         'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
       }
