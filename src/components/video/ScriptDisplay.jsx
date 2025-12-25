@@ -1,0 +1,149 @@
+import React from 'react';
+import { Clock, Video, MessageSquare, Camera, Sparkles, Copy, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+export default function ScriptDisplay({ script }) {
+  const [copied, setCopied] = React.useState(false);
+
+  if (!script) return null;
+
+  const handleCopy = () => {
+    const scriptText = script.scenes?.map(scene => 
+      `${scene.timing}\n${scene.visual_description}\nDialogue: ${scene.dialogue}\n`
+    ).join('\n') || script.raw_script || '';
+    
+    navigator.clipboard.writeText(scriptText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-4"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <Video size={20} className="text-pink-600" />
+            {script.title || 'Video Script'}
+          </h3>
+          {script.hook && (
+            <p className="text-sm text-slate-600 mt-1">Hook: "{script.hook}"</p>
+          )}
+        </div>
+        <button
+          onClick={handleCopy}
+          className="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors"
+        >
+          {copied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
+          {copied ? 'Copied!' : 'Copy Script'}
+        </button>
+      </div>
+
+      {/* Scenes */}
+      {script.scenes && script.scenes.length > 0 ? (
+        <div className="space-y-3">
+          {script.scenes.map((scene, index) => (
+            <div
+              key={index}
+              className="bg-white rounded-xl p-4 border border-slate-200 hover:border-pink-200 transition-colors"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm">
+                    {scene.scene_number || index + 1}
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-400 uppercase">Scene {scene.scene_number || index + 1}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <Clock size={12} className="text-slate-400" />
+                      <p className="text-xs text-slate-600 font-medium">{scene.timing}</p>
+                      <span className="text-slate-300">•</span>
+                      <p className="text-xs text-slate-600">{scene.duration}s</p>
+                    </div>
+                  </div>
+                </div>
+                {scene.camera_angle && (
+                  <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">
+                    <Camera size={10} />
+                    {scene.camera_angle}
+                  </div>
+                )}
+              </div>
+
+              {/* Visual Description */}
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Sparkles size={14} className="text-purple-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Visual</p>
+                    <p className="text-sm text-slate-700 leading-relaxed">{scene.visual_description}</p>
+                  </div>
+                </div>
+
+                {/* Dialogue */}
+                {scene.dialogue && (
+                  <div className="flex items-start gap-2 pt-2 border-t border-slate-100">
+                    <MessageSquare size={14} className="text-blue-500 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Dialogue/Text</p>
+                      <p className="text-sm text-slate-700 leading-relaxed italic">"{scene.dialogue}"</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Transition */}
+                {scene.transition && (
+                  <div className="flex items-center gap-2 mt-2">
+                    <p className="text-xs text-slate-400">Transition:</p>
+                    <span className="px-2 py-0.5 bg-pink-50 text-pink-700 rounded text-xs font-semibold">
+                      {scene.transition}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : script.raw_script ? (
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
+          <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{script.raw_script}</p>
+        </div>
+      ) : null}
+
+      {/* Footer Info */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {script.cta && (
+          <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl p-3 border border-pink-200">
+            <p className="text-xs font-bold text-pink-700 uppercase mb-1">Call to Action</p>
+            <p className="text-sm text-slate-700 font-semibold">{script.cta}</p>
+          </div>
+        )}
+
+        {script.music_suggestion && (
+          <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-3 border border-purple-200">
+            <p className="text-xs font-bold text-purple-700 uppercase mb-1">Music Suggestion</p>
+            <p className="text-sm text-slate-700">{script.music_suggestion}</p>
+          </div>
+        )}
+      </div>
+
+      {script.key_moments && script.key_moments.length > 0 && (
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <p className="text-xs font-bold text-slate-700 uppercase mb-2">Key Moments to Highlight</p>
+          <ul className="space-y-1">
+            {script.key_moments.map((moment, i) => (
+              <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                <span className="text-pink-500 mt-0.5">•</span>
+                {moment}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </motion.div>
+  );
+}

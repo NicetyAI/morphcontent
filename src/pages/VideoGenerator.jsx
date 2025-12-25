@@ -12,6 +12,7 @@ import SaveTemplateDialog from '@/components/video/SaveTemplateDialog';
 import TemplateSelector from '@/components/video/TemplateSelector';
 import ModelSelector from '@/components/video/ModelSelector';
 import GeneratedVideosList from '@/components/video/GeneratedVideosList';
+import ScriptDisplay from '@/components/video/ScriptDisplay';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -319,9 +320,13 @@ export default function VideoGenerator() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedIdea, setSelectedIdea] = useState(null);
   const [videoTopic, setVideoTopic] = useState('');
+  const [keywords, setKeywords] = useState('');
+  const [targetAudience, setTargetAudience] = useState('');
   const [showSaveTemplateDialog, setShowSaveTemplateDialog] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [selectedModel, setSelectedModel] = useState('veo3_fast');
+  const [isGeneratingScript, setIsGeneratingScript] = useState(false);
+  const [generatedFullScript, setGeneratedFullScript] = useState(null);
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -523,6 +528,36 @@ export default function VideoGenerator() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleGenerateScript = async () => {
+    if (!videoTopic.trim()) {
+      alert('Please enter a video topic first');
+      return;
+    }
+
+    setIsGeneratingScript(true);
+    try {
+      const response = await base44.functions.invoke('generateVideoScript', {
+        topic: videoTopic,
+        keywords: keywords.split(',').map(k => k.trim()).filter(k => k),
+        target_audience: targetAudience || 'general audience',
+        duration: 30,
+        industry: selectedIndustry,
+        platform: selectedPlatforms[0] || 'social media',
+        tone: currentArchetype?.voiceover?.tone || 'professional'
+      });
+
+      if (response.data?.script) {
+        setGeneratedFullScript(response.data.script);
+        setGeneratedScript(response.data.script.scenes?.map(s => s.dialogue).join(' ') || '');
+      }
+    } catch (error) {
+      console.error('Script generation failed:', error);
+      alert('Failed to generate script: ' + error.message);
+    } finally {
+      setIsGeneratingScript(false);
+    }
+  };
+
   const handleSaveAsTemplate = () => {
     const currentSettings = {
       content_type: contentType,
@@ -721,26 +756,90 @@ export default function VideoGenerator() {
                 />
                 </section>
 
-                {/* 6. Input Content */}
-              <section className="space-y-3">
-                <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <CloudUpload size={16} className="text-pink-600" /> 6. Input Content
-                </label>
-                <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 bg-slate-50 hover:bg-slate-100 hover:border-pink-300 transition-all cursor-pointer group">
-                  <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-400 group-hover:text-pink-500 transition-colors">
-                    <Plus size={24} />
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm font-semibold text-slate-700">Click to upload or drag product image</p>
-                    <p className="text-xs text-slate-400 mt-1">Supports PNG, JPG up to 10MB</p>
-                  </div>
-                </div>
-              </section>
+                {/* 6. Video Script & Details */}
+                <section className="space-y-3">
+                  <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
+                    <FileText size={16} className="text-pink-600" /> 6. Video Script & Details
+                  </label>
 
-              {/* 7. Style Settings */}
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 ml-1 mb-1.5 block">Video Topic *</label>
+                      <textarea
+                        value={videoTopic}
+                        onChange={(e) => setVideoTopic(e.target.value)}
+                        placeholder="E.g., Introducing our new AI-powered productivity tool that saves hours..."
+                        rows={3}
+                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none transition-all resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 ml-1 mb-1.5 block">Keywords (comma-separated)</label>
+                      <input
+                        type="text"
+                        value={keywords}
+                        onChange={(e) => setKeywords(e.target.value)}
+                        placeholder="E.g., AI, automation, productivity, efficiency"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none transition-all"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-bold text-slate-600 ml-1 mb-1.5 block">Target Audience</label>
+                      <input
+                        type="text"
+                        value={targetAudience}
+                        onChange={(e) => setTargetAudience(e.target.value)}
+                        placeholder="E.g., Business professionals aged 25-45"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none transition-all"
+                      />
+                    </div>
+
+                    <button
+                      onClick={handleGenerateScript}
+                      disabled={isGeneratingScript || !videoTopic.trim()}
+                      className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${
+                        isGeneratingScript || !videoTopic.trim()
+                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                          : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:shadow-lg'
+                      }`}
+                    >
+                      {isGeneratingScript ? (
+                        <>
+                          <RefreshCw size={16} className="animate-spin" />
+                          Generating Script...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={16} />
+                          Generate AI Script
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </section>
+
+                {/* 7. Input Content */}
+                <section className="space-y-3">
+                  <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
+                    <CloudUpload size={16} className="text-pink-600" /> 7. Input Content (Optional)
+                  </label>
+                  <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 bg-slate-50 hover:bg-slate-100 hover:border-pink-300 transition-all cursor-pointer group">
+                    <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-400 group-hover:text-pink-500 transition-colors">
+                      <Plus size={24} />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-semibold text-slate-700">Click to upload or drag product image</p>
+                      <p className="text-xs text-slate-400 mt-1">Supports PNG, JPG up to 10MB</p>
+                    </div>
+                  </div>
+                </section>
+
+              {/* 8. Style Settings */}
               <section className="space-y-6">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <Palette size={16} className="text-pink-600" /> 7. Style Settings
+                  <Palette size={16} className="text-pink-600" /> 8. Style Settings
                 </label>
                 
                 {/* Video Style */}
@@ -820,10 +919,10 @@ export default function VideoGenerator() {
                 </div>
               </section>
 
-              {/* 8. Advanced Settings */}
+              {/* 9. Advanced Settings */}
               <section className="space-y-3 pb-10">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
-                  <Settings size={16} className="text-pink-600" /> 8. Advanced Settings
+                  <Settings size={16} className="text-pink-600" /> 9. Advanced Settings
                 </label>
                 
                 <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
@@ -1016,13 +1115,23 @@ export default function VideoGenerator() {
               onUseIdea={handleUseIdea}
             />
 
+            {/* Generated Script Display */}
+            {generatedFullScript && (
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
+                  <FileText size={18} className="text-pink-600" /> Generated Script
+                </h3>
+                <ScriptDisplay script={generatedFullScript} />
+              </div>
+            )}
+
             {/* Script Analysis */}
             {(generatedScript || isAnalyzing) && (
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
                   <TrendingUp size={18} className="text-pink-600" /> Script Analysis
                 </h3>
-                
+
                 {isAnalyzing ? (
                   <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center">
                     <RefreshCw className="animate-spin w-8 h-8 text-pink-600 mx-auto mb-3" />
