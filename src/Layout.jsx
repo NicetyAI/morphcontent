@@ -11,6 +11,7 @@ import {
   PenLine,
   Calendar
 } from 'lucide-react';
+import { ImageQueueProvider } from '@/components/ImageQueueProvider';
 
 export default function Layout({ children, currentPageName }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -217,7 +218,9 @@ export default function Layout({ children, currentPageName }) {
 
         {/* Main Content */}
         <div className="flex-1 overflow-auto bg-gray-50">
-        {children}
+        <ImageQueueProvider>
+          {children}
+        </ImageQueueProvider>
         </div>
         </div>
         );

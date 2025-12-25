@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout, Image as ImageIcon, Loader2, Library } from 'lucide-react';
+import { Linkedin, Facebook, Instagram, Twitter, Send, Sparkles, Copy, Check, RefreshCw, Save, MoreHorizontal, ThumbsUp, MessageSquare, Repeat2, Share2, Globe, ChevronDown, Info, Layout, Image as ImageIcon, Loader2, Library, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import TrendingTopics from '@/components/social/TrendingTopics';
+import { useImageQueue } from '@/components/ImageQueueProvider';
 
 const PLATFORMS = [
   { id: 'linkedin', name: 'LinkedIn', icon: Linkedin, color: '#0A66C2', limit: 3000 },
@@ -92,11 +93,11 @@ export default function SocialMediaManager() {
   const [aspectRatio, setAspectRatio] = useState('1:1');
   const [generatingImage, setGeneratingImage] = useState(false);
   const [generatedImageUrl, setGeneratedImageUrl] = useState(null);
-  const [pollingImageStatus, setPollingImageStatus] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [country, setCountry] = useState('us');
   const [articleToSummarize, setArticleToSummarize] = useState('');
   const [showArticleInput, setShowArticleInput] = useState(false);
+  const { addToQueue } = useImageQueue();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -212,46 +213,18 @@ export default function SocialMediaManager() {
         aspectRatio: aspectRatio
       });
       
-      // Start polling for image status
-      pollImageStatus(response.data.mediaImageId);
+      // Add to queue - the global system will handle polling
+      addToQueue(response.data.mediaImageId);
+      
+      // Show success message
+      setTimeout(() => {
+        setGeneratingImage(false);
+      }, 2000);
     } catch (error) {
       console.error('Failed to generate image:', error);
       alert('Failed to generate image. Please try again.');
       setGeneratingImage(false);
     }
-  };
-
-  const pollImageStatus = async (mediaImageId) => {
-    setPollingImageStatus(true);
-    
-    const checkStatus = async () => {
-      try {
-        const response = await base44.functions.invoke('checkImageStatus', {
-          mediaImageId: mediaImageId
-        });
-        
-        const statusResult = response.data;
-        
-        if (statusResult.status === 'completed') {
-          setGeneratedImageUrl(statusResult.image_url);
-          setGeneratingImage(false);
-          setPollingImageStatus(false);
-        } else if (statusResult.status === 'failed') {
-          alert('Image generation failed. Please try again.');
-          setGeneratingImage(false);
-          setPollingImageStatus(false);
-        } else {
-          // Still pending, check again in 3 seconds
-          setTimeout(() => checkStatus(), 3000);
-        }
-      } catch (error) {
-        console.error('Failed to check image status:', error);
-        setGeneratingImage(false);
-        setPollingImageStatus(false);
-      }
-    };
-    
-    checkStatus();
   };
 
   const currentLimit = PLATFORMS.find(p => p.id === platform)?.limit || 3000;
@@ -827,7 +800,7 @@ export default function SocialMediaManager() {
                         {generatingImage ? (
                           <>
                             <Loader2 className="w-5 h-5 animate-spin" />
-                            {pollingImageStatus ? 'Generating Image...' : 'Starting Generation...'}
+                            Adding to Queue...
                           </>
                         ) : (
                           <>
@@ -836,6 +809,12 @@ export default function SocialMediaManager() {
                           </>
                         )}
                       </button>
+
+                      {generatingImage && (
+                        <p className="text-xs text-gray-600 text-center mt-2">
+                          Image added to generation queue. Check Media Library for updates.
+                        </p>
+                      )}
 
                       {/* Generated Image Preview */}
                       {generatedImageUrl && (
