@@ -227,6 +227,34 @@ REGENERATIVE MEDICINE UGC: Patient sharing treatment experience. Hopeful tone, s
 
 Make UGC feel authentically ${industry}-specific, not generic testimonial.
 
+${brandKit ? `
+═══════════════════════════════════════════════════════
+BRAND KIT REQUIREMENTS (MANDATORY)
+═══════════════════════════════════════════════════════
+
+${brandKit.brand_colors?.length > 0 ? `
+BRAND COLORS: ${brandKit.brand_colors.map(c => c.hex).join(', ')}
+- Use ONLY these colors for text overlays, graphics, and visual elements
+` : ''}
+
+${brandKit.typography?.primary_font ? `
+TYPOGRAPHY: ${brandKit.typography.primary_font}
+- Apply this font to all text overlays
+` : ''}
+
+${brandKit.brand_voice?.tone ? `
+BRAND VOICE: ${brandKit.brand_voice.tone}
+- Customer testimonial must reflect this brand voice
+${brandKit.brand_voice.words_to_use?.length > 0 ? `- Include phrases like: ${brandKit.brand_voice.words_to_use.join(', ')}` : ''}
+` : ''}
+
+${brandKit.logo_url ? `
+LOGO: Include brand logo in intro/outro frames
+` : ''}
+
+All UGC content must feel authentically on-brand while maintaining genuine testimonial feel.
+` : ''}
+
 ═══════════════════════════════════════════════════════
 UGC AUTHENTICITY PRINCIPLES
 ═══════════════════════════════════════════════════════

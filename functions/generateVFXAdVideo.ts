@@ -226,6 +226,30 @@ REGENERATIVE MEDICINE VFX: Scientific yet hopeful. Cell animations, healing proc
 
 VFX must feel authentic to ${industry}, not generic effects.
 
+${brandKit ? `
+═══════════════════════════════════════════════════════
+BRAND KIT VFX REQUIREMENTS
+═══════════════════════════════════════════════════════
+
+${brandKit.brand_colors?.length > 0 ? `
+COLOR PALETTE FOR VFX: ${brandKit.brand_colors.map(c => `${c.hex} (${c.name})`).join(', ')}
+- ALL visual effects, particles, glows, and graphics MUST use ONLY these colors
+- Create cohesive brand-aligned visual effects
+` : ''}
+
+${brandKit.visual_style?.aesthetic ? `
+VISUAL AESTHETIC: ${brandKit.visual_style.aesthetic}
+- VFX style must match this aesthetic
+` : ''}
+
+${brandKit.logo_url ? `
+LOGO INTEGRATION: ${brandKit.logo_url}
+- Incorporate logo into VFX sequence (subtle brand reveal, logo formation, etc.)
+` : ''}
+
+Brand-specific VFX ensures instant brand recognition.
+` : ''}
+
 ═══════════════════════════════════════════════════════
 VFX AD PRINCIPLES
 ═══════════════════════════════════════════════════════

@@ -8,6 +8,7 @@ import AudioUpload from '@/components/video/AudioUpload';
 import SceneTransitions from '@/components/video/SceneTransitions';
 import TextOverlays from '@/components/video/TextOverlays';
 import BrandPersonalitySelector from '@/components/video/BrandPersonalitySelector';
+import BrandKitManager from '@/components/video/BrandKitManager';
 import { BRAND_ARCHETYPES, getArchetypeRecommendations } from '@/components/video/BrandPersonalityConfig';
 
 const VIDEO_STYLES = [{
@@ -266,6 +267,7 @@ export default function VideoGenerationManager() {
   const [transitionDuration, setTransitionDuration] = useState('normal');
   const [textOverlays, setTextOverlays] = useState([]);
   const [selectedArchetype, setSelectedArchetype] = useState('everyman');
+  const [selectedBrandKit, setSelectedBrandKit] = useState(null);
 
   const handleGenerateVideo = async () => {
     if (!contentType) return;
@@ -287,6 +289,15 @@ export default function VideoGenerationManager() {
         transitionStyle: archetype.transitions[0],
         voiceoverTone: archetype.voiceover.tone
       };
+      
+      // Merge brand kit settings if available
+      const brandKitSettings = selectedBrandKit ? {
+        logo_url: selectedBrandKit.logo_url,
+        brand_colors: selectedBrandKit.brand_colors?.map(c => c.hex) || [],
+        typography: selectedBrandKit.typography,
+        brand_voice: selectedBrandKit.brand_voice,
+        visual_style: selectedBrandKit.visual_style
+      } : null;
 
       let response;
       
@@ -300,6 +311,7 @@ export default function VideoGenerationManager() {
           backgroundMusic: customMusic ? 'custom' : selectedMusic,
           brandArchetype: selectedArchetype,
           brandPersonality,
+          brandKit: brandKitSettings,
           durationSeconds: 30
         });
       } else if (contentType === 'image_to_ugc') {
@@ -310,6 +322,7 @@ export default function VideoGenerationManager() {
           ugcStyle: 'review',
           brandArchetype: selectedArchetype,
           brandPersonality,
+          brandKit: brandKitSettings,
           aspectRatio: selectedRatio,
           backgroundMusic: customMusic ? 'custom' : selectedMusic
         });
@@ -408,6 +421,14 @@ export default function VideoGenerationManager() {
                   <option value="explainer">🎓 Explainer Video</option>
                   <option value="testimonial">🗣️ Customer Testimonial</option>
                 </select>
+              </section>
+
+              {/* Brand Kit */}
+              <section>
+                <BrandKitManager
+                  selectedBrandKit={selectedBrandKit}
+                  onSelectBrandKit={setSelectedBrandKit}
+                />
               </section>
 
               {/* Brand Personality */}

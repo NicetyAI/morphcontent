@@ -394,6 +394,66 @@ Hook: "Your body has an incredible ability to heal. Here's how we support it:"
 
 Apply these industry-specific guidelines to EVERY aspect of the video.
 
+${brandKit ? `
+═══════════════════════════════════════════════════════
+BRAND KIT REQUIREMENTS (MANDATORY)
+═══════════════════════════════════════════════════════
+
+CRITICAL: This video MUST adhere to the following brand guidelines:
+
+${brandKit.logo_url ? `
+LOGO PLACEMENT:
+- Brand logo URL: ${brandKit.logo_url}
+- Position logo prominently in intro/outro
+- Ensure logo is visible and properly sized
+` : ''}
+
+${brandKit.brand_colors?.length > 0 ? `
+BRAND COLORS (USE THESE EXACT COLORS):
+${brandKit.brand_colors.map((c, i) => `- ${c.name || `Color ${i + 1}`}: ${c.hex} (${c.usage || 'General use'})`).join('\n')}
+
+MANDATORY: All visual elements, text overlays, backgrounds, and graphics MUST use ONLY these brand colors.
+DO NOT use colors outside this palette.
+` : ''}
+
+${brandKit.typography?.primary_font || brandKit.typography?.secondary_font ? `
+TYPOGRAPHY:
+- Primary Font: ${brandKit.typography.primary_font || 'Default'}
+- Secondary Font: ${brandKit.typography.secondary_font || 'Default'}
+- Use primary font for headlines and key messages
+- Use secondary font for body text and details
+` : ''}
+
+${brandKit.brand_voice?.tone || brandKit.brand_voice?.personality ? `
+BRAND VOICE:
+- Tone: ${brandKit.brand_voice.tone || 'Professional'}
+- Personality: ${brandKit.brand_voice.personality || 'Authentic'}
+${brandKit.brand_voice.key_messages?.length > 0 ? `
+- Key Messages to Include:
+${brandKit.brand_voice.key_messages.map(m => `  * ${m}`).join('\n')}
+` : ''}
+${brandKit.brand_voice.words_to_use?.length > 0 ? `
+- Words to USE: ${brandKit.brand_voice.words_to_use.join(', ')}
+` : ''}
+${brandKit.brand_voice.words_to_avoid?.length > 0 ? `
+- Words to AVOID: ${brandKit.brand_voice.words_to_avoid.join(', ')}
+` : ''}
+` : ''}
+
+${brandKit.visual_style?.aesthetic || brandKit.visual_style?.mood ? `
+VISUAL STYLE:
+- Aesthetic: ${brandKit.visual_style.aesthetic || 'Modern'}
+- Mood: ${brandKit.visual_style.mood || 'Professional'}
+${brandKit.visual_style.preferred_transitions?.length > 0 ? `
+- Preferred Transitions: ${brandKit.visual_style.preferred_transitions.join(', ')}
+` : ''}
+` : ''}
+
+BRAND CONSISTENCY REQUIREMENT:
+Every frame, transition, text overlay, and voiceover line MUST align with these brand guidelines.
+This is NON-NEGOTIABLE. The video must be instantly recognizable as this brand.
+` : ''}
+
 ═══════════════════════════════════════════════════════
 INDUSTRY VOICE FOUNDATION
 ═══════════════════════════════════════════════════════
