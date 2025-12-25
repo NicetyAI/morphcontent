@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import SEO from '@/components/SEO';
+import { BRAND_ARCHETYPES } from '@/components/video/BrandPersonalityConfig';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -138,6 +139,153 @@ const ASPECT_RATIOS = [{
   description: 'Optimized for Twitter/X video posts'
 }];
 
+const INDUSTRY_CONFIGS = {
+  business_law: {
+    id: 'business_law',
+    name: 'Business Law',
+    icon: '⚖️',
+    defaultArchetype: 'sage',
+    commonTones: ['professional', 'authoritative'],
+    preferredVideoTypes: ['text_to_reel', 'explainer'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['corporate_professional', 'minimal_ambient'],
+    typicalColorSchemes: [['#1A1A2E', '#16213E', '#0F3460'], ['#2C3E50', '#34495E', '#95A5A6']],
+    visualStyle: 'clean_professional'
+  },
+  financial_services: {
+    id: 'financial_services',
+    name: 'Financial Services',
+    icon: '💼',
+    defaultArchetype: 'ruler',
+    commonTones: ['professional', 'sophisticated'],
+    preferredVideoTypes: ['explainer', 'text_to_reel'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['corporate_professional', 'inspirational'],
+    typicalColorSchemes: [['#003A70', '#0066CC', '#4A90E2'], ['#1C3F60', '#2C5F8D', '#4A90A4']],
+    visualStyle: 'sophisticated_data_driven'
+  },
+  medical_dental: {
+    id: 'medical_dental',
+    name: 'Medical/Dental',
+    icon: '🦷',
+    defaultArchetype: 'caregiver',
+    commonTones: ['professional', 'empathetic', 'friendly'],
+    preferredVideoTypes: ['explainer', 'testimonial'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['ambient_atmospheric', 'inspirational'],
+    typicalColorSchemes: [['#E8F5FF', '#4A90E2', '#0066CC'], ['#FFFFFF', '#00A896', '#028090']],
+    visualStyle: 'clean_caring'
+  },
+  automation_ai: {
+    id: 'automation_ai',
+    name: 'Automation & AI',
+    icon: '🤖',
+    defaultArchetype: 'magician',
+    commonTones: ['bold', 'professional', 'innovative'],
+    preferredVideoTypes: ['explainer', 'image_to_vfx'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'corporate_professional'],
+    typicalColorSchemes: [['#0EA5E9', '#7C3AED', '#EC4899'], ['#1E293B', '#3B82F6', '#06B6D4']],
+    visualStyle: 'modern_tech'
+  },
+  retail: {
+    id: 'retail',
+    name: 'Retail & E-commerce',
+    icon: '🛍️',
+    defaultArchetype: 'everyman',
+    commonTones: ['friendly', 'playful', 'aspirational'],
+    preferredVideoTypes: ['image_to_360', 'image_to_ugc', 'image_to_vfx'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'chill_lofi'],
+    typicalColorSchemes: [['#FF6B6B', '#4ECDC4', '#FFE66D'], ['#F7B801', '#F18701', '#F35B04']],
+    visualStyle: 'vibrant_lifestyle'
+  },
+  restaurants: {
+    id: 'restaurants',
+    name: 'Restaurants',
+    icon: '🍕',
+    defaultArchetype: 'lover',
+    commonTones: ['friendly', 'playful', 'inviting'],
+    preferredVideoTypes: ['image_to_vfx', 'image_to_ugc'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'ambient_atmospheric'],
+    typicalColorSchemes: [['#E63946', '#F1FAEE', '#A8DADC'], ['#D4A574', '#8B4513', '#2F1B0C']],
+    visualStyle: 'appetizing_warm'
+  },
+  health_wellness: {
+    id: 'health_wellness',
+    name: 'Health & Wellness',
+    icon: '🌿',
+    defaultArchetype: 'innocent',
+    commonTones: ['friendly', 'inspirational', 'empathetic'],
+    preferredVideoTypes: ['text_to_reel', 'image_to_ugc'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['chill_lofi', 'inspirational', 'ambient_atmospheric'],
+    typicalColorSchemes: [['#A8E6CF', '#DCEDC1', '#FFD3B6'], ['#56AB91', '#2E8B57', '#98D8C8']],
+    visualStyle: 'natural_calming'
+  },
+  long_term_care: {
+    id: 'long_term_care',
+    name: 'Long-Term Care',
+    icon: '🏡',
+    defaultArchetype: 'caregiver',
+    commonTones: ['empathetic', 'professional', 'friendly'],
+    preferredVideoTypes: ['testimonial', 'text_to_reel'],
+    recommendedPacing: 'calm',
+    recommendedMusicStyle: ['ambient_atmospheric', 'inspirational'],
+    typicalColorSchemes: [['#E8F4F8', '#B8D8E8', '#8AB8D8'], ['#D4E9E2', '#9CC5A1', '#5F9EA0']],
+    visualStyle: 'warm_compassionate'
+  },
+  chiropractic: {
+    id: 'chiropractic',
+    name: 'Chiropractic',
+    icon: '💆',
+    defaultArchetype: 'hero',
+    commonTones: ['friendly', 'professional', 'reassuring'],
+    preferredVideoTypes: ['text_to_reel', 'testimonial'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['upbeat_energetic', 'inspirational'],
+    typicalColorSchemes: [['#3498DB', '#2ECC71', '#E74C3C'], ['#1ABC9C', '#16A085', '#27AE60']],
+    visualStyle: 'active_wellness'
+  },
+  real_estate: {
+    id: 'real_estate',
+    name: 'Real Estate',
+    icon: '🏡',
+    defaultArchetype: 'explorer',
+    commonTones: ['aspirational', 'professional', 'friendly'],
+    preferredVideoTypes: ['image_to_360', 'text_to_reel'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['inspirational', 'ambient_atmospheric'],
+    typicalColorSchemes: [['#2C3E50', '#C9A961', '#FFFFFF'], ['#3498DB', '#ECF0F1', '#34495E']],
+    visualStyle: 'aspirational_lifestyle'
+  },
+  home_services: {
+    id: 'home_services',
+    name: 'Home Services',
+    icon: '🔧',
+    defaultArchetype: 'everyman',
+    commonTones: ['friendly', 'professional', 'bold'],
+    preferredVideoTypes: ['image_to_ugc', 'text_to_reel'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'corporate_professional'],
+    typicalColorSchemes: [['#FF6B35', '#004E89', '#1A659E'], ['#E63946', '#F1FAEE', '#457B9D']],
+    visualStyle: 'reliable_urgent'
+  },
+  regenerative_medicine: {
+    id: 'regenerative_medicine',
+    name: 'Regenerative Medicine',
+    icon: '🧬',
+    defaultArchetype: 'magician',
+    commonTones: ['professional', 'inspirational', 'empathetic'],
+    preferredVideoTypes: ['text_to_reel', 'explainer'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['inspirational', 'ambient_atmospheric'],
+    typicalColorSchemes: [['#667EEA', '#764BA2', '#F093FB'], ['#4A90E2', '#7B68EE', '#9370DB']],
+    visualStyle: 'scientific_hopeful'
+  }
+};
+
 const getRecommendedAspectRatio = (platforms) => {
   if (platforms.some(p => ['instagram_reels', 'tiktok', 'youtube_shorts'].includes(p))) return 'portrait';
   if (platforms.every(p => ['youtube', 'linkedin'].includes(p))) return 'landscape';
@@ -149,6 +297,7 @@ export default function VideoGenerator() {
   const [contentType, setContentType] = useState('image_to_ugc');
   const [selectedPlatforms, setSelectedPlatforms] = useState(['instagram_reels', 'tiktok']);
   const [selectedIndustry, setSelectedIndustry] = useState('retail');
+  const [selectedArchetype, setSelectedArchetype] = useState('everyman');
   const [selectedStyle, setSelectedStyle] = useState('realistic');
   const [selectedMusic, setSelectedMusic] = useState('upbeat_energetic');
   const [selectedRatio, setSelectedRatio] = useState('portrait');
@@ -156,6 +305,19 @@ export default function VideoGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewPlaying, setPreviewPlaying] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(true);
+  
+  // Update recommendations when industry changes
+  useEffect(() => {
+    const industryConfig = INDUSTRY_CONFIGS[selectedIndustry];
+    if (industryConfig) {
+      setSelectedArchetype(industryConfig.defaultArchetype);
+      setSelectedMusic(industryConfig.recommendedMusicStyle[0]);
+      if (industryConfig.preferredVideoTypes.includes(contentType) === false) {
+        setContentType(industryConfig.preferredVideoTypes[0]);
+      }
+      setShowRecommendations(true);
+    }
+  }, [selectedIndustry]);
 
   const [settings, setSettings] = useState({
     numberOfScenes: 'auto',
@@ -182,11 +344,19 @@ export default function VideoGenerator() {
   };
 
   const handleApplyRecommendation = () => {
-    setSelectedStyle('realistic');
-    setSelectedMusic('upbeat_energetic');
-    setSelectedRatio('portrait');
+    const industryConfig = INDUSTRY_CONFIGS[selectedIndustry];
+    if (industryConfig) {
+      setSelectedArchetype(industryConfig.defaultArchetype);
+      setSelectedMusic(industryConfig.recommendedMusicStyle[0]);
+      setSelectedStyle(industryConfig.visualStyle.includes('vibrant') ? 'vivid' : 'realistic');
+      const recommendedRatio = getRecommendedAspectRatio(selectedPlatforms);
+      setSelectedRatio(recommendedRatio);
+    }
     setShowRecommendations(false);
   };
+  
+  const currentIndustryConfig = INDUSTRY_CONFIGS[selectedIndustry];
+  const currentArchetype = BRAND_ARCHETYPES[selectedArchetype];
 
   return (
     <>
@@ -583,20 +753,23 @@ export default function VideoGenerator() {
                     </div>
                     <div className="grid grid-cols-3 gap-6 my-4">
                       <div className="space-y-1">
-                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Video Style</p>
-                        <p className="text-sm font-semibold">Realistic</p>
+                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Brand Personality</p>
+                        <p className="text-sm font-semibold">{currentArchetype?.name || 'Everyman'}</p>
                       </div>
                       <div className="space-y-1">
-                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">BGM Mood</p>
-                        <p className="text-sm font-semibold">Upbeat / Energetic</p>
+                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Music Style</p>
+                        <p className="text-sm font-semibold">{BACKGROUND_MUSIC_OPTIONS.find(m => m.id === currentIndustryConfig?.recommendedMusicStyle[0])?.name || 'Upbeat'}</p>
                       </div>
                       <div className="space-y-1">
-                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Aspect Ratio</p>
-                        <p className="text-sm font-semibold">9:16 (Portrait)</p>
+                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Visual Style</p>
+                        <p className="text-sm font-semibold capitalize">{currentIndustryConfig?.visualStyle.replace('_', ' ') || 'Modern'}</p>
                       </div>
                     </div>
                     <p className="text-sm text-white/70 leading-relaxed max-w-2xl mb-5">
-                      "Realistic style builds trust for product authenticity. Upbeat music drives urgency. Vertical format maximizes mobile screen real estate for your selected TikTok and Reels platforms."
+                      {currentIndustryConfig ? 
+                        `${currentArchetype?.name} archetype for ${currentIndustryConfig.name} creates ${currentArchetype?.description}. ${currentIndustryConfig.visualStyle.replace('_', ' ')} visuals with ${currentIndustryConfig.recommendedPacing} pacing optimized for your platforms.`
+                        : 'AI-optimized settings for your industry and platforms.'
+                      }
                     </p>
                     <button 
                       onClick={handleApplyRecommendation}
