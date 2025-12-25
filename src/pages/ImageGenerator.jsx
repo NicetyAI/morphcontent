@@ -789,11 +789,11 @@ export default function ImageGenerator() {
                 <span className="text-xs text-gray-500">{variations.length} total</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold mr-2" style={{ color: '#000000' }}>Download Mode:</span>
-                <button className="text-xs font-semibold px-3 py-1 bg-indigo-100 rounded-md border border-indigo-200" style={{ color: '#000000' }}>
+                <span className="text-xs font-semibold mr-2" style={{ color: '#000000 !important' }}>Download Mode:</span>
+                <button className="text-xs font-semibold px-3 py-1 rounded-md border border-indigo-200" style={{ backgroundColor: '#E0E7FF', color: '#000000 !important' }}>
                   Selected
                 </button>
-                <button className="text-xs font-semibold px-3 py-1 hover:bg-gray-100 rounded-md transition-colors" style={{ color: '#000000' }}>
+                <button className="text-xs font-semibold px-3 py-1 hover:bg-gray-100 rounded-md transition-colors" style={{ color: '#000000 !important' }}>
                   All ({variations.length})
                 </button>
               </div>
