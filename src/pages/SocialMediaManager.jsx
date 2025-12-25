@@ -150,8 +150,7 @@ export default function SocialMediaManager() {
           includeHashtags,
           includeEmojis,
           includeQuestion,
-          ctaType,
-          targetAudience
+          ctaType
         },
         generated_image_url: generatedImageUrl
       });
