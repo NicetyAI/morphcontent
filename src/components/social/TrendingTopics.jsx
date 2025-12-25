@@ -12,7 +12,7 @@ import {
 import { TrendingUp, Flame, Loader2, Sparkles, ArrowRight } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
-export default function TrendingTopics({ industry, onSelectTopic, open, onClose }) {
+export default function TrendingTopics({ industry, country, onSelectTopic, open, onClose }) {
   const [trends, setTrends] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -20,7 +20,8 @@ export default function TrendingTopics({ industry, onSelectTopic, open, onClose 
     setIsLoading(true);
     try {
       const { data: result } = await base44.functions.invoke('getTrendingTopics', {
-        industry
+        industry,
+        country: country || 'us'
       });
       setTrends(result.trends || []);
     } catch (error) {
