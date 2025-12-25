@@ -72,6 +72,7 @@ export default function SocialMediaManager() {
   const [platform, setPlatform] = useState('linkedin');
   const [industry, setIndustry] = useState('automation_ai');
   const [goal, setGoal] = useState('awareness');
+  const [contentType, setContentType] = useState('post');
   const [topic, setTopic] = useState('');
   const [includeHashtags, setIncludeHashtags] = useState(true);
   const [includeEmojis, setIncludeEmojis] = useState(true);
@@ -96,6 +97,7 @@ export default function SocialMediaManager() {
         platform,
         industry,
         goal,
+        contentType,
         topic,
         includeHashtags,
         includeEmojis,
@@ -239,22 +241,40 @@ export default function SocialMediaManager() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">CTA Type</label>
+                <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Content Type</label>
                 <div className="relative">
                   <select
-                    value={ctaType}
-                    onChange={e => setCtaType(e.target.value)}
+                    value={contentType}
+                    onChange={e => setContentType(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-pink-500/20"
                   >
-                    <option value="learn_more">🔗 Learn More</option>
-                    <option value="book_now">📅 Book Now</option>
-                    <option value="download">📥 Download</option>
-                    <option value="contact">📧 Contact Us</option>
-                    <option value="visit_website">🌐 Visit Website</option>
-                    <option value="none">❌ No CTA</option>
+                    <option value="post">📄 Post</option>
+                    <option value="carousel">🎠 Carousel</option>
+                    <option value="story">📱 Story</option>
+                    <option value="ad">📢 Ad</option>
+                    <option value="thread">🧵 Thread</option>
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 </div>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">CTA Type</label>
+              <div className="relative">
+                <select
+                  value={ctaType}
+                  onChange={e => setCtaType(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-pink-500/20"
+                >
+                  <option value="learn_more">🔗 Learn More</option>
+                  <option value="book_now">📅 Book Now</option>
+                  <option value="download">📥 Download</option>
+                  <option value="contact">📧 Contact Us</option>
+                  <option value="visit_website">🌐 Visit Website</option>
+                  <option value="none">❌ No CTA</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               </div>
             </div>
 

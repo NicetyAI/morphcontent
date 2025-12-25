@@ -3,8 +3,8 @@ import BlogGenerator from './pages/BlogGenerator';
 import ContentLibrary from './pages/ContentLibrary';
 import Home from './pages/Home';
 import MediaLibrary from './pages/MediaLibrary';
-import SocialMediaManager from './pages/SocialMediaManager';
 import SharedBlogPreview from './pages/SharedBlogPreview';
+import SocialMediaManager from './pages/SocialMediaManager';
 import __Layout from './Layout.jsx';
 
 
@@ -14,8 +14,8 @@ export const PAGES = {
     "ContentLibrary": ContentLibrary,
     "Home": Home,
     "MediaLibrary": MediaLibrary,
-    "SocialMediaManager": SocialMediaManager,
     "SharedBlogPreview": SharedBlogPreview,
+    "SocialMediaManager": SocialMediaManager,
 }
 
 export const pagesConfig = {
