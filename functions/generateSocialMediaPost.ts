@@ -593,6 +593,45 @@ VARIATION 3 - EDUCATIONAL
 - "Here's what I've learned" framing
 - For thought leadership positioning
 
+═══════════════════════════════════════════════════════
+VISUAL CONTENT REQUIREMENTS
+═══════════════════════════════════════════════════════
+
+Your visualBrief MUST be detailed and actionable for AI image generation:
+
+FOR CAROUSEL/THREAD:
+- Provide SLIDE-BY-SLIDE visual descriptions
+- Format: "SLIDE 1: [detailed description]\n\nSLIDE 2: [detailed description]..." 
+- Include specific colors, layout, text placement, imagery for EACH slide
+- Maintain visual consistency across slides
+- Specify exact design elements (icons, charts, photos, illustrations)
+
+FOR SINGLE POST:
+- Detailed scene description with specific elements
+- Color palette and mood
+- Text overlay placement if applicable
+- Style direction (photographic, illustration, 3D, minimal, etc.)
+- Composition and focal point
+
+FOR STORY:
+- Vertical format considerations
+- Interactive elements placement
+- Text readability on mobile
+- Swipe-up area preservation
+
+FOR AD:
+- Hero visual that stops scrolling
+- Product/service visualization
+- Benefit-forward imagery
+- CTA visual support
+
+QUALITY STANDARDS:
+✓ Be SPECIFIC: "Modern office with MacBook showing analytics dashboard, warm lighting, shallow depth of field" NOT "professional office setting"
+✓ Include design style: minimalist, bold, photorealistic, flat design, 3D render, etc.
+✓ Specify color schemes: exact colors or palette names
+✓ Define text treatment: font style, size hierarchy, positioning
+✓ Detail composition: rule of thirds, centered, asymmetric, etc.
+
 Return ONLY valid JSON with this exact structure:
 {
   "variations": [
@@ -602,7 +641,7 @@ Return ONLY valid JSON with this exact structure:
       "hook": "First 1-2 sentences",
       "content": "Full post with natural rhythm and strategic whitespace",
       "hashtags": ["relevant", "tags"] or null if not requested,
-      "visualBrief": "Specific image/video suggestion",
+      "visualBrief": "HIGHLY DETAILED image generation prompt following requirements above",
       "characterCount": 0
     },
     {
