@@ -19,8 +19,13 @@ const VIDEO_MODELS = [
   },
   {
     id: 'sora-2-pro',
-    name: 'Sora 2 Pro',
+    name: 'Sora 2 Pro Text-to-Video',
     description: 'OpenAI\'s text-to-video model with cinematic quality'
+  },
+  {
+    id: 'sora-2-pro-image',
+    name: 'Sora 2 Pro Image-to-Video',
+    description: 'Animate images into cinematic videos'
   }
 ];
 

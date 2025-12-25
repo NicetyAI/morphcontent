@@ -352,16 +352,16 @@ export default function VideoGenerator() {
   const handleGenerate = async () => {
     setIsGenerating(true);
     try {
-      // Handle Sora model
-      if (selectedModel === 'sora-2-pro') {
-        const aspectRatioMap = {
-          'portrait': 'portrait',
-          'landscape': 'landscape',
-          'square': 'landscape',
-          'classic': 'portrait',
-          'twitter': 'landscape'
-        };
+      const aspectRatioMap = {
+        'portrait': 'portrait',
+        'landscape': 'landscape',
+        'square': 'landscape',
+        'classic': 'portrait',
+        'twitter': 'landscape'
+      };
 
+      // Handle Sora Text-to-Video model
+      if (selectedModel === 'sora-2-pro') {
         const response = await base44.functions.invoke('generateSoraVideo', {
           prompt: videoTopic || 'A professional product showcase video',
           aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
@@ -373,6 +373,12 @@ export default function VideoGenerator() {
         if (response.data?.success) {
           alert('Video generation started! Check the Generated Videos section for status.');
         }
+        return;
+      }
+
+      // Handle Sora Image-to-Video model
+      if (selectedModel === 'sora-2-pro-image') {
+        alert('Please upload an image first in the Input Content section to use Sora Image-to-Video model.');
         return;
       }
 
