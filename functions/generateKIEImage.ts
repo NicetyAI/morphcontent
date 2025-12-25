@@ -32,36 +32,40 @@ Deno.serve(async (req) => {
       ? `${headline}. ${description || prompt}. Professional advertising image for ${platform || 'social media'}.`
       : description || prompt;
 
-    // Call KIE API to generate image
-    const response = await fetch('https://api.kie.ai/api/v1/jobs/text-to-image', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${KIE_API_KEY}`
-      },
-      body: JSON.stringify({
-        prompt: fullPrompt,
-        aspectRatio: aspectRatio,
-        numImages: numImages
-      })
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      return Response.json({ 
-        error: 'KIE API error', 
-        details: error 
-      }, { status: response.status });
+    // Call KIE API to generate image using Flux Kontext API
+    const generatePromises = [];
+    for (let i = 0; i < numImages; i++) {
+      generatePromises.push(
+        fetch('https://api.kie.ai/api/v1/flux/kontext/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${KIE_API_KEY}`
+          },
+          body: JSON.stringify({
+            prompt: fullPrompt,
+            aspectRatio: aspectRatio,
+            model: 'flux-kontext-pro',
+            outputFormat: 'jpeg',
+            enableTranslation: true
+          })
+        }).then(res => res.json())
+      );
     }
+    
+    const responses = await Promise.all(generatePromises);
 
-    const data = await response.json();
-    
-    // KIE API returns task IDs that need to be checked for status
-    const taskIds = data.data?.taskIds || [];
-    
     // Create MediaImage records for tracking
     const imageRecords = [];
-    for (const taskId of taskIds) {
+    for (const responseData of responses) {
+      if (responseData.code !== 200) {
+        console.error('KIE API error:', responseData);
+        continue;
+      }
+      
+      const taskId = responseData.data?.taskId;
+      if (!taskId) continue;
+      
       const imageData = {
         prompt: fullPrompt,
         aspect_ratio: aspectRatio,
@@ -75,9 +79,15 @@ Deno.serve(async (req) => {
       imageRecords.push(record);
     }
     
+    if (imageRecords.length === 0) {
+      return Response.json({ 
+        error: 'Failed to generate any images',
+        details: responses
+      }, { status: 500 });
+    }
+    
     return Response.json({ 
-      success: true, 
-      taskIds: taskIds,
+      success: true,
       status: 'pending',
       imageRecords: imageRecords
     });
