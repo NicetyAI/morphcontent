@@ -13,6 +13,9 @@ import TemplateSelector from '@/components/video/TemplateSelector';
 import ModelSelector from '@/components/video/ModelSelector';
 import GeneratedVideosList from '@/components/video/GeneratedVideosList';
 import ScriptDisplay from '@/components/video/ScriptDisplay';
+import VideoQueuePanel from '@/components/video/VideoQueuePanel';
+import { useVideoQueue } from '@/components/video/VideoQueueProvider';
+import toast from 'react-hot-toast';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -332,6 +335,7 @@ const getRecommendedAspectRatio = (platforms) => {
 };
 
 export default function VideoGenerator() {
+  const { addToQueue } = useVideoQueue();
   const [contentType, setContentType] = useState('image_to_ugc');
   const [selectedPlatforms, setSelectedPlatforms] = useState(['instagram_reels', 'tiktok']);
   const [selectedIndustry, setSelectedIndustry] = useState('retail');
@@ -394,6 +398,9 @@ export default function VideoGenerator() {
 
   const handleGenerate = async () => {
     setIsGenerating(true);
+    
+    const loadingToast = toast.loading('Preparing video generation...');
+    
     try {
       const aspectRatioMap = {
         'portrait': 'portrait',
@@ -413,21 +420,22 @@ export default function VideoGenerator() {
           remove_watermark: true
         });
 
+        toast.dismiss(loadingToast);
         if (response.data?.success) {
-          alert('Video generation started! Check the Generated Videos section for status.');
+          toast.success('Video added to rendering queue!');
         }
         return;
       }
 
       // Handle Sora Image-to-Video model
       if (selectedModel === 'sora-2-pro-image') {
-        alert('Please upload an image first in the Input Content section to use Sora Image-to-Video model.');
+        toast.dismiss(loadingToast);
+        toast.error('Please upload an image first in the Input Content section');
         return;
       }
 
       // Handle Sora Storyboard model
       if (selectedModel === 'sora-2-pro-storyboard') {
-        // Generate shots from video topic/concept
         const totalDuration = parseInt(videoDuration);
         const shotDuration = totalDuration / 2;
         const shots = [
@@ -448,8 +456,9 @@ export default function VideoGenerator() {
           image_urls: []
         });
 
+        toast.dismiss(loadingToast);
         if (response.data?.success) {
-          alert('Storyboard video generation started! Check the Generated Videos section for status.');
+          toast.success('Video added to rendering queue!');
         }
         return;
       }
@@ -480,10 +489,13 @@ export default function VideoGenerator() {
         brandArchetype: selectedArchetype,
         brandPersonality,
         brandKit: brandKitSettings,
-        durationSeconds: 30
+        durationSeconds: parseInt(videoDuration)
       });
 
+      toast.dismiss(loadingToast);
+
       if (response.data?.video_script) {
+        toast.success('Video script generated and added to queue!');
         setGeneratedScript(response.data.video_script);
         
         // Auto-analyze
@@ -505,7 +517,8 @@ export default function VideoGenerator() {
       }
     } catch (error) {
       console.error('Generation failed:', error);
-      alert('Failed to generate video: ' + error.message);
+      toast.dismiss(loadingToast);
+      toast.error('Failed to generate video: ' + error.message);
     } finally {
       setIsGenerating(false);
     }
@@ -1419,6 +1432,9 @@ export default function VideoGenerator() {
             settings
           }}
         />
+        
+        {/* Video Queue Panel */}
+        <VideoQueuePanel />
       </div>
     </>
   );

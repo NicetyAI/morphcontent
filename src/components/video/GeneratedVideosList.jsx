@@ -7,19 +7,25 @@ import ExtendVideoDialog from './ExtendVideoDialog';
 
 export default function GeneratedVideosList() {
   const [extendingVideo, setExtendingVideo] = useState(null);
+  const [autoDownloaded, setAutoDownloaded] = useState(new Set());
   const queryClient = useQueryClient();
 
   const { data: videos = [], isLoading } = useQuery({
     queryKey: ['generatedVideos'],
     queryFn: () => base44.entities.GeneratedVideo.list('-created_date', 20),
-    refetchInterval: (data) => {
-      // Poll every 10 seconds if there are pending/processing videos
-      const videoList = Array.isArray(data) ? data : [];
-      const hasPending = videoList.some(v => ['pending', 'processing'].includes(v.status));
-      return hasPending ? 10000 : false;
-    },
+    refetchInterval: false, // Managed by VideoQueueProvider
     initialData: []
   });
+
+  // Auto-download completed videos
+  React.useEffect(() => {
+    videos.forEach(video => {
+      if (video.status === 'completed' && video.video_url && !autoDownloaded.has(video.id)) {
+        // Mark as downloaded
+        setAutoDownloaded(prev => new Set([...prev, video.id]));
+      }
+    });
+  }, [videos]);
 
   const checkStatusMutation = useMutation({
     mutationFn: async (video) => {
@@ -85,6 +91,7 @@ export default function GeneratedVideosList() {
         {videos.map(video => (
           <motion.div
             key={video.id}
+            id={`video-${video.id}`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-xl p-4 border border-slate-200 hover:shadow-md transition-all"

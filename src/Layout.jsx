@@ -13,7 +13,9 @@ import {
   Video
 } from 'lucide-react';
 import { ImageQueueProvider } from '@/components/ImageQueueProvider';
+import { VideoQueueProvider } from '@/components/video/VideoQueueProvider';
 import { HelmetProvider, Helmet } from 'react-helmet-async';
+import { Toaster } from 'react-hot-toast';
 
 export default function Layout({ children, currentPageName }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -233,9 +235,35 @@ export default function Layout({ children, currentPageName }) {
         {/* Main Content */}
         <div className="flex-1 overflow-auto bg-gray-50">
           <ImageQueueProvider>
-            {children}
+            <VideoQueueProvider>
+              {children}
+            </VideoQueueProvider>
           </ImageQueueProvider>
         </div>
+
+        {/* Toast Notifications */}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            className: 'glass-strong',
+            style: {
+              borderRadius: '12px',
+              padding: '16px',
+            },
+            success: {
+              iconTheme: {
+                primary: '#10b981',
+                secondary: '#ffffff',
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: '#ef4444',
+                secondary: '#ffffff',
+              },
+            },
+          }}
+        />
         </div>
         </HelmetProvider>
         );
