@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Sparkles, Upload, Smartphone, Layout, ChevronDown, ChevronUp, Download, RefreshCcw, Check, Image as ImageIcon, Monitor, CheckCircle2, Star, Info, Maximize2, Zap, Layers, Briefcase, Camera } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import SEO from '@/components/SEO';
+import ImageEditingPanel from '@/components/image/ImageEditingPanel';
+import toast from 'react-hot-toast';
 
 const INDUSTRY_OPTIONS = [
   { value: 'retail', label: 'Retail' },
@@ -370,6 +372,14 @@ export default function ImageGenerator() {
 
             {/* Specs Panel */}
             <div className="w-64 space-y-6 pt-12">
+              {/* AI Editing Tools */}
+              <ImageEditingPanel 
+                imageUrl={activeVariation.imageUrl}
+                onEditComplete={(result) => {
+                  toast.success('Edit queued! Results will appear soon.');
+                }}
+              />
+
               <div className="glass-strong border border-gray-200 rounded-xl p-5 space-y-4 shadow-glass">
                 <h3 className="text-xs font-bold text-gray-700 uppercase tracking-tight flex items-center gap-2">
                   <Info className="w-3 h-3 text-indigo-600" /> Specifications
