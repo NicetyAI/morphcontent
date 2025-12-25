@@ -101,7 +101,7 @@ export default function AdCopyAssistant({
           onClick={() => setMode('generate')}
           className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
             mode === 'generate'
-              ? 'bg-indigo-600 text-white'
+              ? 'bg-green-500 text-white'
               : 'glass border border-gray-300 text-gray-700 hover:bg-gray-50'
           }`}
         >
@@ -205,7 +205,8 @@ export default function AdCopyAssistant({
               </div>
               <button
                 onClick={() => handleSelectVariation(variation)}
-                className="w-full py-1.5 bg-indigo-100 text-indigo-700 rounded text-xs font-bold hover:bg-indigo-200 transition-colors"
+                className="w-full py-1.5 bg-green-100 rounded text-xs font-bold hover:bg-green-200 transition-colors"
+                style={{ color: '#000000' }}
               >
                 Use This Copy
               </button>
@@ -241,7 +242,8 @@ export default function AdCopyAssistant({
               setDescription(optimized.description);
               toast.success('Applied optimized copy!');
             }}
-            className="w-full py-1.5 bg-indigo-100 text-indigo-700 rounded text-xs font-bold hover:bg-indigo-200 transition-colors"
+            className="w-full py-1.5 bg-green-100 rounded text-xs font-bold hover:bg-green-200 transition-colors"
+            style={{ color: '#000000' }}
           >
             Use Optimized Copy
           </button>
