@@ -25,9 +25,10 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Blog Generator', icon: FileText, page: 'BlogGenerator' },
     { name: 'Social Media', icon: PenLine, page: 'SocialMediaManager' },
     { name: 'Video Generator', icon: Video, page: 'VideoGenerator' },
+    { name: 'Image Generator', icon: Image, page: 'ImageGenerator' },
     { name: 'Content Calendar', icon: Calendar, page: 'ContentCalendar' },
     { name: 'Content Library', icon: Library, page: 'ContentLibrary' },
-    { name: 'Media Library', icon: Image, page: 'MediaLibrary' },
+    { name: 'Media Library', icon: Library, page: 'MediaLibrary' },
   ];
 
   return (
