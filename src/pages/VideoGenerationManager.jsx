@@ -76,6 +76,165 @@ const ASPECT_RATIOS = [{
   icon: <Monitor size={20} />
 }];
 
+const INDUSTRY_CONFIGS = {
+  business_law: {
+    id: 'business_law',
+    name: 'Business Law',
+    icon: '⚖️',
+    description: 'Legal services for businesses',
+    defaultArchetype: 'sage',
+    commonTones: ['professional', 'authoritative'],
+    preferredVideoTypes: ['text_to_reel', 'explainer'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['corporate_professional', 'ambient_atmospheric'],
+    typicalColorSchemes: [['#1A1A2E', '#16213E', '#0F3460'], ['#2C3E50', '#34495E', '#95A5A6']],
+    visualStyle: 'clean_professional'
+  },
+  financial_services: {
+    id: 'financial_services',
+    name: 'Financial Services',
+    icon: '💼',
+    description: 'Banking, investment, financial planning',
+    defaultArchetype: 'ruler',
+    commonTones: ['professional', 'sophisticated'],
+    preferredVideoTypes: ['explainer', 'text_to_reel'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['corporate_professional'],
+    typicalColorSchemes: [['#003A70', '#0066CC', '#4A90E2'], ['#1C3F60', '#2C5F8D', '#4A90A4']],
+    visualStyle: 'sophisticated_data_driven'
+  },
+  medical_dental: {
+    id: 'medical_dental',
+    name: 'Medical/Dental',
+    icon: '🦷',
+    description: 'Healthcare, dental practices',
+    defaultArchetype: 'caregiver',
+    commonTones: ['professional', 'empathetic', 'friendly'],
+    preferredVideoTypes: ['testimonial', 'explainer'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['ambient_atmospheric'],
+    typicalColorSchemes: [['#E8F5FF', '#4A90E2', '#0066CC'], ['#FFFFFF', '#00A896', '#028090']],
+    visualStyle: 'clean_caring'
+  },
+  automation_ai: {
+    id: 'automation_ai',
+    name: 'Automation & AI',
+    icon: '🤖',
+    description: 'AI services, automation solutions',
+    defaultArchetype: 'magician',
+    commonTones: ['bold', 'professional', 'innovative'],
+    preferredVideoTypes: ['explainer', 'image_to_ugc'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'corporate_professional'],
+    typicalColorSchemes: [['#0EA5E9', '#7C3AED', '#EC4899'], ['#1E293B', '#3B82F6', '#06B6D4']],
+    visualStyle: 'modern_tech'
+  },
+  retail: {
+    id: 'retail',
+    name: 'Retail & E-commerce',
+    icon: '🛍️',
+    description: 'Online/offline retail',
+    defaultArchetype: 'everyman',
+    commonTones: ['friendly', 'playful', 'aspirational'],
+    preferredVideoTypes: ['image_to_ugc', 'explainer'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic'],
+    typicalColorSchemes: [['#FF6B6B', '#4ECDC4', '#FFE66D'], ['#F7B801', '#F18701', '#F35B04']],
+    visualStyle: 'vibrant_lifestyle'
+  },
+  restaurants: {
+    id: 'restaurants',
+    name: 'Restaurants',
+    icon: '🍕',
+    description: 'Dining, food service',
+    defaultArchetype: 'lover',
+    commonTones: ['friendly', 'playful', 'inviting'],
+    preferredVideoTypes: ['image_to_ugc', 'explainer'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'ambient_atmospheric'],
+    typicalColorSchemes: [['#E63946', '#F1FAEE', '#A8DADC'], ['#D4A574', '#8B4513', '#2F1B0C']],
+    visualStyle: 'appetizing_warm'
+  },
+  health_wellness: {
+    id: 'health_wellness',
+    name: 'Health & Wellness',
+    icon: '🌿',
+    description: 'Wellness, fitness, holistic health',
+    defaultArchetype: 'innocent',
+    commonTones: ['friendly', 'inspirational', 'empathetic'],
+    preferredVideoTypes: ['testimonial', 'explainer'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['ambient_atmospheric'],
+    typicalColorSchemes: [['#A8E6CF', '#DCEDC1', '#FFD3B6'], ['#56AB91', '#2E8B57', '#98D8C8']],
+    visualStyle: 'natural_calming'
+  },
+  long_term_care: {
+    id: 'long_term_care',
+    name: 'Long-Term Home Care',
+    icon: '🏡',
+    description: 'Senior care, home healthcare',
+    defaultArchetype: 'caregiver',
+    commonTones: ['empathetic', 'professional', 'friendly'],
+    preferredVideoTypes: ['testimonial', 'explainer'],
+    recommendedPacing: 'calm',
+    recommendedMusicStyle: ['ambient_atmospheric'],
+    typicalColorSchemes: [['#E8F4F8', '#B8D8E8', '#8AB8D8'], ['#D4E9E2', '#9CC5A1', '#5F9EA0']],
+    visualStyle: 'warm_compassionate'
+  },
+  chiropractic: {
+    id: 'chiropractic',
+    name: 'Chiropractic Care',
+    icon: '💆',
+    description: 'Chiropractic services, pain relief',
+    defaultArchetype: 'hero',
+    commonTones: ['friendly', 'professional', 'reassuring'],
+    preferredVideoTypes: ['testimonial', 'explainer'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['upbeat_energetic'],
+    typicalColorSchemes: [['#3498DB', '#2ECC71', '#E74C3C'], ['#1ABC9C', '#16A085', '#27AE60']],
+    visualStyle: 'active_wellness'
+  },
+  real_estate: {
+    id: 'real_estate',
+    name: 'Real Estate',
+    icon: '🏠',
+    description: 'Property sales, real estate',
+    defaultArchetype: 'explorer',
+    commonTones: ['aspirational', 'professional', 'friendly'],
+    preferredVideoTypes: ['explainer', 'image_to_ugc'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['ambient_atmospheric'],
+    typicalColorSchemes: [['#2C3E50', '#C9A961', '#FFFFFF'], ['#3498DB', '#ECF0F1', '#34495E']],
+    visualStyle: 'aspirational_lifestyle'
+  },
+  home_services: {
+    id: 'home_services',
+    name: 'Home Services',
+    icon: '🔧',
+    description: 'HVAC, plumbing, repairs',
+    defaultArchetype: 'everyman',
+    commonTones: ['friendly', 'professional', 'bold'],
+    preferredVideoTypes: ['image_to_ugc', 'explainer'],
+    recommendedPacing: 'energetic',
+    recommendedMusicStyle: ['upbeat_energetic', 'corporate_professional'],
+    typicalColorSchemes: [['#FF6B35', '#004E89', '#1A659E'], ['#E63946', '#F1FAEE', '#457B9D']],
+    visualStyle: 'reliable_urgent'
+  },
+  regenerative_medicine: {
+    id: 'regenerative_medicine',
+    name: 'Regenerative Medicine',
+    icon: '🧬',
+    description: 'Stem cell therapy, regenerative treatments',
+    defaultArchetype: 'magician',
+    commonTones: ['professional', 'inspirational', 'empathetic'],
+    preferredVideoTypes: ['explainer', 'testimonial'],
+    recommendedPacing: 'moderate',
+    recommendedMusicStyle: ['ambient_atmospheric'],
+    typicalColorSchemes: [['#667EEA', '#764BA2', '#F093FB'], ['#4A90E2', '#7B68EE', '#9370DB']],
+    visualStyle: 'scientific_hopeful'
+  }
+};
+
 export default function VideoGenerationManager() {
   const [contentType, setContentType] = useState('image_to_ugc');
   const [selectedPlatforms, setSelectedPlatforms] = useState(['instagram_reels', 'tiktok']);
@@ -232,12 +391,25 @@ export default function VideoGenerationManager() {
                   onChange={e => setSelectedIndustry(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3"
                 >
-                  <option value="medical_dental">🏥 Medical/Dental</option>
-                  <option value="retail">🛍️ Retail</option>
-                  <option value="restaurants">🍔 Restaurants</option>
-                  <option value="real_estate">🏠 Real Estate</option>
-                  <option value="automation_ai">🤖 Automation & AI</option>
+                  {Object.values(INDUSTRY_CONFIGS).map(industry => (
+                    <option key={industry.id} value={industry.id}>
+                      {industry.icon} {industry.name}
+                    </option>
+                  ))}
                 </select>
+                {selectedIndustry && INDUSTRY_CONFIGS[selectedIndustry] && (
+                  <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs">
+                    <p className="text-slate-600 mb-2">{INDUSTRY_CONFIGS[selectedIndustry].description}</p>
+                    <div className="flex flex-wrap gap-1">
+                      <span className="px-2 py-0.5 bg-pink-100 text-pink-700 rounded-full font-semibold">
+                        {INDUSTRY_CONFIGS[selectedIndustry].visualStyle}
+                      </span>
+                      <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">
+                        {INDUSTRY_CONFIGS[selectedIndustry].recommendedPacing}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </section>
 
               {/* Upload */}
@@ -381,7 +553,7 @@ export default function VideoGenerationManager() {
 
           {/* Right Panel */}
           <section className="flex-1 bg-slate-50 overflow-y-auto p-8">
-            {showRecommendations && (
+            {showRecommendations && selectedIndustry && INDUSTRY_CONFIGS[selectedIndustry] && (
               <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -390,18 +562,34 @@ export default function VideoGenerationManager() {
                 <div className="flex items-start gap-4">
                   <Zap size={24} className="text-pink-400" />
                   <div className="flex-1">
-                    <h3 className="text-lg font-bold mb-2">AI Recommendations</h3>
-                    <p className="text-sm text-white/70 mb-4">
-                      Realistic style builds trust. Upbeat music drives urgency. Vertical format maximizes mobile reach.
-                    </p>
+                    <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
+                      {INDUSTRY_CONFIGS[selectedIndustry].icon} AI Recommendations for {INDUSTRY_CONFIGS[selectedIndustry].name}
+                    </h3>
+                    <div className="space-y-2 mb-4">
+                      <p className="text-sm text-white/70">
+                        <span className="font-semibold text-white">Visual Style:</span> {INDUSTRY_CONFIGS[selectedIndustry].visualStyle.replace('_', ' ')}
+                      </p>
+                      <p className="text-sm text-white/70">
+                        <span className="font-semibold text-white">Recommended Tone:</span> {INDUSTRY_CONFIGS[selectedIndustry].commonTones.join(', ')}
+                      </p>
+                      <p className="text-sm text-white/70">
+                        <span className="font-semibold text-white">Music:</span> {INDUSTRY_CONFIGS[selectedIndustry].recommendedMusicStyle[0].replace('_', ' ')}
+                      </p>
+                      <p className="text-sm text-white/70">
+                        <span className="font-semibold text-white">Pacing:</span> {INDUSTRY_CONFIGS[selectedIndustry].recommendedPacing}
+                      </p>
+                    </div>
                     <button
-                      onClick={() => setShowRecommendations(false)}
-                      className="bg-white text-slate-900 px-6 py-2 rounded-xl font-bold text-sm"
+                      onClick={() => {
+                        setSelectedMusic(INDUSTRY_CONFIGS[selectedIndustry].recommendedMusicStyle[0]);
+                        setShowRecommendations(false);
+                      }}
+                      className="bg-white text-slate-900 px-6 py-2 rounded-xl font-bold text-sm hover:bg-slate-100 transition-colors"
                     >
                       Apply Recommendations
                     </button>
                   </div>
-                  <button onClick={() => setShowRecommendations(false)} className="text-white/40">
+                  <button onClick={() => setShowRecommendations(false)} className="text-white/40 hover:text-white/60 transition-colors">
                     <X size={20} />
                   </button>
                 </div>
