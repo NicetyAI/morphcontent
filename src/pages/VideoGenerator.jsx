@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight, TrendingUp, Save, BookmarkPlus } from 'lucide-react';
+import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight, TrendingUp, Save, BookmarkPlus, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import SEO from '@/components/SEO';
@@ -105,6 +105,35 @@ const BACKGROUND_MUSIC_OPTIONS = [{
   description: 'Tension-building, dramatic music',
   mood: 'Dramatic, Urgent, Attention-grabbing'
 }];
+
+const MODEL_DURATIONS = {
+  'veo3': ['5', '10', '15', '30'],
+  'veo3_fast': ['5', '10', '15', '30'],
+  'veo3_extend': ['5', '10'],
+  'sora-2-pro': ['10', '15', '25'],
+  'sora-2-pro-image': ['10', '15', '25'],
+  'sora-2-pro-storyboard': ['10', '15', '25']
+};
+
+const DURATION_LABELS = {
+  '5': '5 seconds',
+  '10': '10 seconds',
+  '15': '15 seconds',
+  '25': '25 seconds',
+  '30': '30 seconds'
+};
+
+const getModelDurationHint = (model) => {
+  const hints = {
+    'veo3': 'Veo 3.1 Quality supports 5-30 second videos',
+    'veo3_fast': 'Veo 3.1 Fast supports 5-30 second videos',
+    'veo3_extend': 'Veo Extend adds 5-10 seconds to existing videos',
+    'sora-2-pro': 'Sora 2 Pro supports 10, 15, or 25 second videos',
+    'sora-2-pro-image': 'Sora Image-to-Video supports 10, 15, or 25 seconds',
+    'sora-2-pro-storyboard': 'Sora Storyboard supports 10, 15, or 25 seconds total'
+  };
+  return hints[model] || 'Select a duration for your video';
+};
 
 const ASPECT_RATIOS = [{
   id: 'square',
@@ -327,6 +356,7 @@ export default function VideoGenerator() {
   const [selectedModel, setSelectedModel] = useState('veo3_fast');
   const [isGeneratingScript, setIsGeneratingScript] = useState(false);
   const [generatedFullScript, setGeneratedFullScript] = useState(null);
+  const [videoDuration, setVideoDuration] = useState('15');
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -340,6 +370,14 @@ export default function VideoGenerator() {
       setShowRecommendations(true);
     }
   }, [selectedIndustry]);
+
+  // Update duration when model changes to ensure valid selection
+  useEffect(() => {
+    const availableDurations = MODEL_DURATIONS[selectedModel] || ['15'];
+    if (!availableDurations.includes(videoDuration)) {
+      setVideoDuration(availableDurations[0]);
+    }
+  }, [selectedModel]);
 
   const [settings, setSettings] = useState({
     numberOfScenes: 'auto',
@@ -370,7 +408,7 @@ export default function VideoGenerator() {
         const response = await base44.functions.invoke('generateSoraVideo', {
           prompt: videoTopic || 'A professional product showcase video',
           aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
-          n_frames: '10',
+          n_frames: videoDuration,
           size: 'high',
           remove_watermark: true
         });
@@ -390,20 +428,22 @@ export default function VideoGenerator() {
       // Handle Sora Storyboard model
       if (selectedModel === 'sora-2-pro-storyboard') {
         // Generate shots from video topic/concept
+        const totalDuration = parseInt(videoDuration);
+        const shotDuration = totalDuration / 2;
         const shots = [
           {
             Scene: videoTopic || 'A professional product showcase with dynamic lighting',
-            duration: 7.5
+            duration: shotDuration
           },
           {
             Scene: 'Close-up details highlighting key features with cinematic depth',
-            duration: 7.5
+            duration: shotDuration
           }
         ];
 
         const response = await base44.functions.invoke('generateSoraStoryboard', {
           shots,
-          n_frames: '15',
+          n_frames: videoDuration,
           aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
           image_urls: []
         });
@@ -540,7 +580,7 @@ export default function VideoGenerator() {
         topic: videoTopic,
         keywords: keywords.split(',').map(k => k.trim()).filter(k => k),
         target_audience: targetAudience || 'general audience',
-        duration: 30,
+        duration: parseInt(videoDuration),
         industry: selectedIndustry,
         platform: selectedPlatforms[0] || 'social media',
         tone: currentArchetype?.voiceover?.tone || 'professional'
@@ -750,10 +790,42 @@ export default function VideoGenerator() {
 
                 {/* 5. AI Model Selection */}
                 <section>
-                <ModelSelector
-                  selectedModel={selectedModel}
-                  onSelectModel={setSelectedModel}
-                />
+                  <ModelSelector
+                    selectedModel={selectedModel}
+                    onSelectModel={setSelectedModel}
+                  />
+                </section>
+
+                {/* 5b. Video Duration */}
+                <section className="space-y-3">
+                  <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
+                    <Clock size={16} className="text-pink-600" /> Video Duration
+                  </label>
+
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      {(MODEL_DURATIONS[selectedModel] || ['15']).map(duration => (
+                        <button
+                          key={duration}
+                          onClick={() => setVideoDuration(duration)}
+                          className={`px-4 py-2.5 rounded-xl border text-sm font-bold transition-all ${
+                            videoDuration === duration
+                              ? 'bg-pink-50 border-pink-500 text-pink-700 ring-2 ring-pink-200'
+                              : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          {DURATION_LABELS[duration]}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <Info size={14} className="text-blue-600 mt-0.5 flex-shrink-0" />
+                      <p className="text-xs text-blue-700 leading-relaxed">
+                        {getModelDurationHint(selectedModel)}
+                      </p>
+                    </div>
+                  </div>
                 </section>
 
                 {/* 6. Video Script & Details */}
@@ -1256,7 +1328,7 @@ export default function VideoGenerator() {
                   <div className="grid grid-cols-2 gap-y-4">
                     <div className="space-y-1">
                       <p className="text-[10px] text-slate-400 font-bold uppercase">Duration</p>
-                      <p className="text-sm font-semibold text-slate-800">30 seconds</p>
+                      <p className="text-sm font-semibold text-slate-800">{DURATION_LABELS[videoDuration]}</p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] text-slate-400 font-bold uppercase">Resolution</p>
