@@ -6,6 +6,7 @@ import SEO from '@/components/SEO';
 import { BRAND_ARCHETYPES } from '@/components/video/BrandPersonalityConfig';
 import BrandKitManager from '@/components/video/BrandKitManager';
 import ScriptAnalysis from '@/components/video/ScriptAnalysis';
+import ContentIdeasGenerator from '@/components/video/ContentIdeasGenerator';
 
 const VIDEO_STYLES = [{
   id: 'realistic',
@@ -795,6 +796,13 @@ export default function VideoGenerator() {
 
           {/* Right Panel */}
           <section className="flex-1 bg-slate-50 overflow-y-auto p-8 flex flex-col gap-8 custom-scrollbar">
+            {/* Content Ideas Generator */}
+            <ContentIdeasGenerator
+              industry={selectedIndustry}
+              platforms={selectedPlatforms}
+              onUseIdea={(idea) => console.log('Using idea:', idea)}
+            />
+
             {/* Script Analysis */}
             {(generatedScript || isAnalyzing) && (
               <div className="space-y-4">
