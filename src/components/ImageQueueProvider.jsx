@@ -38,6 +38,11 @@ export function ImageQueueProvider({ children }) {
         queryClient.invalidateQueries({ queryKey: ['imageQueue'] });
         queryClient.invalidateQueries({ queryKey: ['mediaImages'] });
       }
+      // If status is 'pending', do nothing - it will be checked again on next interval
+    },
+    onError: (error) => {
+      console.error('Error checking image status:', error);
+      // Don't mark as failed - just log and let it retry on next interval
     },
   });
 
