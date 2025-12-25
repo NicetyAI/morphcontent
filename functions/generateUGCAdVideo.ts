@@ -174,6 +174,60 @@ OUTLAW UGC CHARACTER:
 Apply this archetype personality to character, setting, and delivery style.
 
 ═══════════════════════════════════════════════════════
+INDUSTRY-SPECIFIC UGC GUIDELINES
+═══════════════════════════════════════════════════════
+
+${industry === 'business_law' ? `
+BUSINESS LAW UGC: Professional yet accessible attorney sharing practical legal tip. Focus on risk prevention and protecting the viewer's business.
+` : ''}
+
+${industry === 'financial_services' ? `
+FINANCIAL SERVICES UGC: Trusted advisor sharing money-saving insight. Emphasize security, long-term planning, specific ROI numbers.
+` : ''}
+
+${industry === 'medical_dental' ? `
+MEDICAL/DENTAL UGC: Caring healthcare provider educating patients. Warm, reassuring tone. Focus on comfort, preventive care, patient empowerment.
+` : ''}
+
+${industry === 'automation_ai' ? `
+AUTOMATION & AI UGC: Excited business owner sharing time/money saved. Show specific numbers (hours saved, cost reduced). Before/after workflow emphasis.
+` : ''}
+
+${industry === 'retail' ? `
+RETAIL UGC: Excited shopper unboxing/trying on. Focus on fit, quality, styling versatility. Relatable, trendy, honest opinion style.
+` : ''}
+
+${industry === 'restaurants' ? `
+RESTAURANTS UGC: Diner experiencing amazing food. Sensory reactions (taste, aroma). Show food close-up, genuine excitement, appetite appeal.
+` : ''}
+
+${industry === 'health_wellness' ? `
+HEALTH & WELLNESS UGC: Person sharing wellness journey. Authentic transformation story, sustainable habits, small wins, relatable struggles.
+` : ''}
+
+${industry === 'long_term_care' ? `
+LONG-TERM CARE UGC: Family member grateful for compassionate care. Emphasize peace of mind, dignity, trust, quality of life for loved one.
+` : ''}
+
+${industry === 'chiropractic' ? `
+CHIROPRACTIC UGC: Patient sharing pain relief success. Before/after mobility, specific pain resolved, return to activities, local recommendation.
+` : ''}
+
+${industry === 'real_estate' ? `
+REAL ESTATE UGC: Excited homeowner or buyer. Lifestyle focus (neighborhood, dream home), investment value, emotional connection to "home".
+` : ''}
+
+${industry === 'home_services' ? `
+HOME SERVICES UGC: Relieved homeowner after emergency fix or transformation. Show before/after, emphasize fast response, fair pricing, quality work.
+` : ''}
+
+${industry === 'regenerative_medicine' ? `
+REGENERATIVE MEDICINE UGC: Patient sharing treatment experience. Hopeful tone, science-backed results, improved quality of life, natural healing emphasis.
+` : ''}
+
+Make UGC feel authentically ${industry}-specific, not generic testimonial.
+
+═══════════════════════════════════════════════════════
 UGC AUTHENTICITY PRINCIPLES
 ═══════════════════════════════════════════════════════
 

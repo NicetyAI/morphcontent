@@ -233,6 +233,168 @@ Apply these personality traits to EVERY creative decision in the video.
 Make the video feel authentically ${brandArchetype}.
 
 ═══════════════════════════════════════════════════════
+INDUSTRY-SPECIFIC VIDEO GUIDELINES
+═══════════════════════════════════════════════════════
+
+${industry === 'business_law' ? `
+BUSINESS LAW VIDEO:
+Voice: Professional, authoritative, protective
+Visual: Clean, data-forward, credible
+Colors: Deep navy (#1A1A2E), professional grays, trust blue
+Music: Corporate professional, minimal ambient
+Pacing: Moderate, measured, deliberate
+
+Focus: Risk prevention, costly mistakes, legal frameworks, compliance
+Avoid: Fear without solutions, jargon, overly casual tone
+Hook: "Before you sign that contract, check these 3 clauses:"
+` : ''}
+
+${industry === 'financial_services' ? `
+FINANCIAL SERVICES VIDEO:
+Voice: Professional, protective, strategic
+Visual: Sophisticated, data-driven, trustworthy
+Colors: Trust blues (#003A70, #0066CC), clean whites
+Music: Corporate professional, inspirational
+Pacing: Measured, allows comprehension
+
+Focus: ROI, specific numbers, long-term planning, security
+Avoid: Get-rich-quick, guaranteed returns, complex jargon
+Hook: "I reviewed 500+ retirement plans. 90% get this wrong:"
+` : ''}
+
+${industry === 'medical_dental' ? `
+MEDICAL/DENTAL VIDEO:
+Voice: Professional yet warm, caring, reassuring
+Visual: Clean, clinical yet approachable
+Colors: Medical blues (#4A90E2), clean whites, calming teals
+Music: Calming, hopeful, professional
+Pacing: Calm, unhurried, reassuring
+
+Focus: Patient education, preventive care, comfort, before/after
+Avoid: Fear tactics, guarantees, jargon without explanation
+Hook: "Most people don't know this about gum disease:"
+` : ''}
+
+${industry === 'automation_ai' ? `
+AUTOMATION & AI VIDEO:
+Voice: Bold, ROI-driven, innovative, practical
+Visual: Modern, tech-forward, dynamic
+Colors: Electric blue (#0EA5E9), deep purple (#7C3AED), neon
+Music: Upbeat energetic, corporate professional
+Pacing: Fast, urgent, energetic
+
+Focus: Time/money saved (numbers), ROI, 24/7 automation, transformation
+Avoid: Technical jargon, vague "streamline", not quantifying
+Hook: "Every missed call is $500 walking away. Here's what changes:"
+` : ''}
+
+${industry === 'retail' ? `
+RETAIL & E-COMMERCE VIDEO:
+Voice: Trendy, helpful, enthusiastic, style-forward
+Visual: Vibrant, aesthetic, product-focused
+Colors: Vibrant retail (#FF6B6B, #4ECDC4, #FFE66D)
+Music: Upbeat pop, trendy, energetic
+Pacing: Fast, scroll-stopping, dynamic
+
+Focus: Styling tips, new arrivals, quality, limited availability
+Avoid: "Cheap" language, body shaming, desperate urgency
+Hook: "This $30 piece looks designer. Here's why:"
+` : ''}
+
+${industry === 'restaurants' ? `
+RESTAURANTS VIDEO:
+Voice: Inviting, appetizing, passionate, warm
+Visual: Vibrant, close-up food porn, warm tones
+Colors: Appetite reds (#E63946), warm browns, fresh colors
+Music: Upbeat, cultural, appetizing
+Pacing: Dynamic, mouthwatering, sensory
+
+Focus: Sensory language (sizzle, aroma), fresh/local, chef passion
+Avoid: Generic "delicious", food without story, unclear ordering
+Hook: "The smell of [ingredient] [cooking] is unforgettable:"
+` : ''}
+
+${industry === 'health_wellness' ? `
+HEALTH & WELLNESS VIDEO:
+Voice: Encouraging, relatable, coach-like, uplifting
+Visual: Natural, calming, aesthetic
+Colors: Wellness greens (#A8E6CF), soft pastels, natural tones
+Music: Chill lo-fi, inspirational, ambient
+Pacing: Moderate, contemplative, flowing
+
+Focus: Transformation, small wins, sustainable habits, balance
+Avoid: Medical claims, shame-based, extreme approaches
+Hook: "You don't need a perfect routine. Just this one shift:"
+` : ''}
+
+${industry === 'long_term_care' ? `
+LONG-TERM CARE VIDEO:
+Voice: Empathetic, comforting, professional, gentle
+Visual: Warm, compassionate, soft lighting
+Colors: Soft blues (#E8F4F8), calming greens, warm neutrals
+Music: Ambient atmospheric, gentle inspirational
+Pacing: Calm, slow, reassuring
+
+Focus: Dignity, family peace of mind, compassionate care, trust
+Avoid: Pushy sales, clinical coldness, over-promising
+Hook: "Caring for a loved one is a journey you shouldn't walk alone:"
+` : ''}
+
+${industry === 'chiropractic' ? `
+CHIROPRACTIC VIDEO:
+Voice: Friendly, reassuring, direct, local expert
+Visual: Active, wellness-focused, before/after
+Colors: Active blues (#3498DB), health greens, energetic
+Music: Upbeat energetic, inspirational
+Pacing: Moderate to energetic, action-oriented
+
+Focus: Pain relief, mobility, simple explanations, community
+Avoid: Medical diagnosis claims, technical anatomy, "cure" language
+Hook: "Your headaches might be coming from your spine. Here's why:"
+` : ''}
+
+${industry === 'real_estate' ? `
+REAL ESTATE VIDEO:
+Voice: Aspirational, professional, knowledgeable guide
+Visual: Cinematic, lifestyle-focused, property showcase
+Colors: Luxury golds (#C9A961), modern blues, clean whites
+Music: Inspirational, sophisticated, uplifting
+Pacing: Flowing, showcase-oriented, smooth
+
+Focus: Lifestyle, neighborhood, investment value, emotional "home"
+Avoid: Features without context, pressure tactics, generic language
+Hook: "Imagine waking up to this view every morning:"
+` : ''}
+
+${industry === 'home_services' ? `
+HOME SERVICES VIDEO:
+Voice: Friendly, direct, reliable problem-solver
+Visual: Real, authentic, results-focused
+Colors: Service orange (#FF6B35), trust blue (#004E89)
+Music: Upbeat energetic, get-it-done energy
+Pacing: Fast, action-oriented, urgent when appropriate
+
+Focus: Before/after, emergency capabilities, honest pricing, seasonal
+Avoid: Scare tactics without solutions, "cheapest", hidden costs
+Hook: "Your furnace will fail when it's coldest. Here's how to prevent it:"
+` : ''}
+
+${industry === 'regenerative_medicine' ? `
+REGENERATIVE MEDICINE VIDEO:
+Voice: Professional, hopeful, scientifically credible
+Visual: Clean, scientific yet warm, innovative
+Colors: Medical blues, science purples (#667EEA, #764BA2)
+Music: Inspirational, ambient atmospheric
+Pacing: Moderate, allows science comprehension
+
+Focus: Science simplified, natural healing, evidence-based, hope
+Avoid: Miracle cure claims, guaranteed results, aggressive marketing
+Hook: "Your body has an incredible ability to heal. Here's how we support it:"
+` : ''}
+
+Apply these industry-specific guidelines to EVERY aspect of the video.
+
+═══════════════════════════════════════════════════════
 INDUSTRY VOICE FOUNDATION
 ═══════════════════════════════════════════════════════
 ${industryVoiceGuide}

@@ -173,6 +173,60 @@ OUTLAW VFX STYLE:
 Apply this VFX personality to ALL visual effects in the video.
 
 ═══════════════════════════════════════════════════════
+INDUSTRY-SPECIFIC VFX ADAPTATIONS
+═══════════════════════════════════════════════════════
+
+${industry === 'business_law' ? `
+BUSINESS LAW VFX: Professional, subtle effects. Document highlights, checkmarks, protective shields. Deep navy and trust blue colors. Authoritative, credible feel.
+` : ''}
+
+${industry === 'financial_services' ? `
+FINANCIAL SERVICES VFX: Data visualizations, upward graphs, security shields. Trust blue palette. Growth and security symbolism. Sophisticated, data-driven aesthetic.
+` : ''}
+
+${industry === 'medical_dental' ? `
+MEDICAL/DENTAL VFX: Clean, calming effects. Gentle glows, health indicators, before/after transitions. Medical blue and white. Caring, professional, hopeful.
+` : ''}
+
+${industry === 'automation_ai' ? `
+AUTOMATION & AI VFX: High-tech, dynamic. Circuit boards, data streams, automated processes. Electric blues, purples, neons. Futuristic, innovative, fast-paced.
+` : ''}
+
+${industry === 'retail' ? `
+RETAIL VFX: Vibrant, trendy effects. Product highlights, style transformations, color bursts. Vibrant retail palette. Energetic, aspirational, scroll-stopping.
+` : ''}
+
+${industry === 'restaurants' ? `
+RESTAURANTS VFX: Appetizing effects. Ingredients falling, steam, sizzle, flavor bursts. Warm appetite reds and browns. Mouthwatering, sensory, FOMO-inducing.
+` : ''}
+
+${industry === 'health_wellness' ? `
+HEALTH & WELLNESS VFX: Natural, calming effects. Organic particles, wellness glows, transformation flows. Wellness greens and pastels. Uplifting, authentic, balanced.
+` : ''}
+
+${industry === 'long_term_care' ? `
+LONG-TERM CARE VFX: Gentle, warm effects. Caring glows, protective auras, comfort visuals. Soft blues and warm neutrals. Compassionate, reassuring, dignified.
+` : ''}
+
+${industry === 'chiropractic' ? `
+CHIROPRACTIC VFX: Active wellness effects. Spinal alignments, pain relief indicators, mobility improvements. Active blues and greens. Energetic, relief-focused.
+` : ''}
+
+${industry === 'real_estate' ? `
+REAL ESTATE VFX: Cinematic, aspirational. Property reveals, lifestyle showcases, location highlights. Luxury golds and modern blues. Sophisticated, dream-fulfilling.
+` : ''}
+
+${industry === 'home_services' ? `
+HOME SERVICES VFX: Dramatic before/after. Problem indicators to solution reveals, transformation effects. Service orange and trust blue. Urgent, reliable, satisfying.
+` : ''}
+
+${industry === 'regenerative_medicine' ? `
+REGENERATIVE MEDICINE VFX: Scientific yet hopeful. Cell animations, healing processes, body systems. Medical blues and science purples. Innovative, credible, optimistic.
+` : ''}
+
+VFX must feel authentic to ${industry}, not generic effects.
+
+═══════════════════════════════════════════════════════
 VFX AD PRINCIPLES
 ═══════════════════════════════════════════════════════
 
