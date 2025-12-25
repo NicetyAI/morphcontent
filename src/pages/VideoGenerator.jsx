@@ -312,6 +312,8 @@ export default function VideoGenerator() {
   const [generatedScript, setGeneratedScript] = useState(null);
   const [scriptAnalysis, setScriptAnalysis] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [selectedIdea, setSelectedIdea] = useState(null);
+  const [videoTopic, setVideoTopic] = useState('');
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -358,7 +360,7 @@ export default function VideoGenerator() {
       } : null;
 
       const response = await base44.functions.invoke('generateTextToReelVideo', {
-        topic: 'Sample Product Showcase',
+        topic: videoTopic || 'Sample Product Showcase',
         industry: selectedIndustry,
         platform: selectedPlatforms[0] || 'instagram_reels',
         aspectRatio: selectedRatio,
@@ -415,6 +417,17 @@ export default function VideoGenerator() {
     }
     setShowRecommendations(false);
   };
+
+  const handleUseIdea = (idea) => {
+    setSelectedIdea(idea);
+    setVideoTopic(idea.topic);
+    setSettings({
+      ...settings,
+      characterDescription: idea.script_angle
+    });
+    // Scroll to top of form
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   
   const currentIndustryConfig = INDUSTRY_CONFIGS[selectedIndustry];
   const currentArchetype = BRAND_ARCHETYPES[selectedArchetype];
@@ -451,6 +464,32 @@ export default function VideoGenerator() {
           {/* Left Panel */}
           <aside className="w-[40%] border-r border-slate-200 bg-white overflow-y-auto custom-scrollbar flex flex-col">
             <div className="p-6 space-y-8">
+              {/* Selected Idea Preview */}
+              {selectedIdea && (
+                <div className="bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-200 rounded-2xl p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Zap size={16} className="text-pink-600" />
+                      <p className="text-sm font-bold text-slate-900">Using: {selectedIdea.topic}</p>
+                    </div>
+                    <button
+                      onClick={() => setSelectedIdea(null)}
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-2">"{selectedIdea.hook}"</p>
+                  <div className="flex flex-wrap gap-1">
+                    {selectedIdea.visual_concepts?.slice(0, 3).map((concept, i) => (
+                      <span key={i} className="px-2 py-0.5 bg-white/60 text-pink-700 rounded-full text-[10px] font-semibold">
+                        {concept}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* 1. Content Type */}
               <section className="space-y-3">
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
@@ -800,7 +839,7 @@ export default function VideoGenerator() {
             <ContentIdeasGenerator
               industry={selectedIndustry}
               platforms={selectedPlatforms}
-              onUseIdea={(idea) => console.log('Using idea:', idea)}
+              onUseIdea={handleUseIdea}
             />
 
             {/* Script Analysis */}
