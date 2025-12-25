@@ -229,11 +229,22 @@ export default function SocialMediaManager() {
         {/* Left Column: Form Controls */}
         <div className="lg:col-span-5 space-y-6">
           <header className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-pink-500 rounded-lg shadow-lg shadow-pink-200">
-                <Sparkles className="w-5 h-5 text-white" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-pink-500 rounded-lg shadow-lg shadow-pink-200">
+                  <Sparkles className="w-5 h-5 text-white" />
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-800">Social Media Manager</h1>
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-800">Social Media Manager</h1>
+              <Button
+                onClick={() => setShowSavedPosts(true)}
+                variant="outline"
+                size="sm"
+                className="gap-2"
+              >
+                <Library className="w-4 h-4" />
+                Saved Drafts
+              </Button>
             </div>
             <p className="text-slate-500 text-sm">Create platform-optimized content in seconds with AI.</p>
           </header>
