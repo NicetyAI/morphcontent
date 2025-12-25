@@ -22,39 +22,20 @@ import {
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import ImageEditor from '../components/media/ImageEditor';
+import { useImageQueue } from '@/components/ImageQueueProvider';
 
 export default function MediaLibrary() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [editingImage, setEditingImage] = useState(null);
   const queryClient = useQueryClient();
+  const { pendingImages } = useImageQueue();
 
-  // Fetch media images
+  // Fetch media images - queue system handles pending image checks
   const { data: images = [], isLoading } = useQuery({
     queryKey: ['mediaImages'],
-    queryFn: async () => {
-      const allImages = await base44.entities.MediaImage.list('-created_date');
-      
-      // Auto-check pending images (limit to 5 at a time to avoid overwhelming the API)
-      const pendingImages = allImages.filter(img => img.status === 'pending').slice(0, 5);
-      if (pendingImages.length > 0) {
-        // Check status of pending images in background with proper error handling
-        const checkPromises = pendingImages.map(img => 
-          base44.functions.invoke('checkImageStatus', { mediaImageId: img.id })
-            .then(() => console.log(`Checked status for image ${img.id}`))
-            .catch(err => console.error(`Failed to check status for image ${img.id}:`, err))
-        );
-        
-        // Wait for all checks to complete before returning
-        await Promise.allSettled(checkPromises);
-        
-        // Fetch updated data after checks
-        return await base44.entities.MediaImage.list('-created_date');
-      }
-      
-      return allImages;
-    },
-    refetchInterval: 15000 // Auto-refresh every 15 seconds
+    queryFn: () => base44.entities.MediaImage.list('-created_date'),
+    initialData: [],
   });
 
   // Delete mutation
