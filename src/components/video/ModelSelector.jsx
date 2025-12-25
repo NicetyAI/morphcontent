@@ -26,6 +26,11 @@ const VIDEO_MODELS = [
     id: 'sora-2-pro-image',
     name: 'Sora 2 Pro Image-to-Video',
     description: 'Animate images into cinematic videos'
+  },
+  {
+    id: 'sora-2-pro-storyboard',
+    name: 'Sora 2 Pro Storyboard',
+    description: 'Multi-scene video with custom shot sequences'
   }
 ];
 

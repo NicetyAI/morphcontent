@@ -382,6 +382,33 @@ export default function VideoGenerator() {
         return;
       }
 
+      // Handle Sora Storyboard model
+      if (selectedModel === 'sora-2-pro-storyboard') {
+        // Generate shots from video topic/concept
+        const shots = [
+          {
+            Scene: videoTopic || 'A professional product showcase with dynamic lighting',
+            duration: 7.5
+          },
+          {
+            Scene: 'Close-up details highlighting key features with cinematic depth',
+            duration: 7.5
+          }
+        ];
+
+        const response = await base44.functions.invoke('generateSoraStoryboard', {
+          shots,
+          n_frames: '15',
+          aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
+          image_urls: []
+        });
+
+        if (response.data?.success) {
+          alert('Storyboard video generation started! Check the Generated Videos section for status.');
+        }
+        return;
+      }
+
       // Handle Veo models
       const archetype = BRAND_ARCHETYPES[selectedArchetype];
       const brandPersonality = {
