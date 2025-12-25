@@ -47,8 +47,14 @@ Deno.serve(async (req) => {
     const industryName = industryLabels[industry] || 'Business';
     const countryName = countryLabels[country] || 'United States';
 
+    // Generate dynamic date range
+    const now = new Date();
+    const currentMonth = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1);
+    const nextMonthStr = nextMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
     const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `Find the top 5 trending topics in ${industryName} for social media content RIGHT NOW (October 2025- December 2025) specifically in ${countryName}.
+      prompt: `Find the top 5 trending topics in ${industryName} for social media content RIGHT NOW (${currentMonth} - ${nextMonthStr}) specifically in ${countryName}.
 
 I need CURRENT, REAL trending topics - not generic evergreen content. Look for:
 - Recent news and developments specific to ${countryName}
