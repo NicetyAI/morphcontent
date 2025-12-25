@@ -613,6 +613,13 @@ FOR SINGLE POST:
 - Style direction (photographic, illustration, 3D, minimal, etc.)
 - Composition and focal point
 
+CRITICAL: VARY THE VISUAL APPROACH across the 3 variations:
+✓ Variation 1: Single focused subject (person, product, or scene)
+✓ Variation 2: Action/lifestyle shot with context
+✓ Variation 3: Abstract concept, data visualization, or metaphorical imagery
+✗ AVOID: Repeating the same composition pattern (especially split-screen) across variations
+✗ AVOID: Using "split-screen" or "before/after" unless explicitly relevant to the content
+
 FOR STORY:
 - Vertical format considerations
 - Interactive elements placement
