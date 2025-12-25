@@ -32,22 +32,24 @@ Deno.serve(async (req) => {
       ? `${headline}. ${description || prompt}. Professional advertising image for ${platform || 'social media'}.`
       : description || prompt;
 
-    // Call KIE API to generate image using Flux Kontext API
+    // Call KIE API to generate image using Nano Banana Pro model
     const generatePromises = [];
     for (let i = 0; i < numImages; i++) {
       generatePromises.push(
-        fetch('https://api.kie.ai/api/v1/flux/kontext/generate', {
+        fetch('https://api.kie.ai/api/v1/jobs/createTask', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${KIE_API_KEY}`
           },
           body: JSON.stringify({
-            prompt: fullPrompt,
-            aspectRatio: aspectRatio,
-            model: 'flux-kontext-pro',
-            outputFormat: 'jpeg',
-            enableTranslation: true
+            model: 'nano-banana-pro',
+            input: {
+              prompt: fullPrompt,
+              aspect_ratio: aspectRatio,
+              resolution: '1K',
+              output_format: 'png'
+            }
           })
         }).then(res => res.json())
       );
