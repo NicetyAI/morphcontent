@@ -94,6 +94,7 @@ export default function SocialMediaManager() {
   const [generatedImageUrl, setGeneratedImageUrl] = useState(null);
   const [pollingImageStatus, setPollingImageStatus] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [country, setCountry] = useState('us');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -323,6 +324,36 @@ export default function SocialMediaManager() {
                 </div>
               </div>
               <div>
+                <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Country/Region</label>
+                <div className="relative">
+                  <select
+                    value={country}
+                    onChange={e => setCountry(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-pink-500/20"
+                  >
+                    <option value="us">🇺🇸 United States</option>
+                    <option value="uk">🇬🇧 United Kingdom</option>
+                    <option value="ca">🇨🇦 Canada</option>
+                    <option value="au">🇦🇺 Australia</option>
+                    <option value="de">🇩🇪 Germany</option>
+                    <option value="fr">🇫🇷 France</option>
+                    <option value="es">🇪🇸 Spain</option>
+                    <option value="it">🇮🇹 Italy</option>
+                    <option value="br">🇧🇷 Brazil</option>
+                    <option value="mx">🇲🇽 Mexico</option>
+                    <option value="jp">🇯🇵 Japan</option>
+                    <option value="in">🇮🇳 India</option>
+                    <option value="sg">🇸🇬 Singapore</option>
+                    <option value="ae">🇦🇪 UAE</option>
+                    <option value="za">🇿🇦 South Africa</option>
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div>
                 <label className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 block">Content Type</label>
                 <div className="relative">
                   <select
@@ -339,6 +370,7 @@ export default function SocialMediaManager() {
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 </div>
               </div>
+              <div></div>
             </div>
 
             <div className="mb-6">
@@ -826,6 +858,7 @@ export default function SocialMediaManager() {
 
       <TrendingTopics
         industry={industry}
+        country={country}
         onSelectTopic={(trendTitle) => setTopic(trendTitle)}
         open={showTrending}
         onClose={() => setShowTrending(false)}
