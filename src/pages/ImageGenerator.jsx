@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Sparkles, Upload, Smartphone, Layout, ChevronDown, ChevronUp, Download, RefreshCcw, Check, Image as ImageIcon, Monitor, CheckCircle2, Star, Info, Maximize2, Zap, Layers, Briefcase, Camera, RefreshCw } from 'lucide-react';
+import { Sparkles, Upload, Smartphone, Layout, ChevronDown, ChevronUp, Download, RefreshCcw, Check, Image as ImageIcon, Monitor, CheckCircle2, Star, Info, Maximize2, Zap, Layers, Briefcase, Camera, Save, FolderOpen, Trash2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import SEO from '@/components/SEO';
 import ImageEditingPanel from '@/components/image/ImageEditingPanel';
@@ -8,6 +8,7 @@ import ImageContentIdeas from '@/components/image/ImageContentIdeas';
 import StyleTransferPanel from '@/components/image/StyleTransferPanel';
 import AdCopyAssistant from '@/components/image/AdCopyAssistant';
 import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
 const INDUSTRY_OPTIONS = [
@@ -50,6 +51,10 @@ export default function ImageGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isEnhancingPrompt, setIsEnhancingPrompt] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [templateName, setTemplateName] = useState('');
+  const queryClient = useQueryClient();
   const [variations, setVariations] = useState([
     {
       id: '1',
@@ -190,6 +195,77 @@ export default function ImageGenerator() {
     }
   };
 
+  const { data: savedJobs = [] } = useQuery({
+    queryKey: ['imageGenerationJobs'],
+    queryFn: () => base44.entities.ImageGenerationJob.list('-created_date', 50),
+    initialData: []
+  });
+
+  const saveJobMutation = useMutation({
+    mutationFn: async (jobData) => {
+      return base44.entities.ImageGenerationJob.create(jobData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['imageGenerationJobs'] });
+      toast.success('Job saved as template!');
+      setShowSaveDialog(false);
+      setTemplateName('');
+    }
+  });
+
+  const deleteJobMutation = useMutation({
+    mutationFn: async (id) => {
+      return base44.entities.ImageGenerationJob.delete(id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['imageGenerationJobs'] });
+      toast.success('Template deleted');
+    }
+  });
+
+  const toggleFavoriteMutation = useMutation({
+    mutationFn: async ({ id, isFavorite }) => {
+      return base44.entities.ImageGenerationJob.update(id, { is_favorite: !isFavorite });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['imageGenerationJobs'] });
+    }
+  });
+
+  const handleSaveJob = () => {
+    if (!templateName.trim()) {
+      toast.error('Please enter a name for this template');
+      return;
+    }
+
+    saveJobMutation.mutate({
+      name: templateName,
+      creative_type: creativeType,
+      platforms,
+      industry,
+      headline,
+      description,
+      cta_type: ctaType,
+      advanced_settings: {
+        variations: 6
+      },
+      is_template: true,
+      is_favorite: false
+    });
+  };
+
+  const handleLoadJob = (job) => {
+    setCreativeType(job.creative_type);
+    setPlatforms(job.platforms || []);
+    setIndustry(job.industry);
+    setHeadline(job.headline || '');
+    setDescription(job.description || '');
+    setCtaType(job.cta_type || 'shop_now');
+    setShowTemplates(false);
+    toast.success(`Loaded "${job.name}"`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <>
       <SEO
@@ -210,10 +286,26 @@ export default function ImageGenerator() {
                 </div>
                 <span>AI Image Studio</span>
               </h1>
-              <div className="px-3 py-1 bg-indigo-100 border border-indigo-200 rounded-full text-[10px] text-indigo-700 font-bold tracking-wider uppercase">
-                Pro
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowTemplates(!showTemplates)}
+                  className="p-2 glass border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="My Templates"
+                >
+                  <FolderOpen className="w-4 h-4 text-gray-600" />
+                </button>
+                <button
+                  onClick={() => setShowSaveDialog(true)}
+                  className="p-2 bg-indigo-100 border border-indigo-200 rounded-lg hover:bg-indigo-200 transition-colors"
+                  title="Save as Template"
+                >
+                  <Save className="w-4 h-4 text-indigo-700" />
+                </button>
+                <div className="px-3 py-1 bg-indigo-100 border border-indigo-200 rounded-full text-[10px] text-indigo-700 font-bold tracking-wider uppercase">
+                  Pro
+                </div>
               </div>
-            </div>
+              </div>
 
             {/* 1. Creative Type */}
             <section className="space-y-3">
@@ -437,6 +529,148 @@ export default function ImageGenerator() {
 
         {/* Right Panel: Preview & Results */}
         <div className="flex-1 bg-gray-50 p-8 overflow-y-auto flex flex-col gap-8">
+          {/* Save Dialog */}
+          {showSaveDialog && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="glass-strong border border-gray-200 rounded-2xl p-6 max-w-md w-full shadow-2xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-gray-900">Save as Template</h3>
+                  <button
+                    onClick={() => setShowSaveDialog(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 ml-1 mb-1.5 block">
+                      Template Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={templateName}
+                      onChange={(e) => setTemplateName(e.target.value)}
+                      placeholder="E.g., Summer Sale Campaign"
+                      className="w-full glass border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    />
+                  </div>
+                  <div className="glass border border-gray-200 rounded-lg p-3 space-y-1">
+                    <p className="text-xs font-bold text-gray-700">Template includes:</p>
+                    <ul className="text-xs text-gray-600 space-y-0.5">
+                      <li>• Creative Type: {creativeType}</li>
+                      <li>• Industry: {industry}</li>
+                      <li>• Platforms: {platforms.join(', ')}</li>
+                      <li>• Headline & Description</li>
+                      <li>• CTA Type: {ctaType}</li>
+                    </ul>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleSaveJob}
+                      disabled={saveJobMutation.isPending}
+                      className="flex-1 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                    >
+                      Save Template
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowSaveDialog(false);
+                        setTemplateName('');
+                      }}
+                      className="flex-1 py-2 glass border border-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Templates Section */}
+          {showTemplates && (
+            <div className="glass-strong border border-gray-200 rounded-2xl p-6 shadow-glass">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-bold text-gray-800 uppercase tracking-tight flex items-center gap-2">
+                  <FolderOpen className="w-4 h-4 text-indigo-600" />
+                  Saved Templates ({savedJobs.length})
+                </h3>
+                <button
+                  onClick={() => setShowTemplates(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {savedJobs.length === 0 ? (
+                <div className="text-center py-8">
+                  <FolderOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-sm text-gray-600 font-medium">No templates saved yet</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Save your current settings as a template for quick reuse
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {savedJobs.map((job) => (
+                    <div
+                      key={job.id}
+                      className="glass border border-gray-200 rounded-lg p-3 hover:border-indigo-300 transition-all"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <p className="text-sm font-bold text-gray-900 truncate">{job.name}</p>
+                            {job.is_favorite && (
+                              <Star className="w-3 h-3 text-amber-500 fill-current" />
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-1 mb-2">
+                            <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-semibold">
+                              {job.creative_type}
+                            </span>
+                            <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-[10px] font-semibold">
+                              {job.industry}
+                            </span>
+                          </div>
+                          {job.headline && (
+                            <p className="text-xs text-gray-600 truncate">{job.headline}</p>
+                          )}
+                        </div>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => toggleFavoriteMutation.mutate({ id: job.id, isFavorite: job.is_favorite })}
+                            className={`p-1.5 rounded transition-colors ${
+                              job.is_favorite
+                                ? 'text-amber-500 bg-amber-50'
+                                : 'hover:bg-amber-50 text-gray-400'
+                            }`}
+                            title="Favorite"
+                          >
+                            <Star className={`w-4 h-4 ${job.is_favorite ? 'fill-current' : ''}`} />
+                          </button>
+                          <button
+                            onClick={() => deleteJobMutation.mutate(job.id)}
+                            className="p-1.5 hover:bg-red-100 rounded text-red-600 transition-colors"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleLoadJob(job)}
+                        className="w-full mt-2 py-1.5 bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-200 transition-colors"
+                      >
+                        Load Template
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {/* Main Preview */}
           <div className="w-full flex gap-8">
             <div className="flex-1 space-y-4">
