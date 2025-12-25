@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
     }
 
     // Check status with KIE API using correct endpoint
+    console.log('Checking task ID:', mediaImage.task_id);
     const statusResponse = await fetch(`https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${mediaImage.task_id}`, {
       headers: {
         'Authorization': `Bearer ${Deno.env.get("KIE_AI_IMAGE_API")}`
@@ -37,16 +38,13 @@ Deno.serve(async (req) => {
 
     if (!statusResponse.ok) {
       const errorText = await statusResponse.text();
-      console.error('KIE API error:', errorText);
+      console.error('KIE API error response:', errorText);
+      console.error('KIE API status code:', statusResponse.status);
       
-      await base44.asServiceRole.entities.MediaImage.update(mediaImage.id, {
-        status: 'failed',
-        error_message: `API error: ${errorText}`
-      });
-      
+      // Don't immediately mark as failed - just log and return pending for retry
       return Response.json({ 
-        status: 'failed',
-        error_message: `Failed to check image status: ${errorText}`
+        status: 'pending',
+        error_message: `API returned ${statusResponse.status}, will retry`
       });
     }
 
