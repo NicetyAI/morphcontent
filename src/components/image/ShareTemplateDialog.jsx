@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Share2, Copy, Check, Mail, Globe, Lock } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tantml:react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
 export default function ShareTemplateDialog({ template, onClose }) {
