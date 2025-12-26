@@ -58,42 +58,11 @@ export default function ImageGenerator() {
   const [uploadedImages, setUploadedImages] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const queryClient = useQueryClient();
-  const [variations, setVariations] = useState([
-    {
-      id: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=1000',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=400',
-      format: 'png',
-      width: 1080,
-      height: 1080,
-      fileSize: 245000,
-      isFavorite: false
-    },
-    {
-      id: '2',
-      imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=1000',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=400',
-      format: 'png',
-      width: 1080,
-      height: 1080,
-      fileSize: 312000,
-      isFavorite: true
-    },
-    {
-      id: '3',
-      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1000',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=400',
-      format: 'jpg',
-      width: 1080,
-      height: 1080,
-      fileSize: 189000,
-      isFavorite: false
-    }
-  ]);
-  const [selectedVarId, setSelectedVarId] = useState('1');
+  const [variations, setVariations] = useState([]);
+  const [selectedVarId, setSelectedVarId] = useState(null);
 
   const activeVariation = useMemo(
-    () => variations.find(v => v.id === selectedVarId) || variations[0],
+    () => variations.find(v => v.id === selectedVarId) || variations[0] || null,
     [variations, selectedVarId]
   );
 
@@ -699,171 +668,192 @@ export default function ImageGenerator() {
           {/* Main Preview */}
           <div className="w-full flex gap-8">
             <div className="flex-1 space-y-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-lg font-bold text-gray-900">Main Preview</h2>
-                  <span className="px-2 py-0.5 glass border border-gray-200 text-[10px] rounded uppercase tracking-tight text-gray-600">
-                    {activeVariation.width}x{activeVariation.height}px
-                  </span>
-                </div>
-                <div className="flex gap-2">
-                  <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-600 transition-colors glass">
-                    <Maximize2 className="w-4 h-4" />
-                  </button>
-                  <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-600 transition-colors glass">
-                    <Monitor className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+              {activeVariation ? (
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <h2 className="text-lg font-bold text-gray-900">Main Preview</h2>
+                      <span className="px-2 py-0.5 glass border border-gray-200 text-[10px] rounded uppercase tracking-tight text-gray-600">
+                        {activeVariation.width}x{activeVariation.height}px
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-600 transition-colors glass">
+                        <Maximize2 className="w-4 h-4" />
+                      </button>
+                      <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-600 transition-colors glass">
+                        <Monitor className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
 
-              <div className="aspect-square w-full max-w-[540px] glass-strong rounded-2xl overflow-hidden border border-gray-200 shadow-xl relative group/preview mx-auto">
-                <img
-                  src={activeVariation.imageUrl}
-                  alt="Main Preview"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover/preview:scale-110"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/preview:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                  <button className="w-12 h-12 bg-white rounded-full text-black flex items-center justify-center hover:scale-110 transition-transform shadow-lg">
-                    <Download className="w-6 h-6" />
-                  </button>
-                  <button
-                    onClick={() => toggleFavorite(activeVariation.id)}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-lg ${
-                      activeVariation.isFavorite
-                        ? 'bg-amber-400 text-black'
-                        : 'bg-black/50 text-white'
-                    }`}
-                  >
-                    <Star
-                      className={`w-6 h-6 ${activeVariation.isFavorite ? 'fill-current' : ''}`}
+                  <div className="aspect-square w-full max-w-[540px] glass-strong rounded-2xl overflow-hidden border border-gray-200 shadow-xl relative group/preview mx-auto">
+                    <img
+                      src={activeVariation.imageUrl}
+                      alt="Main Preview"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover/preview:scale-110"
                     />
-                  </button>
-                </div>
-              </div>
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/preview:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                      <button className="w-12 h-12 bg-white rounded-full text-black flex items-center justify-center hover:scale-110 transition-transform shadow-lg">
+                        <Download className="w-6 h-6" />
+                      </button>
+                      <button
+                        onClick={() => toggleFavorite(activeVariation.id)}
+                        className={`w-12 h-12 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-lg ${
+                          activeVariation.isFavorite
+                            ? 'bg-amber-400 text-black'
+                            : 'bg-black/50 text-white'
+                        }`}
+                      >
+                        <Star
+                          className={`w-6 h-6 ${activeVariation.isFavorite ? 'fill-current' : ''}`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <h2 className="text-lg font-bold text-gray-900">Main Preview</h2>
+                  </div>
+                  <div className="aspect-square w-full max-w-[540px] glass-strong rounded-2xl border border-gray-200 shadow-xl relative mx-auto flex items-center justify-center">
+                    <div className="text-center p-8">
+                      <ImageIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                      <p className="text-sm font-medium text-gray-600">No images generated yet</p>
+                      <p className="text-xs text-gray-500 mt-2">Configure settings and click "Generate Images" to create your ad creatives</p>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Specs Panel */}
-            <div className="w-64 space-y-6 pt-12">
-              {/* AI Editing Tools */}
-              <ImageEditingPanel 
-                imageUrl={activeVariation.imageUrl}
-                onEditComplete={(result) => {
-                  toast.success('Edit queued! Results will appear soon.');
-                }}
-              />
+            {activeVariation && (
+              <div className="w-64 space-y-6 pt-12">
+                {/* AI Editing Tools */}
+                <ImageEditingPanel 
+                  imageUrl={activeVariation.imageUrl}
+                  onEditComplete={(result) => {
+                    toast.success('Edit queued! Results will appear soon.');
+                  }}
+                />
 
-              {/* Style Transfer */}
-              <StyleTransferPanel
-                sourceImageUrl={activeVariation.imageUrl}
-                onTransferComplete={(result) => {
-                  toast.success('Style transfer queued! Check results soon.');
-                }}
-              />
+                {/* Style Transfer */}
+                <StyleTransferPanel
+                  sourceImageUrl={activeVariation.imageUrl}
+                  onTransferComplete={(result) => {
+                    toast.success('Style transfer queued! Check results soon.');
+                  }}
+                />
 
-              <div className="glass-strong border border-gray-200 rounded-xl p-5 space-y-4 shadow-glass">
-                <h3 className="text-xs font-bold text-gray-700 uppercase tracking-tight flex items-center gap-2">
-                  <Info className="w-3 h-3 text-indigo-600" /> Specifications
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-600">Format</span>
-                    <span className="text-xs font-bold text-indigo-600 uppercase">
-                      {activeVariation.format}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-600">Aspect Ratio</span>
-                    <span className="text-xs font-bold">1:1 Square</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-600">File Size</span>
-                    <span className="text-xs font-bold">
-                      {formatBytes(activeVariation.fileSize)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-600">Render Time</span>
-                    <span className="text-xs font-bold">4.2s</span>
+                <div className="glass-strong border border-gray-200 rounded-xl p-5 space-y-4 shadow-glass">
+                  <h3 className="text-xs font-bold text-gray-700 uppercase tracking-tight flex items-center gap-2">
+                    <Info className="w-3 h-3 text-indigo-600" /> Specifications
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-gray-600">Format</span>
+                      <span className="text-xs font-bold text-indigo-600 uppercase">
+                        {activeVariation.format}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-gray-600">Aspect Ratio</span>
+                      <span className="text-xs font-bold">1:1 Square</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-gray-600">File Size</span>
+                      <span className="text-xs font-bold">
+                        {formatBytes(activeVariation.fileSize)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-gray-600">Render Time</span>
+                      <span className="text-xs font-bold">4.2s</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="space-y-3">
-                <button className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:shadow-lg transition-all">
-                  <Download className="w-4 h-4" /> Download PNG
-                </button>
-                <button className="w-full py-3 glass border border-gray-300 text-gray-700 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors">
-                  <RefreshCcw className="w-4 h-4" /> Regenerate
-                </button>
-                <button 
-                  onClick={() => handleSaveToLibrary(activeVariation)}
-                  className="w-full py-3 border border-gray-300 text-gray-600 rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors"
-                >
-                  Save to Library
-                </button>
+                <div className="space-y-3">
+                  <button className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:shadow-lg transition-all">
+                    <Download className="w-4 h-4" /> Download PNG
+                  </button>
+                  <button className="w-full py-3 glass border border-gray-300 text-gray-700 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-100 transition-colors">
+                    <RefreshCcw className="w-4 h-4" /> Regenerate
+                  </button>
+                  <button 
+                    onClick={() => handleSaveToLibrary(activeVariation)}
+                    className="w-full py-3 border border-gray-300 text-gray-600 rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors"
+                  >
+                    Save to Library
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Variations Grid */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <h2 className="text-lg font-bold text-gray-900">Variations</h2>
-                <span className="text-xs text-gray-500">{variations.length} total</span>
+          {variations.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-lg font-bold text-gray-900">Variations</h2>
+                  <span className="text-xs text-gray-500">{variations.length} total</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold mr-2" style={{ color: '#000000 !important' }}>Download Mode:</span>
+                  <button className="text-xs font-semibold px-3 py-1 rounded-md border border-indigo-200" style={{ backgroundColor: '#E0E7FF', color: '#000000 !important' }}>
+                    Selected
+                  </button>
+                  <button className="text-xs font-semibold px-3 py-1 hover:bg-gray-100 rounded-md transition-colors" style={{ color: '#000000 !important' }}>
+                    All ({variations.length})
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold mr-2" style={{ color: '#000000 !important' }}>Download Mode:</span>
-                <button className="text-xs font-semibold px-3 py-1 rounded-md border border-indigo-200" style={{ backgroundColor: '#E0E7FF', color: '#000000 !important' }}>
-                  Selected
-                </button>
-                <button className="text-xs font-semibold px-3 py-1 hover:bg-gray-100 rounded-md transition-colors" style={{ color: '#000000 !important' }}>
-                  All ({variations.length})
-                </button>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-5 gap-4">
-              {variations.map((v, i) => (
-                <motion.div
-                  key={v.id}
-                  whileHover={{ y: -4 }}
-                  onClick={() => setSelectedVarId(v.id)}
-                  className={`relative cursor-pointer rounded-xl overflow-hidden border-2 transition-all shadow-sm hover:shadow-md ${
-                    selectedVarId === v.id
-                      ? 'border-indigo-500 ring-2 ring-indigo-200'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <img
-                    src={v.thumbnailUrl}
-                    alt={`Variation ${i + 1}`}
-                    className="w-full aspect-square object-cover"
-                  />
-                  <div className="absolute top-2 right-2">
-                    {v.isFavorite && (
-                      <Star className="w-3 h-3 text-amber-400 fill-current" />
-                    )}
-                  </div>
-                  {selectedVarId === v.id && (
-                    <div className="absolute inset-0 bg-indigo-500/10 flex items-center justify-center pointer-events-none">
-                      <CheckCircle2 className="w-6 h-6 text-indigo-600" />
+              <div className="grid grid-cols-5 gap-4">
+                {variations.map((v, i) => (
+                  <motion.div
+                    key={v.id}
+                    whileHover={{ y: -4 }}
+                    onClick={() => setSelectedVarId(v.id)}
+                    className={`relative cursor-pointer rounded-xl overflow-hidden border-2 transition-all shadow-sm hover:shadow-md ${
+                      selectedVarId === v.id
+                        ? 'border-indigo-500 ring-2 ring-indigo-200'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <img
+                      src={v.thumbnailUrl}
+                      alt={`Variation ${i + 1}`}
+                      className="w-full aspect-square object-cover"
+                    />
+                    <div className="absolute top-2 right-2">
+                      {v.isFavorite && (
+                        <Star className="w-3 h-3 text-amber-400 fill-current" />
+                      )}
                     </div>
-                  )}
-                  <div className="absolute bottom-2 left-2 text-[10px] font-bold text-white px-1.5 py-0.5 bg-black/50 rounded backdrop-blur-sm">
-                    #{i + 1}
-                  </div>
-                </motion.div>
-              ))}
+                    {selectedVarId === v.id && (
+                      <div className="absolute inset-0 bg-indigo-500/10 flex items-center justify-center pointer-events-none">
+                        <CheckCircle2 className="w-6 h-6 text-indigo-600" />
+                      </div>
+                    )}
+                    <div className="absolute bottom-2 left-2 text-[10px] font-bold text-white px-1.5 py-0.5 bg-black/50 rounded backdrop-blur-sm">
+                      #{i + 1}
+                    </div>
+                  </motion.div>
+                ))}
 
-              <div className="border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center aspect-square text-gray-400 hover:text-gray-600 transition-colors cursor-pointer group hover:border-gray-400 glass-subtle">
-                <Sparkles className="w-6 h-6 mb-2 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">
-                  More
-                </span>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center aspect-square text-gray-400 hover:text-gray-600 transition-colors cursor-pointer group hover:border-gray-400 glass-subtle">
+                  <Sparkles className="w-6 h-6 mb-2 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">
+                    More
+                  </span>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* Content Ideas */}
           <section className="space-y-4">
