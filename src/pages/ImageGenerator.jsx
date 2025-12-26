@@ -455,7 +455,7 @@ export default function ImageGenerator() {
                       value={description}
                       onChange={e => setDescription(e.target.value)}
                       rows={2}
-                      className="w-full glass border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none"
+                      className="w-full glass border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-y min-h-[60px]"
                     />
                     <button
                       onClick={handleEnhancePrompt}
