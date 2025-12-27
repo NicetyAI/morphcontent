@@ -14,6 +14,7 @@ import ModelSelector from '@/components/video/ModelSelector';
 import GeneratedVideosList from '@/components/video/GeneratedVideosList';
 import ScriptDisplay from '@/components/video/ScriptDisplay';
 import VideoQueuePanel from '@/components/video/VideoQueuePanel';
+import VideoStyleTransferPanel from '@/components/video/VideoStyleTransferPanel';
 import { useVideoQueue } from '@/components/video/VideoQueueProvider';
 import toast from 'react-hot-toast';
 
@@ -1257,6 +1258,15 @@ export default function VideoGenerator() {
                 onClose={() => setShowTemplates(false)}
               />
             )}
+
+            {/* Video Style Transfer */}
+            <VideoStyleTransferPanel
+              videoUrl={null}
+              videoId={null}
+              onTransferComplete={(result) => {
+                toast.success('Style transfer started! Check Generated Videos section.');
+              }}
+            />
 
             {/* Generated Videos */}
             <div className="space-y-4">
