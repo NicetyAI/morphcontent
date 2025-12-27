@@ -9,7 +9,7 @@ export default function ScriptDisplay({ script }) {
 
   const handleCopy = () => {
     const scriptText = script.scenes?.map(scene => 
-      `${scene.timing}\n${scene.visual_description}\nDialogue: ${scene.dialogue}\n`
+      `${scene.timing}\n${scene.description || scene.visual_description || ''}\nDialogue: ${scene.dialogue || ''}\n`
     ).join('\n') || script.raw_script || '';
     
     navigator.clipboard.writeText(scriptText);
@@ -28,10 +28,22 @@ export default function ScriptDisplay({ script }) {
         <div>
           <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <Video size={20} className="text-pink-600" />
-            {script.title || 'Video Script'}
+            {script.metadata?.topic || script.title || 'Video Script'}
           </h3>
           {script.hook && (
             <p className="text-sm text-slate-600 mt-1">Hook: "{script.hook}"</p>
+          )}
+          {script.metadata && (
+            <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1">
+                <Clock size={12} />
+                {script.metadata.total_duration}s
+              </span>
+              <span>•</span>
+              <span>{script.metadata.scene_count} scenes</span>
+              <span>•</span>
+              <span className="capitalize">{script.metadata.industry}</span>
+            </div>
           )}
         </div>
         <button
@@ -80,7 +92,9 @@ export default function ScriptDisplay({ script }) {
                   <Sparkles size={14} className="text-purple-500 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Visual</p>
-                    <p className="text-sm text-slate-700 leading-relaxed">{scene.visual_description}</p>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {scene.description || scene.visual_description || 'No description available'}
+                    </p>
                   </div>
                 </div>
 
