@@ -19,23 +19,31 @@ export default function VideoGenerationModal({
     const loadingToast = toast.loading('Queuing video generation...');
 
     try {
+      // Map aspect ratio IDs to KIE API format
+      const aspectRatioMap = {
+        'portrait': '9:16',
+        'landscape': '16:9',
+        'square': '1:1',
+        'classic': '3:4',
+        'twitter': '4:3'
+      };
+
       const response = await base44.functions.invoke('generateVeoVideo', {
         prompt: settings.script || settings.videoTopic,
         model: settings.selectedModel,
-        duration: parseInt(settings.videoDuration),
-        aspectRatio: settings.selectedRatio,
-        industry: settings.selectedIndustry,
-        style: settings.selectedStyle
+        aspectRatio: aspectRatioMap[settings.selectedRatio] || '9:16',
+        imageUrls: [],
+        enableTranslation: true
       });
 
       toast.dismiss(loadingToast);
 
-      if (response.data?.success) {
-        toast.success('Video queued for generation! Check results in Generated Videos.');
+      if (response.data?.taskId) {
+        toast.success('Video queued for generation! Check Media Library for results.');
         onVideoQueued(response.data);
         onClose();
       } else {
-        toast.error('Failed to queue video generation');
+        toast.error(response.data?.error || 'Failed to queue video generation');
       }
     } catch (error) {
       toast.dismiss(loadingToast);

@@ -67,7 +67,8 @@ Deno.serve(async (req) => {
       model,
       aspectRatio,
       generationType: finalGenerationType,
-      enableTranslation
+      enableTranslation,
+      durationSeconds: 15 // Default duration for Veo
     };
 
     if (imageUrls.length > 0) {
@@ -102,12 +103,25 @@ Deno.serve(async (req) => {
       }, { status: response.status || 500 });
     }
 
+    // Save to database
+    const videoRecord = await base44.asServiceRole.entities.GeneratedVideo.create({
+      task_id: result.data.taskId,
+      model,
+      prompt,
+      generation_type: finalGenerationType,
+      aspect_ratio: aspectRatio,
+      status: 'processing'
+    });
+
     return Response.json({
+      success: true,
       taskId: result.data.taskId,
+      task_id: result.data.taskId,
       status: 'processing',
       model,
       aspectRatio,
-      generationType: finalGenerationType
+      generationType: finalGenerationType,
+      videoId: videoRecord.id
     });
 
   } catch (error) {
