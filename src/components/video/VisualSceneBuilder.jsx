@@ -7,7 +7,10 @@ export default function VisualSceneBuilder({ clips, onReorder, onUpdateClip, ava
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [selectedClipIndex, setSelectedClipIndex] = useState(null);
+  const [activeClipIndex, setActiveClipIndex] = useState(0);
   const videoRef = useRef(null);
+  const timelineRef = useRef(null);
+  const animationFrameRef = useRef(null);
 
   const handleDragEnd = (result) => {
     if (!result.destination) return;
@@ -39,11 +42,166 @@ export default function VisualSceneBuilder({ clips, onReorder, onUpdateClip, ava
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Get clip start time
+  const getClipStartTime = (index) => {
+    return clips.slice(0, index).reduce((sum, clip) => sum + (clip.clipDuration || clip.duration || 0), 0);
+  };
+
+  // Get current clip based on time
+  const getCurrentClipIndex = (time) => {
+    let accumulated = 0;
+    for (let i = 0; i < clips.length; i++) {
+      const clipDuration = clips[i].clipDuration || clips[i].duration || 0;
+      if (time >= accumulated && time < accumulated + clipDuration) {
+        return i;
+      }
+      accumulated += clipDuration;
+    }
+    return clips.length - 1;
+  };
+
+  // Handle play/pause
+  const togglePlay = () => {
+    if (!videoRef.current || clips.length === 0) return;
+    
+    if (isPlaying) {
+      videoRef.current.pause();
+      setIsPlaying(false);
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    } else {
+      videoRef.current.play();
+      setIsPlaying(true);
+      updateTimeline();
+    }
+  };
+
+  // Update timeline as video plays
+  const updateTimeline = () => {
+    if (!videoRef.current || !isPlaying) return;
+
+    const clipIndex = activeClipIndex;
+    const clip = clips[clipIndex];
+    if (!clip) return;
+
+    const clipStartTime = getClipStartTime(clipIndex);
+    const videoTime = videoRef.current.currentTime;
+    const globalTime = clipStartTime + videoTime;
+
+    setCurrentTime(globalTime);
+
+    // Check if we need to move to next clip
+    const clipDuration = clip.clipDuration || clip.duration || 0;
+    if (videoTime >= clipDuration && clipIndex < clips.length - 1) {
+      loadClip(clipIndex + 1);
+    } else if (videoTime >= clipDuration && clipIndex === clips.length - 1) {
+      // End of timeline
+      setIsPlaying(false);
+      setCurrentTime(0);
+      loadClip(0);
+      return;
+    }
+
+    animationFrameRef.current = requestAnimationFrame(updateTimeline);
+  };
+
+  // Load specific clip
+  const loadClip = (index) => {
+    if (!clips[index] || !videoRef.current) return;
+    
+    const clip = clips[index];
+    setActiveClipIndex(index);
+    setSelectedClipIndex(index);
+    
+    videoRef.current.src = clip.video_url;
+    videoRef.current.currentTime = clip.startTrim || 0;
+    
+    if (isPlaying) {
+      videoRef.current.play();
+    }
+  };
+
+  // Handle scrubber click
+  const handleTimelineClick = (e) => {
+    if (!timelineRef.current || clips.length === 0) return;
+    
+    const rect = timelineRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const percentage = x / rect.width;
+    const newTime = percentage * getTotalDuration();
+    
+    seekToTime(newTime);
+  };
+
+  // Seek to specific time
+  const seekToTime = (time) => {
+    const clipIndex = getCurrentClipIndex(time);
+    const clip = clips[clipIndex];
+    if (!clip) return;
+
+    const clipStartTime = getClipStartTime(clipIndex);
+    const clipTime = time - clipStartTime;
+
+    setCurrentTime(time);
+    setActiveClipIndex(clipIndex);
+    setSelectedClipIndex(clipIndex);
+
+    if (videoRef.current) {
+      videoRef.current.src = clip.video_url;
+      videoRef.current.currentTime = (clip.startTrim || 0) + clipTime;
+      
+      if (isPlaying) {
+        videoRef.current.play();
+      }
+    }
+  };
+
+  // Initialize first clip
+  React.useEffect(() => {
+    if (clips.length > 0 && videoRef.current && !videoRef.current.src) {
+      loadClip(0);
+    }
+  }, [clips]);
+
+  // Cleanup
+  React.useEffect(() => {
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, []);
+
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div className="bg-black rounded-2xl overflow-hidden">
         {/* Main Preview Area */}
         <div className="relative bg-gradient-to-b from-slate-900 to-black p-8">
+          {/* Video Preview */}
+          {clips.length > 0 && (
+            <div className="absolute top-4 left-4 w-[300px] h-[200px] rounded-xl overflow-hidden bg-black shadow-2xl border-2 border-purple-500/50">
+              <video
+                ref={videoRef}
+                className="w-full h-full object-contain"
+                onEnded={() => {
+                  if (activeClipIndex < clips.length - 1) {
+                    loadClip(activeClipIndex + 1);
+                  } else {
+                    setIsPlaying(false);
+                    setCurrentTime(0);
+                    loadClip(0);
+                  }
+                }}
+              >
+                <source src={clips[activeClipIndex]?.video_url} type="video/mp4" />
+              </video>
+              <div className="absolute top-2 left-2 px-2 py-1 bg-black/70 backdrop-blur-sm rounded text-white text-xs font-bold">
+                Scene {activeClipIndex + 1}
+              </div>
+            </div>
+          )}
+
           <Droppable droppableId="timeline" direction="horizontal">
             {(provided, snapshot) => (
               <div
@@ -67,11 +225,14 @@ export default function VisualSceneBuilder({ clips, onReorder, onUpdateClip, ava
                           ref={provided.innerRef}
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
-                          onClick={() => setSelectedClipIndex(index)}
+                          onClick={() => {
+                            setSelectedClipIndex(index);
+                            loadClip(index);
+                          }}
                           className={`relative group cursor-pointer transition-all ${
                             snapshot.isDragging ? 'scale-110 rotate-3 z-50' : ''
                           } ${
-                            selectedClipIndex === index ? 'ring-4 ring-purple-500' : ''
+                            activeClipIndex === index ? 'ring-4 ring-purple-500' : selectedClipIndex === index ? 'ring-2 ring-purple-400' : ''
                           }`}
                         >
                           <motion.div
@@ -144,8 +305,9 @@ export default function VisualSceneBuilder({ clips, onReorder, onUpdateClip, ava
           <div className="flex items-center gap-4">
             {/* Play Button */}
             <button
-              onClick={() => setIsPlaying(!isPlaying)}
-              className="w-12 h-12 rounded-full bg-white flex items-center justify-center hover:scale-110 transition-transform shadow-lg"
+              onClick={togglePlay}
+              disabled={clips.length === 0}
+              className="w-12 h-12 rounded-full bg-white flex items-center justify-center hover:scale-110 transition-transform shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPlaying ? (
                 <Pause size={24} className="text-slate-900 ml-0.5" />
@@ -157,14 +319,18 @@ export default function VisualSceneBuilder({ clips, onReorder, onUpdateClip, ava
             {/* Timeline */}
             <div className="flex-1 relative">
               {/* Timeline Bar */}
-              <div className="h-2 bg-slate-700 rounded-full overflow-hidden relative">
+              <div 
+                ref={timelineRef}
+                onClick={handleTimelineClick}
+                className="h-2 bg-slate-700 rounded-full overflow-hidden relative cursor-pointer group"
+              >
                 <div 
-                  className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all"
-                  style={{ width: `${(currentTime / getTotalDuration()) * 100}%` }}
+                  className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all pointer-events-none"
+                  style={{ width: `${getTotalDuration() > 0 ? (currentTime / getTotalDuration()) * 100 : 0}%` }}
                 />
                 <div 
-                  className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg"
-                  style={{ left: `${(currentTime / getTotalDuration()) * 100}%` }}
+                  className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg pointer-events-none transition-all group-hover:scale-125"
+                  style={{ left: `${getTotalDuration() > 0 ? (currentTime / getTotalDuration()) * 100 : 0}%` }}
                 />
               </div>
 
@@ -176,9 +342,12 @@ export default function VisualSceneBuilder({ clips, onReorder, onUpdateClip, ava
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    onClick={() => setSelectedClipIndex(index)}
+                    onClick={() => {
+                      setSelectedClipIndex(index);
+                      loadClip(index);
+                    }}
                     className={`flex-shrink-0 relative group ${
-                      selectedClipIndex === index ? 'ring-2 ring-purple-500' : ''
+                      activeClipIndex === index ? 'ring-2 ring-purple-500' : ''
                     }`}
                   >
                     <div className="w-24 h-16 rounded-lg overflow-hidden bg-slate-800">
