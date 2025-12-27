@@ -10,18 +10,30 @@ Deno.serve(async (req) => {
     }
 
     const {
+      clips,
       videoUrls,
       targetDuration,
       transitionEffect = 'fade',
+      globalTransition = 'fade',
       visualEffect = 'none',
+      globalEffect = 'none',
       musicMood = 'upbeat',
       logoUrl,
       logoPosition = 'bottom-right',
       textOverlays = []
     } = await req.json();
 
-    if (!videoUrls || videoUrls.length === 0) {
-      return Response.json({ error: 'Video URLs are required' }, { status: 400 });
+    const videoClips = clips || (videoUrls || []).map(url => ({
+      videoUrl: url,
+      duration: null,
+      transition: transitionEffect,
+      effect: visualEffect,
+      startTrim: 0,
+      endTrim: 0
+    }));
+
+    if (!videoClips || videoClips.length === 0) {
+      return Response.json({ error: 'Video clips are required' }, { status: 400 });
     }
 
     // Get KIE API key
@@ -32,16 +44,18 @@ Deno.serve(async (req) => {
 
     // Build editing instructions for AI
     const editingInstructions = {
-      videos: videoUrls,
+      clips: videoClips.map((clip, index) => ({
+        videoUrl: clip.videoUrl,
+        sequence: index,
+        duration: clip.duration,
+        startTrim: clip.startTrim,
+        endTrim: clip.endTrim,
+        transition: clip.transition,
+        effect: clip.effect
+      })),
       targetDuration,
-      transitions: {
-        type: transitionEffect,
-        duration: 0.5
-      },
-      effects: {
-        visual: visualEffect,
-        colorGrading: visualEffect !== 'none'
-      },
+      globalTransition: globalTransition,
+      globalEffect: globalEffect,
       audio: {
         backgroundMusic: musicMood,
         volume: 0.3
@@ -74,19 +88,22 @@ Deno.serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        videos: videoUrls,
+        clips: videoClips,
         operations: [
           {
             type: 'merge',
-            transition: transitionEffect
+            clips: videoClips.map((clip, i) => ({
+              url: clip.videoUrl,
+              duration: clip.duration,
+              startTrim: clip.startTrim,
+              endTrim: clip.endTrim,
+              transition: clip.transition || globalTransition,
+              effect: clip.effect || globalEffect
+            }))
           },
           {
             type: 'resize',
             targetDuration
-          },
-          visualEffect !== 'none' && {
-            type: 'filter',
-            filter: visualEffect
           },
           logoUrl && {
             type: 'overlay',
@@ -113,7 +130,7 @@ Deno.serve(async (req) => {
       const editJob = await base44.asServiceRole.entities.GeneratedVideo.create({
         task_id: `edit-${Date.now()}`,
         model: 'video-editor',
-        prompt: `Editing ${videoUrls.length} videos with ${transitionEffect} transitions`,
+        prompt: `Editing ${videoClips.length} clips with custom transitions and effects`,
         generation_type: 'VIDEO_EDIT',
         aspect_ratio: '16:9',
         status: 'pending',
@@ -134,7 +151,7 @@ Deno.serve(async (req) => {
     const editedVideo = await base44.asServiceRole.entities.GeneratedVideo.create({
       task_id: result.taskId || `edit-${Date.now()}`,
       model: 'video-editor',
-      prompt: `Edited video: ${videoUrls.length} clips merged`,
+      prompt: `Edited video: ${videoClips.length} clips with custom settings`,
       generation_type: 'VIDEO_EDIT',
       aspect_ratio: '16:9',
       status: result.status || 'processing',

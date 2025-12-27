@@ -68,13 +68,33 @@ export default function VideoEditor() {
     if (selectedVideos.find(v => v.id === video.id)) {
       setSelectedVideos(selectedVideos.filter(v => v.id !== video.id));
     } else {
-      setSelectedVideos([...selectedVideos, video]);
+      setSelectedVideos([...selectedVideos, {
+        ...video,
+        clipDuration: video.duration || 8,
+        clipTransition: 'fade',
+        clipEffect: 'none',
+        startTrim: 0,
+        endTrim: 0
+      }]);
     }
   };
 
   const handleAddToScene = (video, sceneIndex) => {
     const newSelected = [...selectedVideos];
-    newSelected.splice(sceneIndex, 0, video);
+    newSelected.splice(sceneIndex, 0, {
+      ...video,
+      clipDuration: video.duration || 8,
+      clipTransition: 'fade',
+      clipEffect: 'none',
+      startTrim: 0,
+      endTrim: 0
+    });
+    setSelectedVideos(newSelected);
+  };
+
+  const handleUpdateClip = (index, updates) => {
+    const newSelected = [...selectedVideos];
+    newSelected[index] = { ...newSelected[index], ...updates };
     setSelectedVideos(newSelected);
   };
 
@@ -164,10 +184,17 @@ export default function VideoEditor() {
 
     try {
       const response = await base44.functions.invoke('editVideo', {
-        videoUrls: selectedVideos.map(v => v.video_url),
+        clips: selectedVideos.map(v => ({
+          videoUrl: v.video_url,
+          duration: v.clipDuration,
+          transition: v.clipTransition,
+          effect: v.clipEffect,
+          startTrim: v.startTrim,
+          endTrim: v.endTrim
+        })),
         targetDuration,
-        transitionEffect,
-        visualEffect,
+        globalTransition: transitionEffect,
+        globalEffect: visualEffect,
         musicMood,
         logoUrl: logoUrl || null,
         logoPosition,
@@ -321,21 +348,90 @@ export default function VideoEditor() {
                           </div>
                         </div>
                         
-                        {/* Video Card */}
-                        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                          <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 font-bold">
-                            {index + 1}
+                        {/* Video Card with Editing Controls */}
+                        <div className="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 font-bold flex-shrink-0">
+                              {index + 1}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-slate-900 text-sm truncate">{video.name || video.prompt?.slice(0, 60)}...</p>
+                              <p className="text-xs text-slate-500">{video.duration || 8}s • {video.aspect_ratio || '16:9'}</p>
+                            </div>
+                            <button
+                              onClick={() => handleRemoveVideo(video.id)}
+                              className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
+                            >
+                              <X size={16} />
+                            </button>
                           </div>
-                          <div className="flex-1">
-                            <p className="font-semibold text-slate-900 text-sm">{video.name || video.prompt?.slice(0, 60)}...</p>
-                            <p className="text-xs text-slate-500">{video.duration || 8}s • {video.aspect_ratio || '16:9'}</p>
+
+                          {/* Per-Clip Controls */}
+                          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">
+                            <div>
+                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Duration</label>
+                              <input
+                                type="number"
+                                min="1"
+                                max={video.duration || 30}
+                                value={video.clipDuration}
+                                onChange={(e) => handleUpdateClip(index, { clipDuration: parseInt(e.target.value) })}
+                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Transition</label>
+                              <select
+                                value={video.clipTransition}
+                                onChange={(e) => handleUpdateClip(index, { clipTransition: e.target.value })}
+                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
+                              >
+                                {TRANSITION_EFFECTS.map(t => (
+                                  <option key={t.id} value={t.id}>{t.name}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Effect</label>
+                              <select
+                                value={video.clipEffect}
+                                onChange={(e) => handleUpdateClip(index, { clipEffect: e.target.value })}
+                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
+                              >
+                                {VISUAL_EFFECTS.map(e => (
+                                  <option key={e.id} value={e.id}>{e.name}</option>
+                                ))}
+                              </select>
+                            </div>
                           </div>
-                          <button
-                            onClick={() => handleRemoveVideo(video.id)}
-                            className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                          >
-                            <X size={16} />
-                          </button>
+
+                          {/* Trim Controls */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Start Trim (s)</label>
+                              <input
+                                type="number"
+                                min="0"
+                                max={(video.duration || 8) - 1}
+                                step="0.1"
+                                value={video.startTrim}
+                                onChange={(e) => handleUpdateClip(index, { startTrim: parseFloat(e.target.value) })}
+                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">End Trim (s)</label>
+                              <input
+                                type="number"
+                                min="0"
+                                max={(video.duration || 8) - 1}
+                                step="0.1"
+                                value={video.endTrim}
+                                onChange={(e) => handleUpdateClip(index, { endTrim: parseFloat(e.target.value) })}
+                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     ))}
