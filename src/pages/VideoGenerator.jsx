@@ -496,9 +496,9 @@ export default function VideoGenerator() {
       toast.dismiss(loadingToast);
 
       if (response.data?.video_script) {
-        toast.success('Script analyzed! Review improvements before generating video.');
         setGeneratedScript(response.data.video_script);
         setShowAnalysisMode(true);
+        toast.success('Script generated! Analyzing for improvements...');
         
         // Auto-analyze
         setIsAnalyzing(true);
@@ -1251,22 +1251,25 @@ export default function VideoGenerator() {
             <div className="mt-auto p-6 bg-white border-t border-slate-200 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)] sticky bottom-0">
               <button 
                 onClick={handleGenerate}
-                disabled={isGenerating}
-                className={`w-full py-4 rounded-2xl flex items-center justify-center gap-3 font-bold text-white shadow-lg transition-all active:scale-[0.98] ${
-                  isGenerating 
+                disabled={isGenerating || !videoTopic.trim()}
+                className={`w-full py-4 rounded-2xl flex flex-col items-center justify-center gap-1 font-bold text-white shadow-lg transition-all active:scale-[0.98] ${
+                  isGenerating || !videoTopic.trim()
                     ? 'bg-slate-400 cursor-not-allowed' 
-                    : 'bg-gradient-to-r from-pink-600 to-rose-500 hover:shadow-pink-200 hover:-translate-y-0.5'
+                    : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-pink-200 hover:-translate-y-0.5'
                 }`}
               >
                 {isGenerating ? (
                   <>
                     <RefreshCw className="animate-spin" size={20} />
-                    <span>Processing Content...</span>
+                    <span>Generating Script...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles size={20} />
-                    <span>GENERATE VIDEO</span>
+                    <div className="flex items-center gap-2">
+                      <FileText size={20} />
+                      <span>GENERATE AI SCRIPT</span>
+                    </div>
+                    <span className="text-xs font-normal opacity-90">Review script before generating video</span>
                   </>
                 )}
               </button>
