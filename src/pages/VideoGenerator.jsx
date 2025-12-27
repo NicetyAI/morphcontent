@@ -624,6 +624,12 @@ export default function VideoGenerator() {
       video_style: selectedStyle,
       music_style: selectedMusic,
       aspect_ratio: selectedRatio,
+      video_topic: videoTopic,
+      keywords: keywords,
+      target_audience: targetAudience,
+      video_duration: videoDuration,
+      selected_model: selectedModel,
+      generated_script: generatedScript,
       settings
     };
     setShowSaveTemplateDialog(true);
@@ -637,6 +643,12 @@ export default function VideoGenerator() {
     setSelectedStyle(template.video_style);
     setSelectedMusic(template.music_style);
     setSelectedRatio(template.aspect_ratio);
+    setVideoTopic(template.video_topic || '');
+    setKeywords(template.keywords || '');
+    setTargetAudience(template.target_audience || '');
+    setVideoDuration(template.video_duration || '15');
+    setSelectedModel(template.selected_model || 'veo3_fast');
+    setGeneratedScript(template.generated_script || null);
     setSettings(template.settings || settings);
     setShowTemplates(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
