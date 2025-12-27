@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
 import VideoEditingTemplates from '@/components/video/VideoEditingTemplates';
 import BrandAssetManager from '@/components/video/BrandAssetManager';
+import TimelineEditor from '@/components/video/TimelineEditor';
 
 const TRANSITION_EFFECTS = [
   { id: 'fade', name: 'Fade', description: 'Smooth fade transition' },
