@@ -513,9 +513,19 @@ export default function VideoGenerator() {
             brandVoice: selectedBrandKit?.brand_voice || {},
             contentType
           });
-          setScriptAnalysis(analysisResponse.data);
+          
+          console.log('Analysis response:', analysisResponse.data);
+          
+          if (analysisResponse.data) {
+            setScriptAnalysis(analysisResponse.data);
+            toast.success('Script analysis complete!');
+          } else {
+            toast.error('Analysis returned no data');
+          }
         } catch (err) {
           console.error('Analysis failed:', err);
+          toast.error('Failed to analyze script: ' + err.message);
+          setShowAnalysisMode(false);
         } finally {
           setIsAnalyzing(false);
         }
@@ -1333,12 +1343,12 @@ export default function VideoGenerator() {
                     <RefreshCw className="animate-spin w-8 h-8 text-pink-600 mx-auto mb-3" />
                     <p className="text-sm text-slate-600">Analyzing script engagement potential...</p>
                   </div>
-                ) : (
+                ) : scriptAnalysis ? (
                   <>
                     <ScriptAnalysis analysis={scriptAnalysis} />
                     
                     {/* Action Buttons */}
-                    {showAnalysisMode && scriptAnalysis && (
+                    {showAnalysisMode && (
                       <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-6 border-2 border-pink-200 space-y-4">
                         <div className="flex items-center gap-2 mb-2">
                           <Sparkles size={18} className="text-pink-600" />
@@ -1389,6 +1399,12 @@ export default function VideoGenerator() {
                       </div>
                     )}
                   </>
+                ) : (
+                  <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center">
+                    <TrendingUp size={48} className="text-slate-300 mx-auto mb-3" />
+                    <p className="text-sm text-slate-600 font-semibold">No analysis available</p>
+                    <p className="text-xs text-slate-500 mt-1">Generate a script first to see analysis</p>
+                  </div>
                 )}
               </div>
             )}
