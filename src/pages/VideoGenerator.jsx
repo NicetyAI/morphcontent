@@ -673,7 +673,12 @@ export default function VideoGenerator() {
         .join('\n');
 
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Given this video script:\n\n${generatedScript}\n\nApply these improvements:\n${improvements}\n\nReturn the improved script, maintaining the same structure but incorporating the improvements.`,
+        prompt: `Given this video script:\n\n${generatedScript}\n\nApply these improvements:\n${improvements}\n\nReturn the improved script formatted as multiple scenes with timestamps. Each scene should have:
+- Timestamp (e.g., "0:00-0:05")
+- Scene description/action
+- Dialogue or narration
+
+Format it clearly with scene numbers and timestamps for a ${videoDuration}-second video.`,
         response_json_schema: null
       });
 
