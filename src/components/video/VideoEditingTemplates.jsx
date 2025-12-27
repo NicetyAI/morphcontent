@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { Sparkles, Play, CheckCircle, Wand2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, Play, CheckCircle, Wand2, Music, Save, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import BrandAssetManager from './BrandAssetManager';
 
 const EDITING_TEMPLATES = [
   {
@@ -209,17 +213,87 @@ function TemplateCard({ template, selectedVideos, onSelect, isSelected }) {
 }
 
 function TemplateCustomizer({ template, selectedVideos, onApply, onClose }) {
-  const [customText, setCustomText] = useState('');
-  const [brandLogo, setBrandLogo] = useState('');
-  const [primaryColor, setPrimaryColor] = useState('#8B5CF6');
+  const [sectionTexts, setSectionTexts] = useState({});
+  const [selectedBrandAsset, setSelectedBrandAsset] = useState(null);
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [templateName, setTemplateName] = useState('');
+  const [musicSuggestions, setMusicSuggestions] = useState([]);
+  const [selectedMusic, setSelectedMusic] = useState(template.music);
+  const [loadingMusic, setLoadingMusic] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: brandAssets = [] } = useQuery({
+    queryKey: ['brandAssets'],
+    queryFn: () => base44.entities.BrandAsset.list('-created_date', 50),
+    initialData: []
+  });
+
+  useEffect(() => {
+    const defaultAsset = brandAssets.find(a => a.is_default);
+    if (defaultAsset) setSelectedBrandAsset(defaultAsset);
+  }, [brandAssets]);
+
+  const loadMusicSuggestions = async () => {
+    setLoadingMusic(true);
+    try {
+      const response = await base44.functions.invoke('suggestMusicTracks', {
+        templateCategory: template.id,
+        mood: template.music,
+        duration: template.duration,
+        pacing: template.pacing
+      });
+      setMusicSuggestions(response.data.suggestions || []);
+      toast.success('Music suggestions loaded');
+    } catch (error) {
+      toast.error('Failed to load music suggestions');
+    } finally {
+      setLoadingMusic(false);
+    }
+  };
+
+  const handleSaveTemplate = async () => {
+    if (!templateName.trim()) {
+      toast.error('Please enter a template name');
+      return;
+    }
+
+    setSavingTemplate(true);
+    try {
+      await base44.entities.VideoEditTemplate.create({
+        name: templateName,
+        description: template.description,
+        category: 'custom',
+        duration: template.duration,
+        structure: template.structure,
+        transitions: template.transitions,
+        effects: template.effects,
+        music: selectedMusic,
+        textStyle: template.textStyle,
+        pacing: template.pacing,
+        sectionTexts,
+        brandAssets: selectedBrandAsset ? {
+          logoUrl: selectedBrandAsset.logoUrl,
+          primaryColor: selectedBrandAsset.primaryColor,
+          secondaryColor: selectedBrandAsset.secondaryColor,
+          fontFamily: selectedBrandAsset.fontFamily
+        } : null
+      });
+      queryClient.invalidateQueries({ queryKey: ['videoEditTemplates'] });
+      toast.success('Template saved successfully!');
+    } catch (error) {
+      toast.error('Failed to save template');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
 
   const handleApply = () => {
     onApply({
       ...template,
+      music: selectedMusic,
       customizations: {
-        text: customText,
-        logo: brandLogo,
-        primaryColor
+        sectionTexts,
+        brandAsset: selectedBrandAsset
       }
     });
   };
@@ -263,53 +337,114 @@ function TemplateCustomizer({ template, selectedVideos, onApply, onClose }) {
             </div>
           </div>
 
-          {/* Customization Options */}
+          {/* Section-Specific Text Overlays */}
           <div className="space-y-4">
-            <div>
-              <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">
-                Primary Text/Tagline
-              </label>
-              <input
-                type="text"
-                value={customText}
-                onChange={(e) => setCustomText(e.target.value)}
-                placeholder="e.g., Your Brand. Your Story."
-                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">
-                Brand Logo URL (Optional)
-              </label>
-              <input
-                type="text"
-                value={brandLogo}
-                onChange={(e) => setBrandLogo(e.target.value)}
-                placeholder="https://..."
-                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">
-                Primary Brand Color
-              </label>
-              <div className="flex gap-3 items-center">
-                <input
-                  type="color"
-                  value={primaryColor}
-                  onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-16 h-10 rounded-lg cursor-pointer"
-                />
+            <h4 className="text-sm font-bold text-slate-700 uppercase">Section Text Overlays</h4>
+            {template.structure.map((section, index) => (
+              <div key={section}>
+                <label className="text-xs font-bold text-slate-600 mb-2 block capitalize">
+                  {section.replace('_', ' ')} Text
+                </label>
                 <input
                   type="text"
-                  value={primaryColor}
-                  onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono"
+                  value={sectionTexts[section] || ''}
+                  onChange={(e) => setSectionTexts({ ...sectionTexts, [section]: e.target.value })}
+                  placeholder={`Text for ${section.replace('_', ' ')}...`}
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
                 />
               </div>
+            ))}
+          </div>
+
+          {/* Brand Assets */}
+          <div>
+            <BrandAssetManager
+              selectedAsset={selectedBrandAsset}
+              onSelectAsset={setSelectedBrandAsset}
+            />
+          </div>
+
+          {/* AI Music Suggestions */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-bold text-slate-700 uppercase flex items-center gap-2">
+                <Music size={14} />
+                Music Selection
+              </h4>
+              <button
+                onClick={loadMusicSuggestions}
+                disabled={loadingMusic}
+                className="px-3 py-1 bg-purple-100 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-200 flex items-center gap-1"
+              >
+                <Zap size={12} />
+                {loadingMusic ? 'Loading...' : 'AI Suggest'}
+              </button>
             </div>
+
+            {musicSuggestions.length > 0 ? (
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {musicSuggestions.map((track, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSelectedMusic(track.name)}
+                    className={`w-full p-3 rounded-xl border-2 text-left transition-all ${
+                      selectedMusic === track.name
+                        ? 'border-purple-500 bg-purple-50'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-bold text-slate-900">{track.name}</span>
+                      <span className="text-xs text-slate-500">{track.bpm} BPM</span>
+                    </div>
+                    <p className="text-xs text-slate-600">{track.style}</p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="flex-1 bg-slate-200 rounded-full h-1.5">
+                        <div
+                          className="bg-purple-500 h-1.5 rounded-full"
+                          style={{ width: `${track.energy * 10}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] text-slate-500">Energy: {track.energy}/10</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <select
+                value={selectedMusic}
+                onChange={(e) => setSelectedMusic(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              >
+                <option value="upbeat">Upbeat</option>
+                <option value="chill">Chill</option>
+                <option value="cinematic">Cinematic</option>
+                <option value="corporate">Corporate</option>
+                <option value="ambient">Ambient</option>
+              </select>
+            )}
+          </div>
+
+          {/* Save as Custom Template */}
+          <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
+            <h4 className="text-sm font-bold text-purple-900 mb-2 flex items-center gap-2">
+              <Save size={14} />
+              Save as Custom Template
+            </h4>
+            <input
+              type="text"
+              value={templateName}
+              onChange={(e) => setTemplateName(e.target.value)}
+              placeholder="My Custom Template"
+              className="w-full px-3 py-2 bg-white border border-purple-200 rounded-lg text-sm mb-2"
+            />
+            <button
+              onClick={handleSaveTemplate}
+              disabled={savingTemplate || !templateName.trim()}
+              className="w-full py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 disabled:opacity-50"
+            >
+              {savingTemplate ? 'Saving...' : 'Save Template'}
+            </button>
           </div>
 
           {/* Template Features */}

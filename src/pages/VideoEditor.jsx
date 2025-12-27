@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
 import VideoEditingTemplates from '@/components/video/VideoEditingTemplates';
+import BrandAssetManager from '@/components/video/BrandAssetManager';
 
 const TRANSITION_EFFECTS = [
   { id: 'fade', name: 'Fade', description: 'Smooth fade transition' },
@@ -384,31 +385,13 @@ export default function VideoEditor() {
                 </select>
               </div>
 
-              {/* Logo/Branding */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200">
-                <h3 className="text-sm font-bold text-slate-900 uppercase mb-4 flex items-center gap-2">
-                  <ImageIcon size={16} className="text-purple-600" />
-                  Logo/Branding
-                </h3>
-                <input
-                  type="text"
-                  value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
-                  placeholder="Logo image URL"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm mb-3"
-                />
-                <select
-                  value={logoPosition}
-                  onChange={(e) => setLogoPosition(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-                >
-                  <option value="top-left">Top Left</option>
-                  <option value="top-right">Top Right</option>
-                  <option value="bottom-left">Bottom Left</option>
-                  <option value="bottom-right">Bottom Right</option>
-                  <option value="center">Center</option>
-                </select>
-              </div>
+              {/* Brand Assets */}
+              <BrandAssetManager
+                selectedAsset={null}
+                onSelectAsset={(asset) => {
+                  setLogoUrl(asset.logoUrl || '');
+                }}
+              />
 
               {/* Text Overlays */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200">
