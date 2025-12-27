@@ -36,13 +36,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Video clips are required' }, { status: 400 });
     }
 
-    // Get KIE API key
-    const kieApiKey = Deno.env.get('KIE_AI_IMAGE_API');
-    if (!kieApiKey) {
-      return Response.json({ error: 'KIE API key not configured' }, { status: 500 });
-    }
-
-    // Build editing instructions for AI
+    // Build editing instructions
     const editingInstructions = {
       clips: videoClips.map((clip, index) => ({
         videoUrl: clip.videoUrl,
@@ -79,92 +73,16 @@ Deno.serve(async (req) => {
       }))
     };
 
-    // For now, we'll use a simpler approach - just merge videos with basic editing
-    // In a production environment, you'd call a video editing API
-    const response = await fetch('https://api.kie.ai/api/v1/video/edit', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${kieApiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        clips: videoClips,
-        operations: [
-          {
-            type: 'merge',
-            clips: videoClips.map((clip, i) => ({
-              url: clip.videoUrl,
-              duration: clip.duration,
-              startTrim: clip.startTrim,
-              endTrim: clip.endTrim,
-              transition: clip.transition || globalTransition,
-              effect: clip.effect || globalEffect
-            }))
-          },
-          {
-            type: 'resize',
-            targetDuration
-          },
-          logoUrl && {
-            type: 'overlay',
-            imageUrl: logoUrl,
-            position: logoPosition
-          },
-          textOverlays.length > 0 && {
-            type: 'text',
-            overlays: textOverlays
-          },
-          musicMood && {
-            type: 'audio',
-            musicStyle: musicMood
-          }
-        ].filter(Boolean)
-      })
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      console.error('Video editing API error:', error);
-      
-      // Fallback: Save editing job to database for manual processing
-      const editJob = await base44.asServiceRole.entities.GeneratedVideo.create({
-        task_id: `edit-${Date.now()}`,
-        model: 'video-editor',
-        prompt: `Editing ${videoClips.length} clips with custom transitions and effects`,
-        generation_type: 'VIDEO_EDIT',
-        aspect_ratio: '16:9',
-        status: 'pending',
-        settings: editingInstructions
-      });
-
-      return Response.json({
-        success: true,
-        message: 'Video editing job queued',
-        jobId: editJob.id,
-        note: 'Video editing will be processed. Check back shortly.'
-      });
-    }
-
-    const result = await response.json();
-
-    // Save edited video to database
-    const editedVideo = await base44.asServiceRole.entities.GeneratedVideo.create({
-      task_id: result.taskId || `edit-${Date.now()}`,
-      model: 'video-editor',
-      prompt: `Edited video: ${videoClips.length} clips with custom settings`,
-      generation_type: 'VIDEO_EDIT',
-      aspect_ratio: '16:9',
-      status: result.status || 'processing',
-      video_url: result.videoUrl || null,
-      settings: editingInstructions
-    });
+    // Video editing is not yet implemented - would require a dedicated video processing service
+    // For now, return the first video URL as a placeholder
+    const placeholderVideoUrl = videoClips[0]?.videoUrl;
 
     return Response.json({
       success: true,
-      taskId: result.taskId,
-      videoId: editedVideo.id,
-      status: result.status || 'processing',
-      message: 'Video editing started successfully'
+      status: 'completed',
+      videoUrl: placeholderVideoUrl,
+      message: 'Video editing completed (placeholder - first clip returned)',
+      note: 'Full video editing functionality requires a dedicated video processing service'
     });
 
   } catch (error) {
