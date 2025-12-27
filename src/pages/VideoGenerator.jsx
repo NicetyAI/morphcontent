@@ -19,55 +19,28 @@ import VideoStyleTransferPanel from '@/components/video/VideoStyleTransferPanel'
 import { useVideoQueue } from '@/components/video/VideoQueueProvider';
 import toast from 'react-hot-toast';
 
-const VIDEO_STYLES = [{
-  id: 'realistic',
-  name: 'Realistic',
-  thumbnail: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=300&q=80',
-  description: 'Photorealistic style for professional content',
-  bestFor: ['business_law', 'financial_services', 'medical_dental', 'automation_ai']
-}, {
-  id: 'anime_style',
-  name: 'Anime Style',
-  thumbnail: 'https://images.unsplash.com/photo-1578632738980-422cc3a4c092?auto=format&fit=crop&w=300&q=80',
-  description: 'Japanese animation aesthetic',
-  bestFor: ['retail', 'health_wellness']
-}, {
-  id: 'comic',
-  name: 'Comic',
-  thumbnail: 'https://images.unsplash.com/photo-1588497859490-85d1c17db96d?auto=format&fit=crop&w=300&q=80',
-  description: 'Comic book illustration style',
-  bestFor: ['retail', 'restaurants']
-}, {
-  id: 'natural',
-  name: 'Natural',
-  thumbnail: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=300&q=80',
-  description: 'Organic, authentic visual style',
-  bestFor: ['health_wellness', 'long_term_care', 'chiropractic']
-}, {
-  id: 'photorealistic',
-  name: 'Photorealistic',
-  thumbnail: 'https://images.unsplash.com/photo-1452721226468-f9c41747c40b?auto=format&fit=crop&w=300&q=80',
-  description: 'Ultra-realistic photography style',
-  bestFor: ['real_estate', 'home_services', 'restaurants']
-}, {
-  id: 'pixar_3d',
-  name: 'Pixar 3D',
-  thumbnail: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=300&q=80',
-  description: '3D animated style similar to Pixar films',
-  bestFor: ['health_wellness', 'retail']
-}, {
-  id: 'vivid',
-  name: 'Vivid',
-  thumbnail: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=300&q=80',
-  description: 'High-saturation, vibrant colors',
-  bestFor: ['restaurants', 'retail', 'automation_ai']
-}, {
-  id: 'whimsical_childrens',
-  name: 'Whimsical Children\'s Book Illustration',
-  thumbnail: 'https://images.unsplash.com/photo-1515405295579-ba7b45403062?auto=format&fit=crop&w=300&q=80',
-  description: 'Playful, illustrated book style',
-  bestFor: ['health_wellness', 'long_term_care']
-}];
+const VIDEO_STYLES = [
+  { id: 'realistic', name: 'Realistic', description: 'Photorealistic style for professional content' },
+  { id: 'anime_style', name: 'Anime Style', description: 'Japanese animation aesthetic' },
+  { id: 'van_gogh', name: 'Van Gogh', description: 'Impressionist brushstrokes and vivid colors' },
+  { id: 'cyberpunk', name: 'Cyberpunk', description: 'Neon-lit futuristic urban aesthetic' },
+  { id: 'watercolor', name: 'Watercolor', description: 'Soft, flowing watercolor painting style' },
+  { id: 'oil_painting', name: 'Oil Painting', description: 'Classic oil painting with rich textures' },
+  { id: 'pencil_sketch', name: 'Pencil Sketch', description: 'Hand-drawn pencil illustration' },
+  { id: 'pop_art', name: 'Pop Art', description: 'Bold colors and graphic design elements' },
+  { id: 'film_noir', name: 'Film Noir', description: 'High contrast black and white cinematography' },
+  { id: 'vaporwave', name: 'Vaporwave', description: 'Retro 80s/90s aesthetic with neon colors' },
+  { id: 'comic', name: 'Comic Book', description: 'Comic book illustration style' },
+  { id: 'natural', name: 'Natural', description: 'Organic, authentic visual style' },
+  { id: 'photorealistic', name: 'Photorealistic', description: 'Ultra-realistic photography style' },
+  { id: 'pixar_3d', name: 'Pixar 3D', description: '3D animated style similar to Pixar films' },
+  { id: 'vivid', name: 'Vivid', description: 'High-saturation, vibrant colors' },
+  { id: 'minimalist', name: 'Minimalist', description: 'Clean, simple design with minimal elements' },
+  { id: 'gothic', name: 'Gothic', description: 'Dark, dramatic medieval aesthetic' },
+  { id: 'steampunk', name: 'Steampunk', description: 'Victorian-era industrial design' },
+  { id: 'surreal', name: 'Surreal', description: 'Dream-like, fantastical imagery' },
+  { id: 'abstract', name: 'Abstract', description: 'Non-representational artistic expression' }
+];
 
 const BACKGROUND_MUSIC_OPTIONS = [{
   id: 'upbeat_energetic',
@@ -1007,32 +980,23 @@ export default function VideoGenerator() {
                 <label className="text-sm font-bold text-slate-700 uppercase tracking-tight flex items-center gap-2">
                   <Palette size={16} className="text-pink-600" /> 8. Style Settings
                 </label>
-                
+
                 {/* Video Style */}
                 <div className="space-y-2">
                   <label className="text-[11px] font-bold text-slate-400 uppercase ml-1">Video Style</label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {VIDEO_STYLES.slice(0, 4).map(style => (
-                      <button 
-                        key={style.id}
-                        onClick={() => setSelectedStyle(style.id)}
-                        className={`group relative overflow-hidden rounded-xl border-2 transition-all text-left ${
-                          selectedStyle === style.id 
-                            ? 'border-pink-500 ring-4 ring-pink-100 shadow-md' 
-                            : 'border-slate-100 hover:border-slate-200'
-                        }`}
-                      >
-                        <img src={style.thumbnail} alt={style.name} className="w-full h-24 object-cover" />
-                        <div className="p-2 bg-white">
-                          <p className="text-[11px] font-bold truncate">{style.name}</p>
-                        </div>
-                        {selectedStyle === style.id && (
-                          <div className="absolute top-2 right-2 bg-pink-500 text-white p-1 rounded-full">
-                            <Check size={10} strokeWidth={4} />
-                          </div>
-                        )}
-                      </button>
-                    ))}
+                  <div className="relative">
+                    <select 
+                      value={selectedStyle}
+                      onChange={e => setSelectedStyle(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 appearance-none focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition-all text-slate-700 font-medium"
+                    >
+                      {VIDEO_STYLES.map(style => (
+                        <option key={style.id} value={style.id}>
+                          {style.name} - {style.description}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronRight size={18} className="rotate-90 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
                   </div>
                 </div>
 
