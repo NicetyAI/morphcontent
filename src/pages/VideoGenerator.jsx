@@ -582,6 +582,9 @@ export default function VideoGenerator() {
       speakingPace: pacingMap[conceptDetails.pacing] || 'moderate'
     }));
     
+    // Show success message
+    toast.success('Concept applied! Settings updated with production specs.');
+    
     // Scroll to form
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
