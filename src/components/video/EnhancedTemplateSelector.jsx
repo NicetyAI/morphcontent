@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { FileText, Star, Trash2, Play, Search, Filter, X, Sparkles, TrendingUp, Package, MessageSquare, GraduationCap, Tag } from 'lucide-react';
+import { FileText, Star, Trash2, Play, Search, Filter, X, Sparkles, TrendingUp, Package, MessageSquare, GraduationCap, Tag, FolderOpen, Layers } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -205,9 +205,16 @@ export default function EnhancedTemplateSelector({ onSelectTemplate, onClose }) 
       const matchesCategory = selectedCategory === 'all' || 
         template.category === selectedCategory;
       
-      return matchesSearch && matchesCategory;
+      const matchesFolder = selectedFolder === 'all' || 
+        template.folder === selectedFolder;
+      
+      return matchesSearch && matchesCategory && matchesFolder;
     });
-  }, [userTemplates, searchQuery, selectedCategory, showPreMade]);
+  }, [userTemplates, searchQuery, selectedCategory, selectedFolder, showPreMade]);
+
+  const folders = useMemo(() => {
+    return Array.from(new Set(userTemplates.map(t => t.folder).filter(Boolean)));
+  }, [userTemplates]);
 
   const categories = useMemo(() => {
     const cats = new Set(['all']);
@@ -272,24 +279,53 @@ export default function EnhancedTemplateSelector({ onSelectTemplate, onClose }) 
           </div>
 
           {/* Category Pills */}
-          <div className="flex flex-wrap gap-2 mt-3">
-            {categories.map(cat => {
-              const Icon = CATEGORY_ICONS[cat] || Filter;
-              return (
+          <div className="space-y-2 mt-3">
+            <div className="flex flex-wrap gap-2">
+              {categories.map(cat => {
+                const Icon = CATEGORY_ICONS[cat] || Filter;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
+                      selectedCategory === cat
+                        ? 'bg-gradient-to-r from-pink-600 to-rose-500 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <Icon size={12} />
+                    {cat.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  </button>
+                );
+              })}
+            </div>
+
+            {folders.length > 0 && (
+              <div className="flex flex-wrap gap-2 items-center">
+                <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
+                  <FolderOpen size={12} /> Folders:
+                </span>
                 <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    selectedCategory === cat
-                      ? 'bg-gradient-to-r from-pink-600 to-rose-500 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  onClick={() => setSelectedFolder('all')}
+                  className={`px-2 py-1 rounded text-xs font-medium ${
+                    selectedFolder === 'all' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  <Icon size={12} />
-                  {cat.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  All
                 </button>
-              );
-            })}
+                {folders.map(folder => (
+                  <button
+                    key={folder}
+                    onClick={() => setSelectedFolder(folder)}
+                    className={`px-2 py-1 rounded text-xs font-medium ${
+                      selectedFolder === folder ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {folder}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -442,17 +478,22 @@ function TemplateCard({ template, onSelect, onToggleFavorite, onDelete }) {
         </div>
 
         <div className="flex flex-wrap gap-1.5 mb-3">
+          {template.folder && (
+            <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-[10px] font-semibold flex items-center gap-1">
+              <FolderOpen size={10} /> {template.folder}
+            </span>
+          )}
+          {(template.settings?.intro_screen?.enabled || template.settings?.outro_screen?.enabled) && (
+            <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-[10px] font-semibold flex items-center gap-1">
+              <Layers size={10} /> Intro/Outro
+            </span>
+          )}
           <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-semibold">
             {template.content_type?.replace('_', ' ')}
           </span>
-          <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-[10px] font-semibold">
+          <span className="px-2 py-0.5 bg-green-50 text-green-700 rounded-full text-[10px] font-semibold">
             {template.industry?.replace('_', ' ')}
           </span>
-          {template.platforms?.slice(0, 1).map((platform, i) => (
-            <span key={i} className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full text-[10px] font-semibold">
-              {platform}
-            </span>
-          ))}
         </div>
 
         {template.tags && template.tags.length > 0 && (
