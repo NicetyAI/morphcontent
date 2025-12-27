@@ -213,23 +213,30 @@ export default function VideoEditor() {
                 <p className="text-sm text-slate-600">Merge, enhance, and customize your videos</p>
               </div>
             </div>
-            <button
-              onClick={handleProcess}
-              disabled={isProcessing || selectedVideos.length === 0}
-              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              {isProcessing ? (
-                <>
-                  <Wand2 size={18} className="animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                <>
-                  <Sparkles size={18} />
-                  Process Video
-                </>
-              )}
-            </button>
+            {activeMode === 'manual' && (
+              <button
+                onClick={handleProcess}
+                disabled={isProcessing || selectedVideos.length === 0}
+                className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isProcessing ? (
+                  <>
+                    <Wand2 size={18} className="animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={18} />
+                    Process Video
+                  </>
+                )}
+              </button>
+            )}
+            {activeMode === 'template' && (
+              <div className="text-sm text-slate-600">
+                <p className="font-semibold">Select a template below to get started</p>
+              </div>
+            )}
           </div>
         </header>
 
