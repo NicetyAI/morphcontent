@@ -591,11 +591,13 @@ export default function VideoGenerator() {
 
   const handleGenerateScript = async () => {
     if (!videoTopic.trim()) {
-      alert('Please enter a video topic first');
+      toast.error('Please enter a video topic first');
       return;
     }
 
     setIsGeneratingScript(true);
+    const loadingToast = toast.loading('Generating AI script...');
+    
     try {
       const response = await base44.functions.invoke('generateVideoScript', {
         topic: videoTopic,
@@ -607,13 +609,19 @@ export default function VideoGenerator() {
         tone: currentArchetype?.voiceover?.tone || 'professional'
       });
 
+      toast.dismiss(loadingToast);
+
       if (response.data?.script) {
         setGeneratedFullScript(response.data.script);
-        setGeneratedScript(response.data.script.scenes?.map(s => s.dialogue).join(' ') || '');
+        setGeneratedScript(response.data.script.scenes?.map(s => s.dialogue).join(' ') || response.data.script.raw_script || '');
+        toast.success('Script generated successfully!');
+      } else {
+        toast.error('No script data returned');
       }
     } catch (error) {
       console.error('Script generation failed:', error);
-      alert('Failed to generate script: ' + error.message);
+      toast.dismiss(loadingToast);
+      toast.error('Failed to generate script: ' + (error.response?.data?.error || error.message));
     } finally {
       setIsGeneratingScript(false);
     }
