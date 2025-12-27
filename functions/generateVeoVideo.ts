@@ -103,9 +103,20 @@ Deno.serve(async (req) => {
       }, { status: response.status || 500 });
     }
 
+    // Extract task ID from response
+    const taskId = result.data?.taskId || result.data?.task_id || result.taskId;
+    
+    if (!taskId) {
+      console.error('No task ID in response:', result);
+      return Response.json({
+        error: 'No task ID returned from video generation',
+        details: result
+      }, { status: 500 });
+    }
+
     // Save to database
     const videoRecord = await base44.asServiceRole.entities.GeneratedVideo.create({
-      task_id: result.data.taskId,
+      task_id: taskId,
       model,
       prompt,
       generation_type: finalGenerationType,
@@ -115,8 +126,8 @@ Deno.serve(async (req) => {
 
     return Response.json({
       success: true,
-      taskId: result.data.taskId,
-      task_id: result.data.taskId,
+      taskId: taskId,
+      task_id: taskId,
       status: 'processing',
       model,
       aspectRatio,
