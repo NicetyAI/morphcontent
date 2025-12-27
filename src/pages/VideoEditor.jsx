@@ -177,14 +177,19 @@ export default function VideoEditor() {
       toast.dismiss(loadingToast);
 
       if (response.data?.success) {
-        setProcessedVideo({
-          video_url: response.data.videoUrl,
-          thumbnail_url: response.data.thumbnailUrl,
-          duration: targetDuration,
-          created_at: new Date().toISOString()
-        });
-        toast.success('Video editing complete! Scroll down to view and download.');
-        queryClient.invalidateQueries({ queryKey: ['generatedVideos'] });
+        if (response.data.status === 'processing' || !response.data.videoUrl) {
+          toast.success('Video editing job queued! Check the Media Library for results.');
+          queryClient.invalidateQueries({ queryKey: ['generatedVideos'] });
+        } else {
+          setProcessedVideo({
+            video_url: response.data.videoUrl,
+            thumbnail_url: response.data.thumbnailUrl,
+            duration: targetDuration,
+            created_at: new Date().toISOString()
+          });
+          toast.success('Video editing complete! Scroll down to view and download.');
+          queryClient.invalidateQueries({ queryKey: ['generatedVideos'] });
+        }
       } else {
         toast.error(response.data?.error || 'Video editing failed');
       }
@@ -565,12 +570,14 @@ export default function VideoEditor() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="aspect-video bg-slate-100 rounded-xl overflow-hidden">
+                    <div className="aspect-video bg-slate-900 rounded-xl overflow-hidden relative">
                       <video
-                        src={processedVideo.video_url}
+                        key={processedVideo.video_url}
                         controls
+                        preload="metadata"
                         className="w-full h-full object-contain"
                       >
+                        <source src={processedVideo.video_url} type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
                     </div>
@@ -580,14 +587,29 @@ export default function VideoEditor() {
                         <p className="text-sm font-bold text-green-900">Video Ready!</p>
                         <p className="text-xs text-green-700">Duration: {processedVideo.duration}s</p>
                       </div>
-                      <a
-                        href={processedVideo.video_url}
-                        download="edited-video.mp4"
+                      <button
+                        onClick={async () => {
+                          try {
+                            const response = await fetch(processedVideo.video_url);
+                            const blob = await response.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `edited-video-${Date.now()}.mp4`;
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            window.URL.revokeObjectURL(url);
+                            toast.success('Video downloaded!');
+                          } catch (error) {
+                            toast.error('Failed to download video');
+                          }
+                        }}
                         className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl text-sm font-bold hover:bg-green-700 transition-colors"
                       >
                         <Download size={16} />
                         Download
-                      </a>
+                      </button>
                     </div>
                   </div>
                 </motion.div>
