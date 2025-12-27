@@ -647,7 +647,7 @@ export default function VideoGenerator() {
     setShowSaveTemplateDialog(true);
   };
 
-  const handleApplyTemplate = (template) => {
+  const handleApplyTemplate = async (template) => {
     setContentType(template.content_type);
     setSelectedIndustry(template.industry);
     setSelectedPlatforms(template.platforms || []);
@@ -662,7 +662,23 @@ export default function VideoGenerator() {
     setSelectedModel(template.selected_model || 'veo3_fast');
     setGeneratedScript(template.generated_script || null);
     setSettings(template.settings || settings);
+    
+    // Load linked brand kit if exists
+    if (template.settings?.linked_brand_kit_id) {
+      try {
+        const brandKits = await base44.entities.BrandKit.list();
+        const linkedKit = brandKits.find(k => k.id === template.settings.linked_brand_kit_id);
+        if (linkedKit) {
+          setSelectedBrandKit(linkedKit);
+          toast.success(`Template loaded with "${linkedKit.name}" brand kit!`);
+        }
+      } catch (error) {
+        console.error('Failed to load brand kit:', error);
+      }
+    }
+    
     setShowTemplates(false);
+    toast.success(`Template "${template.name}" applied!`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   

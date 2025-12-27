@@ -153,6 +153,7 @@ const CATEGORY_ICONS = {
 export default function EnhancedTemplateSelector({ onSelectTemplate, onClose }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedFolder, setSelectedFolder] = useState('all');
   const [showPreMade, setShowPreMade] = useState(true);
   const queryClient = useQueryClient();
 
