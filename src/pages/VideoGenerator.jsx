@@ -554,7 +554,11 @@ export default function VideoGenerator() {
 
       if (response.data?.script) {
         setGeneratedFullScript(response.data.script);
-        setGeneratedScript(response.data.script.scenes?.map(s => s.dialogue).join(' ') || response.data.script.raw_script || '');
+        // Extract dialogue from scenes or use raw script
+        const dialogueText = response.data.script.scenes?.map(s => s.dialogue || '').filter(d => d).join(' ') || 
+                             response.data.script.raw_script || 
+                             JSON.stringify(response.data.script);
+        setGeneratedScript(dialogueText);
         toast.success('Script generated successfully!');
       } else {
         toast.error('No script data returned');
