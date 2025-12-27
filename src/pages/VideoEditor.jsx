@@ -47,6 +47,8 @@ export default function VideoEditor() {
   const [showAddText, setShowAddText] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [activeMode, setActiveMode] = useState('template'); // 'template' or 'manual'
+  const [showUpload, setShowUpload] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: generatedVideos = [] } = useQuery({
@@ -55,11 +57,52 @@ export default function VideoEditor() {
     initialData: []
   });
 
+  const { data: uploadedVideos = [] } = useQuery({
+    queryKey: ['uploadedVideos'],
+    queryFn: () => base44.entities.UploadedVideo.list('-created_date', 50),
+    initialData: []
+  });
+
   const handleAddVideo = (video) => {
     if (selectedVideos.find(v => v.id === video.id)) {
       setSelectedVideos(selectedVideos.filter(v => v.id !== video.id));
     } else {
       setSelectedVideos([...selectedVideos, video]);
+    }
+  };
+
+  const handleAddToScene = (video, sceneIndex) => {
+    const newSelected = [...selectedVideos];
+    newSelected.splice(sceneIndex, 0, video);
+    setSelectedVideos(newSelected);
+  };
+
+  const handleUploadVideo = async (file) => {
+    if (!file) return;
+    
+    setUploading(true);
+    const loadingToast = toast.loading('Uploading video...');
+    
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      await base44.entities.UploadedVideo.create({
+        name: file.name,
+        video_url: file_url,
+        duration: 10, // Placeholder, would need video analysis
+        aspect_ratio: '16:9',
+        file_size: file.size
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['uploadedVideos'] });
+      toast.dismiss(loadingToast);
+      toast.success('Video uploaded successfully!');
+      setShowUpload(false);
+    } catch (error) {
+      toast.dismiss(loadingToast);
+      toast.error('Failed to upload video');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -147,6 +190,7 @@ export default function VideoEditor() {
   };
 
   const totalDuration = selectedVideos.reduce((acc, v) => acc + (v.duration || 8), 0);
+  const allAvailableVideos = [...generatedVideos, ...uploadedVideos];
 
   return (
     <>
@@ -239,63 +283,121 @@ export default function VideoEditor() {
                   </div>
                 </div>
 
-                {selectedVideos.length === 0 ? (
+{selectedVideos.length === 0 ? (
                   <div className="text-center py-12 text-slate-500">
                     <Video size={48} className="mx-auto mb-3 text-slate-300" />
                     <p className="font-semibold">No videos selected</p>
-                    <p className="text-sm">Choose videos from below to start editing</p>
+                    <p className="text-sm">Choose videos from below or drag them into scenes</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {selectedVideos.map((video, index) => (
-                      <div key={video.id} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                        <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 font-bold">
-                          {index + 1}
+                      <div key={`${video.id}-${index}`} className="relative">
+                        {/* Insert Point Above */}
+                        <div className="h-8 flex items-center justify-center group">
+                          <div className="h-px w-full bg-slate-200 group-hover:bg-purple-400 transition-colors relative">
+                            <span className="absolute left-1/2 -translate-x-1/2 -top-2 px-2 bg-white text-[10px] text-slate-400 group-hover:text-purple-600 font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                              + Add Scene Here
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <p className="font-semibold text-slate-900 text-sm">{video.prompt?.slice(0, 60)}...</p>
-                          <p className="text-xs text-slate-500">{video.duration || 8}s • {video.aspect_ratio}</p>
+                        
+                        {/* Video Card */}
+                        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                          <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 font-bold">
+                            {index + 1}
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-semibold text-slate-900 text-sm">{video.name || video.prompt?.slice(0, 60)}...</p>
+                            <p className="text-xs text-slate-500">{video.duration || 8}s • {video.aspect_ratio || '16:9'}</p>
+                          </div>
+                          <button
+                            onClick={() => handleRemoveVideo(video.id)}
+                            className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          >
+                            <X size={16} />
+                          </button>
                         </div>
-                        <button
-                          onClick={() => handleRemoveVideo(video.id)}
-                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                        >
-                          <X size={16} />
-                        </button>
                       </div>
                     ))}
+                    
+                    {/* Insert Point at End */}
+                    <div className="h-8 flex items-center justify-center group">
+                      <div className="h-px w-full bg-slate-200 group-hover:bg-purple-400 transition-colors relative">
+                        <span className="absolute left-1/2 -translate-x-1/2 -top-2 px-2 bg-white text-[10px] text-slate-400 group-hover:text-purple-600 font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                          + Add Scene at End
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
 
               {/* Available Videos */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200">
-                <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <Play size={20} className="text-pink-600" />
-                  Available Videos
-                </h2>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <Play size={20} className="text-pink-600" />
+                    Available Videos
+                  </h2>
+                  <button
+                    onClick={() => setShowUpload(true)}
+                    className="flex items-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-xl text-sm font-bold hover:bg-purple-200 transition-colors"
+                  >
+                    <Upload size={16} />
+                    Upload
+                  </button>
+                </div>
+                
                 <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-                  {generatedVideos.map(video => (
-                    <button
-                      key={video.id}
-                      onClick={() => handleAddVideo(video)}
-                      className={`p-3 rounded-xl border-2 transition-all text-left ${
-                        selectedVideos.find(v => v.id === video.id)
-                          ? 'border-purple-500 bg-purple-50'
-                          : 'border-slate-200 hover:border-slate-300 bg-white'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className={`w-6 h-6 rounded flex items-center justify-center ${
-                          selectedVideos.find(v => v.id === video.id) ? 'bg-purple-500' : 'bg-slate-200'
-                        }`}>
-                          {selectedVideos.find(v => v.id === video.id) && <Zap size={14} className="text-white" />}
+                  {allAvailableVideos.map(video => (
+                    <div key={video.id} className="relative group">
+                      <button
+                        onClick={() => handleAddVideo(video)}
+                        className={`w-full p-3 rounded-xl border-2 transition-all text-left ${
+                          selectedVideos.find(v => v.id === video.id)
+                            ? 'border-purple-500 bg-purple-50'
+                            : 'border-slate-200 hover:border-slate-300 bg-white'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className={`w-6 h-6 rounded flex items-center justify-center ${
+                            selectedVideos.find(v => v.id === video.id) ? 'bg-purple-500' : 'bg-slate-200'
+                          }`}>
+                            {selectedVideos.find(v => v.id === video.id) ? (
+                              <Zap size={14} className="text-white" />
+                            ) : (
+                              <Plus size={14} className="text-slate-600" />
+                            )}
+                          </div>
+                          <span className="text-xs font-bold text-slate-700">{video.duration || 8}s</span>
                         </div>
-                        <span className="text-xs font-bold text-slate-700">{video.duration || 8}s</span>
+                        <p className="text-xs text-slate-600 line-clamp-2">{video.name || video.prompt}</p>
+                      </button>
+                      
+                      {/* Add to Scene Button */}
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddToScene(video, selectedVideos.length);
+                          }}
+                          className="px-2 py-1 bg-purple-600 text-white rounded-lg text-[10px] font-bold hover:bg-purple-700 flex items-center gap-1"
+                        >
+                          <Plus size={10} />
+                          Add to Scene
+                        </button>
                       </div>
-                      <p className="text-xs text-slate-600 line-clamp-2">{video.prompt}</p>
-                    </button>
+                    </div>
                   ))}
+                  
+                  {allAvailableVideos.length === 0 && (
+                    <div className="col-span-2 text-center py-8 text-slate-500">
+                      <Video size={36} className="mx-auto mb-2 text-slate-300" />
+                      <p className="text-sm">No videos available</p>
+                      <p className="text-xs">Upload or generate videos first</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -441,7 +543,81 @@ export default function VideoEditor() {
           maxDuration={targetDuration}
         />
       )}
+
+      {/* Upload Video Modal */}
+      {showUpload && (
+        <UploadVideoDialog
+          onUpload={handleUploadVideo}
+          onClose={() => setShowUpload(false)}
+          uploading={uploading}
+        />
+      )}
     </>
+  );
+}
+
+function UploadVideoDialog({ onUpload, onClose, uploading }) {
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('video/')) {
+        toast.error('Please select a video file');
+        return;
+      }
+      onUpload(file);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-white rounded-2xl p-6 max-w-md w-full"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-slate-900">Upload Video</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600" disabled={uploading}>
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-purple-400 transition-colors">
+            <input
+              type="file"
+              accept="video/*"
+              onChange={handleFileSelect}
+              className="hidden"
+              id="video-upload"
+              disabled={uploading}
+            />
+            <label
+              htmlFor="video-upload"
+              className="cursor-pointer flex flex-col items-center gap-3"
+            >
+              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
+                <Upload size={32} className="text-purple-600" />
+              </div>
+              <div>
+                <p className="font-semibold text-slate-900">
+                  {uploading ? 'Uploading...' : 'Click to upload video'}
+                </p>
+                <p className="text-sm text-slate-500 mt-1">MP4, MOV, AVI up to 100MB</p>
+              </div>
+            </label>
+          </div>
+
+          <button
+            onClick={onClose}
+            disabled={uploading}
+            className="w-full py-2 border border-slate-200 rounded-xl font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
