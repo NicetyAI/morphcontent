@@ -8,6 +8,7 @@ import SEO from '@/components/SEO';
 import VideoEditingTemplates from '@/components/video/VideoEditingTemplates';
 import BrandAssetManager from '@/components/video/BrandAssetManager';
 import TimelineEditor from '@/components/video/TimelineEditor';
+import VisualSceneBuilder from '@/components/video/VisualSceneBuilder';
 
 const TRANSITION_EFFECTS = [
   { id: 'fade', name: 'Fade', description: 'Smooth fade transition' },
@@ -328,12 +329,33 @@ export default function VideoEditor() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Panel - Video Selection */}
               <div className="lg:col-span-2 space-y-6">
-              {/* Timeline Editor */}
+              {/* Visual Scene Builder */}
+              <VisualSceneBuilder
+                clips={selectedVideos}
+                onReorder={handleReorderClips}
+                onUpdateClip={handleUpdateClip}
+                availableVideos={allAvailableVideos}
+                onAddClip={(video, index) => {
+                  const newClip = {
+                    ...video,
+                    clipDuration: video.duration || 8,
+                    clipTransition: 'fade',
+                    clipEffect: 'none',
+                    startTrim: 0,
+                    endTrim: 0
+                  };
+                  const newSelected = [...selectedVideos];
+                  newSelected.splice(index, 0, newClip);
+                  setSelectedVideos(newSelected);
+                }}
+              />
+
+              {/* Advanced Timeline Editor (Collapsible) */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Video size={20} className="text-purple-600" />
-                    Video Timeline Editor
+                    <Scissors size={20} className="text-purple-600" />
+                    Advanced Controls
                   </h2>
                   <div className="text-sm text-slate-600">
                     Total: <span className="font-bold">{totalDuration}s</span> → Target: <span className="font-bold">{targetDuration}s</span>
@@ -348,72 +370,27 @@ export default function VideoEditor() {
                 />
               </div>
 
-              {/* Available Videos */}
+              {/* Quick Upload */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Play size={20} className="text-pink-600" />
-                    Available Videos
+                    <Upload size={20} className="text-pink-600" />
+                    Quick Upload
                   </h2>
-                  <button
-                    onClick={() => setShowUpload(true)}
-                    className="flex items-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-xl text-sm font-bold hover:bg-purple-200 transition-colors"
-                  >
-                    <Upload size={16} />
-                    Upload
-                  </button>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-                  {allAvailableVideos.map(video => (
-                    <div key={video.id} className="relative group">
-                      <button
-                        onClick={() => handleAddVideo(video)}
-                        className={`w-full p-3 rounded-xl border-2 transition-all text-left ${
-                          selectedVideos.find(v => v.id === video.id)
-                            ? 'border-purple-500 bg-purple-50'
-                            : 'border-slate-200 hover:border-slate-300 bg-white'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className={`w-6 h-6 rounded flex items-center justify-center ${
-                            selectedVideos.find(v => v.id === video.id) ? 'bg-purple-500' : 'bg-slate-200'
-                          }`}>
-                            {selectedVideos.find(v => v.id === video.id) ? (
-                              <Zap size={14} className="text-white" />
-                            ) : (
-                              <Plus size={14} className="text-slate-600" />
-                            )}
-                          </div>
-                          <span className="text-xs font-bold text-slate-700">{video.duration || 8}s</span>
-                        </div>
-                        <p className="text-xs text-slate-600 line-clamp-2">{video.name || video.prompt}</p>
-                      </button>
-                      
-                      {/* Add to Scene Button */}
-                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleAddToScene(video, selectedVideos.length);
-                          }}
-                          className="px-2 py-1 bg-purple-600 text-white rounded-lg text-[10px] font-bold hover:bg-purple-700 flex items-center gap-1"
-                        >
-                          <Plus size={10} />
-                          Add to Scene
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                  
-                  {allAvailableVideos.length === 0 && (
-                    <div className="col-span-2 text-center py-8 text-slate-500">
-                      <Video size={36} className="mx-auto mb-2 text-slate-300" />
-                      <p className="text-sm">No videos available</p>
-                      <p className="text-xs">Upload or generate videos first</p>
-                    </div>
-                  )}
-                </div>
+                <button
+                  onClick={() => setShowUpload(true)}
+                  className="w-full py-8 border-2 border-dashed border-slate-300 rounded-xl hover:border-purple-400 hover:bg-purple-50 transition-all flex flex-col items-center gap-3 group"
+                >
+                  <div className="w-16 h-16 rounded-full bg-purple-100 group-hover:bg-purple-200 flex items-center justify-center transition-colors">
+                    <Upload size={32} className="text-purple-600" />
+                  </div>
+                  <div className="text-center">
+                    <p className="font-bold text-slate-900">Upload Video</p>
+                    <p className="text-xs text-slate-500 mt-1">MP4, MOV, AVI up to 100MB</p>
+                  </div>
+                </button>
               </div>
             </div>
 
