@@ -1220,15 +1220,6 @@ export default function VideoGenerator() {
               />
             )}
 
-            {/* Generated Videos */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
-                <Video size={18} className="text-pink-600" />
-                Your Generated Videos
-              </h3>
-              <GeneratedVideosList />
-            </div>
-
             {/* Content Ideas Generator */}
             <ContentIdeasGenerator
               industry={selectedIndustry}
