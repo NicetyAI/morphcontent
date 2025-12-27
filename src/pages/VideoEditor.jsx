@@ -49,6 +49,7 @@ export default function VideoEditor() {
   const [activeMode, setActiveMode] = useState('template'); // 'template' or 'manual'
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [processedVideo, setProcessedVideo] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: generatedVideos = [] } = useQuery({
@@ -176,7 +177,13 @@ export default function VideoEditor() {
       toast.dismiss(loadingToast);
 
       if (response.data?.success) {
-        toast.success('Video editing complete!');
+        setProcessedVideo({
+          video_url: response.data.videoUrl,
+          thumbnail_url: response.data.thumbnailUrl,
+          duration: targetDuration,
+          created_at: new Date().toISOString()
+        });
+        toast.success('Video editing complete! Scroll down to view and download.');
         queryClient.invalidateQueries({ queryKey: ['generatedVideos'] });
       } else {
         toast.error(response.data?.error || 'Video editing failed');
