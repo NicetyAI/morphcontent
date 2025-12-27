@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Video, Music, Monitor, Smartphone, Square, Check, Play, Pause, Info, Settings, Zap, Layout, Plus, Download, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, Eye, X, ChevronRight, TrendingUp, Save, BookmarkPlus, Clock } from 'lucide-react';
+import { Video, Music, Monitor, Smartphone, Square, Check, Info, Settings, Zap, Layout, Plus, FileText, RefreshCw, Palette, CloudUpload, Layers, Sparkles, X, ChevronRight, TrendingUp, Save, Clock, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import SEO from '@/components/SEO';
@@ -346,8 +346,6 @@ export default function VideoGenerator() {
   const [selectedRatio, setSelectedRatio] = useState('portrait');
   const [activeTab, setActiveTab] = useState('general');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [previewPlaying, setPreviewPlaying] = useState(false);
-  const [showRecommendations, setShowRecommendations] = useState(true);
   const [selectedBrandKit, setSelectedBrandKit] = useState(null);
   const [generatedScript, setGeneratedScript] = useState(null);
   const [scriptAnalysis, setScriptAnalysis] = useState(null);
@@ -375,7 +373,6 @@ export default function VideoGenerator() {
       if (industryConfig.preferredVideoTypes.includes(contentType) === false) {
         setContentType(industryConfig.preferredVideoTypes[0]);
       }
-      setShowRecommendations(true);
     }
   }, [selectedIndustry]);
 
@@ -545,17 +542,7 @@ export default function VideoGenerator() {
     );
   };
 
-  const handleApplyRecommendation = () => {
-    const industryConfig = INDUSTRY_CONFIGS[selectedIndustry];
-    if (industryConfig) {
-      setSelectedArchetype(industryConfig.defaultArchetype);
-      setSelectedMusic(industryConfig.recommendedMusicStyle[0]);
-      setSelectedStyle(industryConfig.visualStyle.includes('vibrant') ? 'vivid' : 'realistic');
-      const recommendedRatio = getRecommendedAspectRatio(selectedPlatforms);
-      setSelectedRatio(recommendedRatio);
-    }
-    setShowRecommendations(false);
-  };
+
 
   const handleUseIdea = (idea) => {
     setSelectedIdea(idea);
@@ -1409,117 +1396,7 @@ export default function VideoGenerator() {
               </div>
             )}
 
-            {/* Smart Recommendations */}
-            {showRecommendations && (
-              <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl"
-              >
-                <div className="absolute -right-12 -top-12 w-48 h-48 bg-pink-500/20 rounded-full blur-3xl"></div>
-                <div className="absolute -left-12 -bottom-12 w-48 h-48 bg-rose-500/20 rounded-full blur-3xl"></div>
-                
-                <div className="relative z-10 flex items-start gap-4">
-                  <div className="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-pink-400 flex-shrink-0">
-                    <Zap size={24} />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-lg font-bold">AI Recommendations for Your Content</h3>
-                      <button 
-                        onClick={() => setShowRecommendations(false)}
-                        className="text-white/40 hover:text-white transition-colors"
-                      >
-                        <X size={20} />
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-3 gap-6 my-4">
-                      <div className="space-y-1">
-                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Brand Personality</p>
-                        <p className="text-sm font-semibold">{currentArchetype?.name || 'Everyman'}</p>
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Music Style</p>
-                        <p className="text-sm font-semibold">{BACKGROUND_MUSIC_OPTIONS.find(m => m.id === currentIndustryConfig?.recommendedMusicStyle[0])?.name || 'Upbeat'}</p>
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-white/60 text-[10px] uppercase font-bold tracking-wider">Visual Style</p>
-                        <p className="text-sm font-semibold capitalize">{currentIndustryConfig?.visualStyle.replace('_', ' ') || 'Modern'}</p>
-                      </div>
-                    </div>
-                    <p className="text-sm text-white/70 leading-relaxed max-w-2xl mb-5">
-                      {currentIndustryConfig ? 
-                        `${currentArchetype?.name} archetype for ${currentIndustryConfig.name} creates ${currentArchetype?.description}. ${currentIndustryConfig.visualStyle.replace('_', ' ')} visuals with ${currentIndustryConfig.recommendedPacing} pacing optimized for your platforms.`
-                        : 'AI-optimized settings for your industry and platforms.'
-                      }
-                    </p>
-                    <button 
-                      onClick={handleApplyRecommendation}
-                      className="bg-white text-slate-900 hover:bg-slate-100 px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2"
-                    >
-                      <Sparkles size={16} className="text-pink-600" />
-                      Apply All Recommendations
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-              {/* Video Preview */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between px-2">
-                  <h3 className="text-sm font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
-                    <Eye size={18} className="text-pink-600" /> Video Preview
-                  </h3>
-                  <div className="px-2 py-1 bg-slate-200 rounded text-[10px] font-bold text-slate-600 uppercase">
-                    Platform Mockup
-                  </div>
-                </div>
-                
-                <div className={`bg-slate-900 rounded-[2.5rem] max-h-[600px] w-full mx-auto relative overflow-hidden shadow-2xl border-8 border-slate-800 flex items-center justify-center ${
-                  selectedRatio === 'portrait' ? 'aspect-[9/16]' : 
-                  selectedRatio === 'landscape' ? 'aspect-[16/9]' : 
-                  selectedRatio === 'square' ? 'aspect-square' : 
-                  selectedRatio === 'classic' ? 'aspect-[3/4]' : 
-                  selectedRatio === 'twitter' ? 'aspect-[4/3]' : 'aspect-[9/16]'
-                }`}>
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60"></div>
-                  <img 
-                    src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80" 
-                    alt="Preview" 
-                    className={`w-full h-full object-cover transition-all duration-700 ${previewPlaying ? 'scale-110' : 'scale-100'}`}
-                  />
-                  
-                  <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-10 rounded-full border-2 border-white overflow-hidden">
-                        <img src="https://api.dicebear.com/7.x/shapes/svg?seed=Brand" alt="Logo" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold">Your Brand Studio</p>
-                        <p className="text-xs text-white/80">Retail Product Showcase</p>
-                      </div>
-                    </div>
-                    <div className="space-y-2 mb-8">
-                      <div className="h-1 bg-white/30 rounded-full overflow-hidden">
-                        <div className={`h-full bg-pink-500 transition-all duration-[30s] ease-linear ${previewPlaying ? 'w-full' : 'w-0'}`}></div>
-                      </div>
-                      <p className="text-xs font-medium text-white/80">Wait for it... the ultimate sneaker reveal is here! 🔥 #FreshKicks</p>
-                    </div>
-                  </div>
-
-                  <button 
-                    onClick={() => setPreviewPlaying(!previewPlaying)}
-                    className="absolute z-20 w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/40 hover:scale-110 transition-transform active:scale-95"
-                  >
-                    {previewPlaying ? <Pause size={32} fill="currentColor" /> : <Play size={32} className="ml-1" fill="currentColor" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Specifications */}
-              <div className="space-y-6">
+            <div className="space-y-6">
                 <section className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center justify-between">
                     <span>Video Specifications</span>
@@ -1594,19 +1471,7 @@ export default function VideoGenerator() {
                     )}
                   </div>
                 </section>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button className="flex-1 bg-slate-900 text-white py-3.5 rounded-2xl flex items-center justify-center gap-2 font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200">
-                    <Download size={18} />
-                    Download MP4
-                  </button>
-                  <button className="flex-1 bg-white border border-slate-200 text-slate-700 py-3.5 rounded-2xl flex items-center justify-center gap-2 font-bold hover:bg-slate-50 transition-colors">
-                    <FileText size={18} />
-                    Script
-                  </button>
-                </div>
               </div>
-            </div>
           </section>
         </main>
 
