@@ -11,6 +11,7 @@ import VideoConceptGenerator from '@/components/video/VideoConceptGenerator';
 import SaveTemplateDialog from '@/components/video/SaveTemplateDialog';
 import EnhancedTemplateSelector from '@/components/video/EnhancedTemplateSelector';
 import ModelSelector from '@/components/video/ModelSelector';
+import VideoGenerationModal from '@/components/video/VideoGenerationModal';
 import GeneratedVideosList from '@/components/video/GeneratedVideosList';
 import ScriptDisplay from '@/components/video/ScriptDisplay';
 import VideoQueuePanel from '@/components/video/VideoQueuePanel';
@@ -360,9 +361,8 @@ export default function VideoGenerator() {
   const [isGeneratingScript, setIsGeneratingScript] = useState(false);
   const [generatedFullScript, setGeneratedFullScript] = useState(null);
   const [videoDuration, setVideoDuration] = useState('15');
-  const [showAnalysisMode, setShowAnalysisMode] = useState(false);
   const [isApplyingImprovements, setIsApplyingImprovements] = useState(false);
-  const [isProceedingToGeneration, setIsProceedingToGeneration] = useState(false);
+  const [showGenerationModal, setShowGenerationModal] = useState(false);
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -497,35 +497,7 @@ export default function VideoGenerator() {
 
       if (response.data?.video_script) {
         setGeneratedScript(response.data.video_script);
-        setShowAnalysisMode(true);
-        toast.success('Script generated! Analyzing for improvements...');
-        
-        // Auto-analyze
-        setIsAnalyzing(true);
-        try {
-          const analysisResponse = await base44.functions.invoke('analyzeVideoScript', {
-            script: response.data.video_script,
-            industry: selectedIndustry,
-            platform: selectedPlatforms[0] || 'instagram_reels',
-            brandVoice: selectedBrandKit?.brand_voice || {},
-            contentType
-          });
-          
-          console.log('Analysis response:', analysisResponse.data);
-          
-          if (analysisResponse.data) {
-            setScriptAnalysis(analysisResponse.data);
-            toast.success('Script analysis complete!');
-          } else {
-            toast.error('Analysis returned no data');
-          }
-        } catch (err) {
-          console.error('Analysis failed:', err);
-          toast.error('Failed to analyze script: ' + err.message);
-          setShowAnalysisMode(false);
-        } finally {
-          setIsAnalyzing(false);
-        }
+        toast.success('Script generated! Click "Analyze Script" to review improvements.');
       }
     } catch (error) {
       console.error('Generation failed:', error);
@@ -679,7 +651,42 @@ export default function VideoGenerator() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   
-  const handleApplyImprovements = async () => {
+  const handleAnalyzeScript = async () => {
+    if (!generatedScript) {
+      toast.error('No script to analyze');
+      return;
+    }
+
+    setIsAnalyzing(true);
+    const loadingToast = toast.loading('Analyzing script...');
+
+    try {
+      const analysisResponse = await base44.functions.invoke('analyzeVideoScript', {
+        script: generatedScript,
+        industry: selectedIndustry,
+        platform: selectedPlatforms[0] || 'instagram_reels',
+        brandVoice: selectedBrandKit?.brand_voice || {},
+        contentType
+      });
+
+      toast.dismiss(loadingToast);
+
+      if (analysisResponse.data) {
+        setScriptAnalysis(analysisResponse.data);
+        toast.success('Script analysis complete!');
+      } else {
+        toast.error('Analysis returned no data');
+      }
+    } catch (err) {
+      console.error('Analysis failed:', err);
+      toast.dismiss(loadingToast);
+      toast.error('Failed to analyze script: ' + err.message);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleApplyAnalysis = async () => {
     if (!scriptAnalysis?.top_improvements) {
       toast.error('No improvements available');
       return;
@@ -689,7 +696,6 @@ export default function VideoGenerator() {
     const loadingToast = toast.loading('Applying improvements to script...');
 
     try {
-      // Apply improvements to the script
       const improvements = scriptAnalysis.top_improvements
         .map(imp => `${imp.issue}: ${imp.improved}`)
         .join('\n');
@@ -702,49 +708,14 @@ export default function VideoGenerator() {
       if (response) {
         setGeneratedScript(response);
         toast.dismiss(loadingToast);
-        toast.success('Improvements applied! Ready to generate video.');
+        toast.success('Improvements applied! Open generation settings to proceed.');
+        setShowGenerationModal(true);
       }
     } catch (error) {
       toast.dismiss(loadingToast);
       toast.error('Failed to apply improvements: ' + error.message);
     } finally {
       setIsApplyingImprovements(false);
-    }
-  };
-
-  const handleProceedToGeneration = async () => {
-    setIsProceedingToGeneration(true);
-    const loadingToast = toast.loading('Starting video generation...');
-
-    try {
-      const response = await base44.functions.invoke('generateVeoVideo', {
-        prompt: generatedScript || videoTopic,
-        model: selectedModel,
-        duration: parseInt(videoDuration),
-        aspectRatio: selectedRatio,
-        industry: selectedIndustry,
-        style: selectedStyle
-      });
-
-      toast.dismiss(loadingToast);
-      
-      if (response.data?.success) {
-        toast.success('Video queued for generation! Check results in Generated Videos.');
-        addToQueue({
-          id: response.data.task_id || Date.now().toString(),
-          prompt: generatedScript || videoTopic,
-          status: 'processing',
-          model: selectedModel,
-          duration: videoDuration
-        });
-        setShowAnalysisMode(false);
-        setScriptAnalysis(null);
-      }
-    } catch (error) {
-      toast.dismiss(loadingToast);
-      toast.error('Failed to start video generation: ' + error.message);
-    } finally {
-      setIsProceedingToGeneration(false);
     }
   };
 
@@ -1314,9 +1285,20 @@ export default function VideoGenerator() {
             {/* Generated Script Display */}
             {generatedFullScript && (
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
-                  <FileText size={18} className="text-pink-600" /> Generated Script
-                </h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
+                    <FileText size={18} className="text-pink-600" /> Generated Script
+                  </h3>
+                  {!scriptAnalysis && !isAnalyzing && (
+                    <button
+                      onClick={handleAnalyzeScript}
+                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg transition-all"
+                    >
+                      <TrendingUp size={16} />
+                      Analyze Script
+                    </button>
+                  )}
+                </div>
                 <ScriptDisplay script={generatedFullScript} />
               </div>
             )}
@@ -1337,57 +1319,36 @@ export default function VideoGenerator() {
                   <>
                     <ScriptAnalysis analysis={scriptAnalysis} />
                     
-                    {/* Action Buttons */}
-                    {showAnalysisMode && (
-                      <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-6 border-2 border-pink-200 space-y-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Sparkles size={18} className="text-pink-600" />
-                          <h4 className="text-base font-bold text-slate-900">Next Steps</h4>
-                        </div>
-                        <p className="text-sm text-slate-600 mb-4">
-                          Your script has been analyzed. You can apply the suggested improvements or proceed with video generation now.
-                        </p>
-                        <div className="grid grid-cols-2 gap-3">
-                          <button
-                            onClick={handleApplyImprovements}
-                            disabled={isApplyingImprovements || !scriptAnalysis.top_improvements}
-                            className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-purple-300 text-purple-700 rounded-xl font-bold text-sm hover:bg-purple-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {isApplyingImprovements ? (
-                              <>
-                                <RefreshCw size={16} className="animate-spin" />
-                                Applying...
-                              </>
-                            ) : (
-                              <>
-                                <Zap size={16} />
-                                Apply Improvements
-                              </>
-                            )}
-                          </button>
-                          <button
-                            onClick={handleProceedToGeneration}
-                            disabled={isProceedingToGeneration}
-                            className="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-pink-600 to-rose-500 text-white rounded-xl font-bold text-sm hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {isProceedingToGeneration ? (
-                              <>
-                                <RefreshCw size={16} className="animate-spin" />
-                                Processing...
-                              </>
-                            ) : (
-                              <>
-                                <Play size={16} />
-                                Generate Video Now
-                              </>
-                            )}
-                          </button>
-                        </div>
-                        <p className="text-xs text-slate-500 text-center">
-                          💡 Tip: Applying improvements typically increases engagement by 20-30%
-                        </p>
+                    {/* Action Button */}
+                    <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-6 border-2 border-pink-200 space-y-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Sparkles size={18} className="text-pink-600" />
+                        <h4 className="text-base font-bold text-slate-900">Analysis Complete</h4>
                       </div>
-                    )}
+                      <p className="text-sm text-slate-600 mb-4">
+                        Review the analysis above and apply the recommended improvements to optimize your video script for better engagement.
+                      </p>
+                      <button
+                        onClick={handleApplyAnalysis}
+                        disabled={isApplyingImprovements || !scriptAnalysis.top_improvements}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold text-sm hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {isApplyingImprovements ? (
+                          <>
+                            <RefreshCw size={16} className="animate-spin" />
+                            Applying Recommendations...
+                          </>
+                        ) : (
+                          <>
+                            <Zap size={16} />
+                            Apply Analysis Recommendations
+                          </>
+                        )}
+                      </button>
+                      <p className="text-xs text-slate-500 text-center">
+                        💡 Improvements typically increase engagement by 20-30%
+                      </p>
+                    </div>
                   </>
                 ) : (
                   <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center">
@@ -1506,6 +1467,31 @@ export default function VideoGenerator() {
             music_style: selectedMusic,
             aspect_ratio: selectedRatio,
             settings
+          }}
+        />
+
+        <VideoGenerationModal
+          isOpen={showGenerationModal}
+          onClose={() => setShowGenerationModal(false)}
+          settings={{
+            script: generatedScript,
+            videoTopic,
+            selectedModel,
+            videoDuration,
+            selectedRatio,
+            selectedIndustry,
+            selectedStyle,
+            selectedMusic,
+            selectedPlatforms
+          }}
+          onVideoQueued={(data) => {
+            addToQueue({
+              id: data.task_id || Date.now().toString(),
+              prompt: generatedScript || videoTopic,
+              status: 'processing',
+              model: selectedModel,
+              duration: videoDuration
+            });
           }}
         />
         
