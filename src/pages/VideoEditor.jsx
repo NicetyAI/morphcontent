@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Video, Scissors, Sparkles, Music, Type, Image as ImageIcon, Zap, Upload, Play, Download, Plus, X, Clock, Wand2 } from 'lucide-react';
+import { Video, Scissors, Sparkles, Music, Type, Image as ImageIcon, Zap, Upload, Play, Download, Plus, X, Clock, Wand2, Layout } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
+import VideoEditingTemplates from '@/components/video/VideoEditingTemplates';
 
 const TRANSITION_EFFECTS = [
   { id: 'fade', name: 'Fade', description: 'Smooth fade transition' },
@@ -43,6 +44,8 @@ export default function VideoEditor() {
   const [textOverlays, setTextOverlays] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showAddText, setShowAddText] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [activeMode, setActiveMode] = useState('template'); // 'template' or 'manual'
   const queryClient = useQueryClient();
 
   const { data: generatedVideos = [] } = useQuery({
@@ -70,6 +73,39 @@ export default function VideoEditor() {
 
   const handleRemoveTextOverlay = (id) => {
     setTextOverlays(textOverlays.filter(t => t.id !== id));
+  };
+
+  const handleApplyTemplate = async (template) => {
+    if (selectedVideos.length === 0) {
+      toast.error('Please select at least one video');
+      return;
+    }
+
+    setIsProcessing(true);
+    const loadingToast = toast.loading(`Applying ${template.name} template with AI...`);
+
+    try {
+      const response = await base44.functions.invoke('applyVideoEditingTemplate', {
+        template,
+        videoUrls: selectedVideos.map(v => v.video_url),
+        customizations: template.customizations
+      });
+
+      toast.dismiss(loadingToast);
+
+      if (response.data?.success) {
+        toast.success(`AI template applied! Estimated time: ${response.data.estimatedTime} min`);
+        queryClient.invalidateQueries({ queryKey: ['generatedVideos'] });
+        setShowTemplates(false);
+      } else {
+        toast.error(response.data?.error || 'Template application failed');
+      }
+    } catch (error) {
+      toast.dismiss(loadingToast);
+      toast.error('Failed to apply template: ' + error.message);
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleProcess = async () => {
@@ -153,9 +189,43 @@ export default function VideoEditor() {
         </header>
 
         <div className="max-w-7xl mx-auto p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left Panel - Video Selection */}
-            <div className="lg:col-span-2 space-y-6">
+          {/* Mode Selector */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 mb-6">
+            <div className="flex gap-3">
+              <button
+                onClick={() => setActiveMode('template')}
+                className={`flex-1 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
+                  activeMode === 'template'
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <Layout size={18} />
+                AI Templates
+              </button>
+              <button
+                onClick={() => setActiveMode('manual')}
+                className={`flex-1 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
+                  activeMode === 'manual'
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <Scissors size={18} />
+                Manual Edit
+              </button>
+            </div>
+          </div>
+
+          {activeMode === 'template' ? (
+            <VideoEditingTemplates
+              selectedVideos={selectedVideos}
+              onApplyTemplate={handleApplyTemplate}
+            />
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Left Panel - Video Selection */}
+              <div className="lg:col-span-2 space-y-6">
               {/* Selected Videos */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200">
                 <div className="flex items-center justify-between mb-4">
@@ -374,8 +444,9 @@ export default function VideoEditor() {
                   )}
                 </div>
               </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
