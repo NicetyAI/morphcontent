@@ -1,0 +1,504 @@
+import React, { useState, useEffect } from 'react';
+import { Video, Scissors, Sparkles, Music, Type, Image as ImageIcon, Zap, Upload, Play, Download, Plus, X, Clock, Wand2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
+import SEO from '@/components/SEO';
+
+const TRANSITION_EFFECTS = [
+  { id: 'fade', name: 'Fade', description: 'Smooth fade transition' },
+  { id: 'dissolve', name: 'Dissolve', description: 'Cross dissolve effect' },
+  { id: 'wipe', name: 'Wipe', description: 'Directional wipe' },
+  { id: 'slide', name: 'Slide', description: 'Slide transition' },
+  { id: 'zoom', name: 'Zoom', description: 'Zoom in/out effect' }
+];
+
+const VISUAL_EFFECTS = [
+  { id: 'none', name: 'None', description: 'No filter' },
+  { id: 'cinematic', name: 'Cinematic', description: 'Film-like color grading' },
+  { id: 'vibrant', name: 'Vibrant', description: 'Enhanced colors' },
+  { id: 'vintage', name: 'Vintage', description: 'Retro film look' },
+  { id: 'bw', name: 'Black & White', description: 'Monochrome effect' },
+  { id: 'warm', name: 'Warm', description: 'Warm color tone' },
+  { id: 'cool', name: 'Cool', description: 'Cool color tone' }
+];
+
+const MUSIC_MOODS = [
+  { id: 'upbeat', name: 'Upbeat', description: 'Energetic and positive' },
+  { id: 'chill', name: 'Chill', description: 'Relaxed and calm' },
+  { id: 'cinematic', name: 'Cinematic', description: 'Epic and dramatic' },
+  { id: 'corporate', name: 'Corporate', description: 'Professional background' },
+  { id: 'ambient', name: 'Ambient', description: 'Subtle atmosphere' }
+];
+
+export default function VideoEditor() {
+  const [selectedVideos, setSelectedVideos] = useState([]);
+  const [targetDuration, setTargetDuration] = useState(60);
+  const [transitionEffect, setTransitionEffect] = useState('fade');
+  const [visualEffect, setVisualEffect] = useState('none');
+  const [musicMood, setMusicMood] = useState('upbeat');
+  const [logoUrl, setLogoUrl] = useState('');
+  const [logoPosition, setLogoPosition] = useState('bottom-right');
+  const [textOverlays, setTextOverlays] = useState([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [showAddText, setShowAddText] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: generatedVideos = [] } = useQuery({
+    queryKey: ['generatedVideos'],
+    queryFn: () => base44.entities.GeneratedVideo.filter({ status: 'completed' }, '-created_date', 50),
+    initialData: []
+  });
+
+  const handleAddVideo = (video) => {
+    if (selectedVideos.find(v => v.id === video.id)) {
+      setSelectedVideos(selectedVideos.filter(v => v.id !== video.id));
+    } else {
+      setSelectedVideos([...selectedVideos, video]);
+    }
+  };
+
+  const handleRemoveVideo = (videoId) => {
+    setSelectedVideos(selectedVideos.filter(v => v.id !== videoId));
+  };
+
+  const handleAddTextOverlay = (overlay) => {
+    setTextOverlays([...textOverlays, { ...overlay, id: Date.now() }]);
+    setShowAddText(false);
+  };
+
+  const handleRemoveTextOverlay = (id) => {
+    setTextOverlays(textOverlays.filter(t => t.id !== id));
+  };
+
+  const handleProcess = async () => {
+    if (selectedVideos.length === 0) {
+      toast.error('Please select at least one video');
+      return;
+    }
+
+    setIsProcessing(true);
+    const loadingToast = toast.loading('Processing video...');
+
+    try {
+      const response = await base44.functions.invoke('editVideo', {
+        videoUrls: selectedVideos.map(v => v.video_url),
+        targetDuration,
+        transitionEffect,
+        visualEffect,
+        musicMood,
+        logoUrl: logoUrl || null,
+        logoPosition,
+        textOverlays
+      });
+
+      toast.dismiss(loadingToast);
+
+      if (response.data?.success) {
+        toast.success('Video editing complete!');
+        queryClient.invalidateQueries({ queryKey: ['generatedVideos'] });
+      } else {
+        toast.error(response.data?.error || 'Video editing failed');
+      }
+    } catch (error) {
+      toast.dismiss(loadingToast);
+      toast.error('Failed to process video: ' + error.message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const totalDuration = selectedVideos.reduce((acc, v) => acc + (v.duration || 8), 0);
+
+  return (
+    <>
+      <SEO 
+        title="Video Editor - AI-Powered Video Editing | Morph Content Studio"
+        description="Edit and merge AI-generated videos with transitions, effects, music, branding, and text overlays. Create professional long-form videos from short clips."
+        keywords="video editor, AI video editing, merge videos, video transitions, video effects, add music to video"
+      />
+
+      <div className="min-h-screen bg-slate-50">
+        {/* Header */}
+        <header className="bg-white border-b border-slate-200 px-6 py-4">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+                <Scissors size={20} className="text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-slate-900">AI Video Editor</h1>
+                <p className="text-sm text-slate-600">Merge, enhance, and customize your videos</p>
+              </div>
+            </div>
+            <button
+              onClick={handleProcess}
+              disabled={isProcessing || selectedVideos.length === 0}
+              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {isProcessing ? (
+                <>
+                  <Wand2 size={18} className="animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={18} />
+                  Process Video
+                </>
+              )}
+            </button>
+          </div>
+        </header>
+
+        <div className="max-w-7xl mx-auto p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Left Panel - Video Selection */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Selected Videos */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <Video size={20} className="text-purple-600" />
+                    Selected Videos ({selectedVideos.length})
+                  </h2>
+                  <div className="text-sm text-slate-600">
+                    Total: <span className="font-bold">{totalDuration}s</span> → Target: <span className="font-bold">{targetDuration}s</span>
+                  </div>
+                </div>
+
+                {selectedVideos.length === 0 ? (
+                  <div className="text-center py-12 text-slate-500">
+                    <Video size={48} className="mx-auto mb-3 text-slate-300" />
+                    <p className="font-semibold">No videos selected</p>
+                    <p className="text-sm">Choose videos from below to start editing</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {selectedVideos.map((video, index) => (
+                      <div key={video.id} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 font-bold">
+                          {index + 1}
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-semibold text-slate-900 text-sm">{video.prompt?.slice(0, 60)}...</p>
+                          <p className="text-xs text-slate-500">{video.duration || 8}s • {video.aspect_ratio}</p>
+                        </div>
+                        <button
+                          onClick={() => handleRemoveVideo(video.id)}
+                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Available Videos */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <Play size={20} className="text-pink-600" />
+                  Available Videos
+                </h2>
+                <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
+                  {generatedVideos.map(video => (
+                    <button
+                      key={video.id}
+                      onClick={() => handleAddVideo(video)}
+                      className={`p-3 rounded-xl border-2 transition-all text-left ${
+                        selectedVideos.find(v => v.id === video.id)
+                          ? 'border-purple-500 bg-purple-50'
+                          : 'border-slate-200 hover:border-slate-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className={`w-6 h-6 rounded flex items-center justify-center ${
+                          selectedVideos.find(v => v.id === video.id) ? 'bg-purple-500' : 'bg-slate-200'
+                        }`}>
+                          {selectedVideos.find(v => v.id === video.id) && <Zap size={14} className="text-white" />}
+                        </div>
+                        <span className="text-xs font-bold text-slate-700">{video.duration || 8}s</span>
+                      </div>
+                      <p className="text-xs text-slate-600 line-clamp-2">{video.prompt}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Panel - Editing Options */}
+            <div className="space-y-6">
+              {/* Duration Control */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 className="text-sm font-bold text-slate-900 uppercase mb-4 flex items-center gap-2">
+                  <Clock size={16} className="text-purple-600" />
+                  Target Duration
+                </h3>
+                <div className="space-y-3">
+                  <input
+                    type="range"
+                    min="10"
+                    max="180"
+                    value={targetDuration}
+                    onChange={(e) => setTargetDuration(parseInt(e.target.value))}
+                    className="w-full"
+                  />
+                  <div className="flex justify-between items-center">
+                    <span className="text-2xl font-bold text-purple-600">{targetDuration}s</span>
+                    <div className="flex gap-2">
+                      {[15, 30, 60, 90].map(dur => (
+                        <button
+                          key={dur}
+                          onClick={() => setTargetDuration(dur)}
+                          className="px-2 py-1 bg-slate-100 hover:bg-purple-100 text-slate-700 rounded text-xs font-semibold"
+                        >
+                          {dur}s
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Transitions */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 className="text-sm font-bold text-slate-900 uppercase mb-4 flex items-center gap-2">
+                  <Zap size={16} className="text-purple-600" />
+                  Transitions
+                </h3>
+                <select
+                  value={transitionEffect}
+                  onChange={(e) => setTransitionEffect(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                >
+                  {TRANSITION_EFFECTS.map(effect => (
+                    <option key={effect.id} value={effect.id}>{effect.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Visual Effects */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 className="text-sm font-bold text-slate-900 uppercase mb-4 flex items-center gap-2">
+                  <Sparkles size={16} className="text-purple-600" />
+                  Visual Effects
+                </h3>
+                <select
+                  value={visualEffect}
+                  onChange={(e) => setVisualEffect(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                >
+                  {VISUAL_EFFECTS.map(effect => (
+                    <option key={effect.id} value={effect.id}>{effect.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Background Music */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 className="text-sm font-bold text-slate-900 uppercase mb-4 flex items-center gap-2">
+                  <Music size={16} className="text-purple-600" />
+                  Background Music
+                </h3>
+                <select
+                  value={musicMood}
+                  onChange={(e) => setMusicMood(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                >
+                  {MUSIC_MOODS.map(mood => (
+                    <option key={mood.id} value={mood.id}>{mood.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Logo/Branding */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <h3 className="text-sm font-bold text-slate-900 uppercase mb-4 flex items-center gap-2">
+                  <ImageIcon size={16} className="text-purple-600" />
+                  Logo/Branding
+                </h3>
+                <input
+                  type="text"
+                  value={logoUrl}
+                  onChange={(e) => setLogoUrl(e.target.value)}
+                  placeholder="Logo image URL"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm mb-3"
+                />
+                <select
+                  value={logoPosition}
+                  onChange={(e) => setLogoPosition(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                >
+                  <option value="top-left">Top Left</option>
+                  <option value="top-right">Top Right</option>
+                  <option value="bottom-left">Bottom Left</option>
+                  <option value="bottom-right">Bottom Right</option>
+                  <option value="center">Center</option>
+                </select>
+              </div>
+
+              {/* Text Overlays */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-bold text-slate-900 uppercase flex items-center gap-2">
+                    <Type size={16} className="text-purple-600" />
+                    Text Overlays
+                  </h3>
+                  <button
+                    onClick={() => setShowAddText(true)}
+                    className="p-1 text-purple-600 hover:bg-purple-50 rounded"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {textOverlays.map(overlay => (
+                    <div key={overlay.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-900">{overlay.text}</p>
+                        <p className="text-[10px] text-slate-500">{overlay.timestamp}s • {overlay.position}</p>
+                      </div>
+                      <button
+                        onClick={() => handleRemoveTextOverlay(overlay.id)}
+                        className="text-slate-400 hover:text-red-500"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  {textOverlays.length === 0 && (
+                    <p className="text-xs text-slate-500 text-center py-4">No text overlays added</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Add Text Overlay Modal */}
+      {showAddText && (
+        <TextOverlayDialog
+          onAdd={handleAddTextOverlay}
+          onClose={() => setShowAddText(false)}
+          maxDuration={targetDuration}
+        />
+      )}
+    </>
+  );
+}
+
+function TextOverlayDialog({ onAdd, onClose, maxDuration }) {
+  const [text, setText] = useState('');
+  const [timestamp, setTimestamp] = useState(0);
+  const [duration, setDuration] = useState(3);
+  const [position, setPosition] = useState('bottom');
+  const [style, setStyle] = useState('bold');
+
+  const handleAdd = () => {
+    if (!text.trim()) {
+      toast.error('Please enter text');
+      return;
+    }
+    onAdd({ text, timestamp, duration, position, style });
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-white rounded-2xl p-6 max-w-md w-full"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-slate-900">Add Text Overlay</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">Text</label>
+            <input
+              type="text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Enter text..."
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">Start Time (s)</label>
+              <input
+                type="number"
+                value={timestamp}
+                onChange={(e) => setTimestamp(parseInt(e.target.value))}
+                min="0"
+                max={maxDuration}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">Duration (s)</label>
+              <input
+                type="number"
+                value={duration}
+                onChange={(e) => setDuration(parseInt(e.target.value))}
+                min="1"
+                max="10"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">Position</label>
+            <select
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+            >
+              <option value="top">Top</option>
+              <option value="center">Center</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">Style</label>
+            <select
+              value={style}
+              onChange={(e) => setStyle(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+            >
+              <option value="bold">Bold</option>
+              <option value="outline">Outline</option>
+              <option value="shadow">Drop Shadow</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex gap-3 mt-6">
+          <button
+            onClick={onClose}
+            className="flex-1 py-2 border border-slate-200 rounded-xl font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleAdd}
+            className="flex-1 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg"
+          >
+            Add Text
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}

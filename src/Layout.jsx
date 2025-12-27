@@ -25,6 +25,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Blog Generator', icon: FileText, page: 'BlogGenerator' },
     { name: 'Social Media', icon: PenLine, page: 'SocialMediaManager' },
     { name: 'Video Generator', icon: Video, page: 'VideoGenerator' },
+    { name: 'Video Editor', icon: Video, page: 'VideoEditor' },
     { name: 'Image Generator', icon: Image, page: 'ImageGenerator' },
     { name: 'Content Calendar', icon: Calendar, page: 'ContentCalendar' },
     { name: 'Content Library', icon: Library, page: 'ContentLibrary' },
