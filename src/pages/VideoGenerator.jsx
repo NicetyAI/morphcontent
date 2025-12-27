@@ -1434,7 +1434,13 @@ export default function VideoGenerator() {
                   </div>
                 </div>
                 
-                <div className="bg-slate-900 rounded-[2.5rem] aspect-[9/16] max-h-[600px] w-full mx-auto relative overflow-hidden shadow-2xl border-8 border-slate-800 flex items-center justify-center">
+                <div className={`bg-slate-900 rounded-[2.5rem] max-h-[600px] w-full mx-auto relative overflow-hidden shadow-2xl border-8 border-slate-800 flex items-center justify-center ${
+                  selectedRatio === 'portrait' ? 'aspect-[9/16]' : 
+                  selectedRatio === 'landscape' ? 'aspect-[16/9]' : 
+                  selectedRatio === 'square' ? 'aspect-square' : 
+                  selectedRatio === 'classic' ? 'aspect-[3/4]' : 
+                  selectedRatio === 'twitter' ? 'aspect-[4/3]' : 'aspect-[9/16]'
+                }`}>
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60"></div>
                   <img 
                     src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80" 
@@ -1487,7 +1493,9 @@ export default function VideoGenerator() {
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] text-slate-400 font-bold uppercase">Format</p>
-                      <p className="text-sm font-semibold text-slate-800">9:16 (Portrait)</p>
+                      <p className="text-sm font-semibold text-slate-800">
+                        {ASPECT_RATIOS.find(r => r.id === selectedRatio)?.ratio || '9:16'} ({ASPECT_RATIOS.find(r => r.id === selectedRatio)?.name || 'Portrait'})
+                      </p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] text-slate-400 font-bold uppercase">Est. Size</p>
@@ -1507,21 +1515,40 @@ export default function VideoGenerator() {
                 <section className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Generated Script</h4>
-                    <button className="text-[10px] font-bold text-pink-600 flex items-center gap-1 hover:underline">
-                      <RefreshCw size={10} /> Regenerate
+                    <button 
+                      onClick={handleGenerateScript}
+                      disabled={!videoTopic.trim() || isGeneratingScript}
+                      className="text-[10px] font-bold text-pink-600 flex items-center gap-1 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <RefreshCw size={10} className={isGeneratingScript ? 'animate-spin' : ''} /> 
+                      {isGeneratingScript ? 'Generating...' : 'Regenerate'}
                     </button>
                   </div>
                   <div className="space-y-4 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
-                    {[
-                      { t: '00:00 - 00:05', s: 'Visual: Dynamic product reveal against vibrant background. Text: UNBEATABLE COMFORT.' },
-                      { t: '00:05 - 00:15', s: 'Visual: Close-up material texture. Text: BREATHABLE MESH TECH.' },
-                      { t: '00:15 - 00:30', s: 'Visual: Lifestyle walk cycle with logo overlay. Text: GET YOURS TODAY.' }
-                    ].map((scene, i) => (
-                      <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                        <p className="text-[10px] font-bold text-pink-600 mb-1">{scene.t}</p>
-                        <p className="text-xs leading-relaxed text-slate-600 font-medium">{scene.s}</p>
+                    {generatedFullScript?.scenes && generatedFullScript.scenes.length > 0 ? (
+                      generatedFullScript.scenes.map((scene, i) => (
+                        <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                          <p className="text-[10px] font-bold text-pink-600 mb-1">
+                            {scene.timing || `Scene ${i + 1}`}
+                          </p>
+                          <p className="text-xs leading-relaxed text-slate-600 font-medium">
+                            {scene.description || scene.dialogue || scene.visual || 'No description'}
+                          </p>
+                        </div>
+                      ))
+                    ) : generatedScript ? (
+                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                        <p className="text-xs leading-relaxed text-slate-600 font-medium whitespace-pre-wrap">
+                          {generatedScript}
+                        </p>
                       </div>
-                    ))}
+                    ) : (
+                      <div className="p-8 text-center">
+                        <FileText size={24} className="text-slate-300 mx-auto mb-2" />
+                        <p className="text-xs text-slate-400">No script generated yet</p>
+                        <p className="text-[10px] text-slate-400 mt-1">Enter a video topic and click Generate AI Script</p>
+                      </div>
+                    )}
                   </div>
                 </section>
 
