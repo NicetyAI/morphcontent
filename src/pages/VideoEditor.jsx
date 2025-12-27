@@ -543,6 +543,55 @@ export default function VideoEditor() {
                   )}
                 </div>
               </div>
+
+              {/* Processed Video Result */}
+              {processedVideo && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white rounded-2xl p-6 border border-slate-200"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-sm font-bold text-slate-900 uppercase flex items-center gap-2">
+                      <Sparkles size={16} className="text-green-600" />
+                      Processed Video
+                    </h3>
+                    <button
+                      onClick={() => setProcessedVideo(null)}
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="aspect-video bg-slate-100 rounded-xl overflow-hidden">
+                      <video
+                        src={processedVideo.video_url}
+                        controls
+                        className="w-full h-full object-contain"
+                      >
+                        Your browser does not support the video tag.
+                      </video>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 bg-green-50 rounded-xl border border-green-200">
+                      <div>
+                        <p className="text-sm font-bold text-green-900">Video Ready!</p>
+                        <p className="text-xs text-green-700">Duration: {processedVideo.duration}s</p>
+                      </div>
+                      <a
+                        href={processedVideo.video_url}
+                        download="edited-video.mp4"
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl text-sm font-bold hover:bg-green-700 transition-colors"
+                      >
+                        <Download size={16} />
+                        Download
+                      </a>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
               </div>
             </div>
           )}
