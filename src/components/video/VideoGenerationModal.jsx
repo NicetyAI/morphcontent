@@ -108,23 +108,28 @@ export default function VideoGenerationModal({
                 <LayoutIcon size={16} className="text-pink-600" />
                 <p className="text-xs font-bold text-pink-900 uppercase">Aspect Ratio</p>
               </div>
-              <p className="text-lg font-bold text-slate-900">{settings.selectedRatio || 'Portrait'}</p>
+              <p className="text-lg font-bold text-slate-900">
+                {(() => {
+                  const map = { 'portrait': '9:16', 'landscape': '16:9', 'square': '1:1', 'classic': '3:4', 'twitter': '4:3' };
+                  return map[settings.selectedRatio] || '9:16';
+                })()}
+              </p>
             </div>
 
             <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
               <div className="flex items-center gap-2 mb-2">
                 <Palette size={16} className="text-blue-600" />
-                <p className="text-xs font-bold text-blue-900 uppercase">Visual Style</p>
+                <p className="text-xs font-bold text-blue-900 uppercase">Generation Type</p>
               </div>
-              <p className="text-lg font-bold text-slate-900 capitalize">{settings.selectedStyle || 'Realistic'}</p>
+              <p className="text-lg font-bold text-slate-900">Text-to-Video</p>
             </div>
 
             <div className="bg-green-50 rounded-xl p-4 border border-green-200">
               <div className="flex items-center gap-2 mb-2">
                 <Music size={16} className="text-green-600" />
-                <p className="text-xs font-bold text-green-900 uppercase">Music</p>
+                <p className="text-xs font-bold text-green-900 uppercase">Translation</p>
               </div>
-              <p className="text-sm font-bold text-slate-900">{settings.selectedMusic || 'Upbeat'}</p>
+              <p className="text-sm font-bold text-slate-900">Enabled</p>
             </div>
           </div>
 
