@@ -9,7 +9,7 @@ import ScriptAnalysis from '@/components/video/ScriptAnalysis';
 import ContentIdeasGenerator from '@/components/video/ContentIdeasGenerator';
 import VideoConceptGenerator from '@/components/video/VideoConceptGenerator';
 import SaveTemplateDialog from '@/components/video/SaveTemplateDialog';
-import TemplateSelector from '@/components/video/TemplateSelector';
+import EnhancedTemplateSelector from '@/components/video/EnhancedTemplateSelector';
 import ModelSelector from '@/components/video/ModelSelector';
 import GeneratedVideosList from '@/components/video/GeneratedVideosList';
 import ScriptDisplay from '@/components/video/ScriptDisplay';
@@ -1240,21 +1240,10 @@ export default function VideoGenerator() {
           <section className="flex-1 bg-slate-50 overflow-y-auto p-8 flex flex-col gap-8 custom-scrollbar">
             {/* Templates Section */}
             {showTemplates && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
-                    <BookmarkPlus size={18} className="text-pink-600" />
-                    My Templates
-                  </h3>
-                  <button
-                    onClick={() => setShowTemplates(false)}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-                <TemplateSelector onSelectTemplate={handleApplyTemplate} />
-              </div>
+              <EnhancedTemplateSelector 
+                onSelectTemplate={handleApplyTemplate}
+                onClose={() => setShowTemplates(false)}
+              />
             )}
 
             {/* Generated Videos */}

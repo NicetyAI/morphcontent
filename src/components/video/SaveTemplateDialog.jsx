@@ -10,6 +10,8 @@ export default function SaveTemplateDialog({
 }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('custom');
+  const [tags, setTags] = useState('');
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
@@ -33,6 +35,9 @@ export default function SaveTemplateDialog({
     saveMutation.mutate({
       name: name.trim(),
       description: description.trim(),
+      category: category,
+      tags: tags.split(',').map(t => t.trim()).filter(t => t),
+      is_template: true,
       ...currentSettings
     });
   };
@@ -76,6 +81,37 @@ export default function SaveTemplateDialog({
               placeholder="Describe when to use this template..."
               rows={3}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">
+              Category
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none"
+            >
+              <option value="custom">Custom Template</option>
+              <option value="product_launch">Product Launch</option>
+              <option value="brand_awareness">Brand Awareness</option>
+              <option value="testimonial">Testimonial & Review</option>
+              <option value="educational">Educational Content</option>
+              <option value="promotional">Promotional Offer</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-600 uppercase mb-2 block">
+              Tags (comma-separated)
+            </label>
+            <input
+              type="text"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="e.g., trending, sales, tutorial"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none"
             />
           </div>
 
