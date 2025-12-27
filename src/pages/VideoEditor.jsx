@@ -98,6 +98,16 @@ export default function VideoEditor() {
     setSelectedVideos(newSelected);
   };
 
+  const handleReorderClips = (reorderedClips) => {
+    setSelectedVideos(reorderedClips);
+  };
+
+  const handleRemoveClipByIndex = (index) => {
+    const newSelected = [...selectedVideos];
+    newSelected.splice(index, 1);
+    setSelectedVideos(newSelected);
+  };
+
   const handleUploadVideo = async (file) => {
     if (!file) return;
     
@@ -317,135 +327,24 @@ export default function VideoEditor() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Panel - Video Selection */}
               <div className="lg:col-span-2 space-y-6">
-              {/* Selected Videos */}
+              {/* Timeline Editor */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <Video size={20} className="text-purple-600" />
-                    Selected Videos ({selectedVideos.length})
+                    Video Timeline Editor
                   </h2>
                   <div className="text-sm text-slate-600">
                     Total: <span className="font-bold">{totalDuration}s</span> → Target: <span className="font-bold">{targetDuration}s</span>
                   </div>
                 </div>
 
-{selectedVideos.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500">
-                    <Video size={48} className="mx-auto mb-3 text-slate-300" />
-                    <p className="font-semibold">No videos selected</p>
-                    <p className="text-sm">Choose videos from below or drag them into scenes</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {selectedVideos.map((video, index) => (
-                      <div key={`${video.id}-${index}`} className="relative">
-                        {/* Insert Point Above */}
-                        <div className="h-8 flex items-center justify-center group">
-                          <div className="h-px w-full bg-slate-200 group-hover:bg-purple-400 transition-colors relative">
-                            <span className="absolute left-1/2 -translate-x-1/2 -top-2 px-2 bg-white text-[10px] text-slate-400 group-hover:text-purple-600 font-bold opacity-0 group-hover:opacity-100 transition-opacity">
-                              + Add Scene Here
-                            </span>
-                          </div>
-                        </div>
-                        
-                        {/* Video Card with Editing Controls */}
-                        <div className="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-700 font-bold flex-shrink-0">
-                              {index + 1}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-slate-900 text-sm truncate">{video.name || video.prompt?.slice(0, 60)}...</p>
-                              <p className="text-xs text-slate-500">{video.duration || 8}s • {video.aspect_ratio || '16:9'}</p>
-                            </div>
-                            <button
-                              onClick={() => handleRemoveVideo(video.id)}
-                              className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
-                            >
-                              <X size={16} />
-                            </button>
-                          </div>
-
-                          {/* Per-Clip Controls */}
-                          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Duration</label>
-                              <input
-                                type="number"
-                                min="1"
-                                max={video.duration || 30}
-                                value={video.clipDuration}
-                                onChange={(e) => handleUpdateClip(index, { clipDuration: parseInt(e.target.value) })}
-                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
-                              />
-                            </div>
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Transition</label>
-                              <select
-                                value={video.clipTransition}
-                                onChange={(e) => handleUpdateClip(index, { clipTransition: e.target.value })}
-                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
-                              >
-                                {TRANSITION_EFFECTS.map(t => (
-                                  <option key={t.id} value={t.id}>{t.name}</option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Effect</label>
-                              <select
-                                value={video.clipEffect}
-                                onChange={(e) => handleUpdateClip(index, { clipEffect: e.target.value })}
-                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
-                              >
-                                {VISUAL_EFFECTS.map(e => (
-                                  <option key={e.id} value={e.id}>{e.name}</option>
-                                ))}
-                              </select>
-                            </div>
-                          </div>
-
-                          {/* Trim Controls */}
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Start Trim (s)</label>
-                              <input
-                                type="number"
-                                min="0"
-                                max={(video.duration || 8) - 1}
-                                step="0.1"
-                                value={video.startTrim}
-                                onChange={(e) => handleUpdateClip(index, { startTrim: parseFloat(e.target.value) })}
-                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
-                              />
-                            </div>
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">End Trim (s)</label>
-                              <input
-                                type="number"
-                                min="0"
-                                max={(video.duration || 8) - 1}
-                                step="0.1"
-                                value={video.endTrim}
-                                onChange={(e) => handleUpdateClip(index, { endTrim: parseFloat(e.target.value) })}
-                                className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-xs"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                    
-                    {/* Insert Point at End */}
-                    <div className="h-8 flex items-center justify-center group">
-                      <div className="h-px w-full bg-slate-200 group-hover:bg-purple-400 transition-colors relative">
-                        <span className="absolute left-1/2 -translate-x-1/2 -top-2 px-2 bg-white text-[10px] text-slate-400 group-hover:text-purple-600 font-bold opacity-0 group-hover:opacity-100 transition-opacity">
-                          + Add Scene at End
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                <TimelineEditor
+                  clips={selectedVideos}
+                  onReorder={handleReorderClips}
+                  onUpdateClip={handleUpdateClip}
+                  onRemoveClip={handleRemoveClipByIndex}
+                />
               </div>
 
               {/* Available Videos */}
