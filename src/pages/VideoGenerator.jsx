@@ -1370,7 +1370,9 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                             {scene.timing || `Scene ${i + 1}`}
                           </p>
                           <p className="text-xs leading-relaxed text-slate-600 font-medium">
-                            {scene.description || scene.dialogue || scene.visual || 'No description'}
+                            {typeof scene.description === 'string' ? scene.description : 
+                             typeof scene.dialogue === 'string' ? scene.dialogue : 
+                             typeof scene.visual === 'string' ? scene.visual : 'No description'}
                           </p>
                         </div>
                       ))
