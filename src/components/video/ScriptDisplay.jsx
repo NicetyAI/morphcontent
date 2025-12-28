@@ -93,7 +93,9 @@ export default function ScriptDisplay({ script }) {
                   <div>
                     <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Visual</p>
                     <p className="text-sm text-slate-700 leading-relaxed">
-                      {scene.description || scene.visual_description || 'No description available'}
+                      {typeof scene.description === 'string' ? scene.description : 
+                       typeof scene.visual_description === 'string' ? scene.visual_description :
+                       scene.visualDescription || 'No description available'}
                     </p>
                   </div>
                 </div>
@@ -104,7 +106,9 @@ export default function ScriptDisplay({ script }) {
                     <MessageSquare size={14} className="text-blue-500 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Dialogue/Text</p>
-                      <p className="text-sm text-slate-700 leading-relaxed italic">"{scene.dialogue}"</p>
+                      <p className="text-sm text-slate-700 leading-relaxed italic">
+                        "{typeof scene.dialogue === 'string' ? scene.dialogue : scene.dialogue?.text || 'No dialogue'}"
+                      </p>
                     </div>
                   </div>
                 )}
@@ -152,7 +156,7 @@ export default function ScriptDisplay({ script }) {
             {script.key_moments.map((moment, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
                 <span className="text-pink-500 mt-0.5">•</span>
-                {moment}
+                {typeof moment === 'string' ? moment : moment?.text || 'Key moment'}
               </li>
             ))}
           </ul>
