@@ -954,29 +954,8 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                       />
                     </div>
 
-                    <button
-                      onClick={handleGenerateScript}
-                      disabled={isGeneratingScript || !videoTopic.trim()}
-                      className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${
-                        isGeneratingScript || !videoTopic.trim()
-                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:shadow-lg'
-                      }`}
-                    >
-                      {isGeneratingScript ? (
-                        <>
-                          <RefreshCw size={16} className="animate-spin" />
-                          Generating Script...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={16} />
-                          Generate AI Script
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </section>
+                    </div>
+                    </section>
 
                 {/* 7. Input Content */}
                 <section className="space-y-3">
