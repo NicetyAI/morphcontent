@@ -8,9 +8,12 @@ export default function ScriptDisplay({ script }) {
   if (!script) return null;
 
   const handleCopy = () => {
-    const scriptText = script.scenes?.map(scene => 
-      `${scene.timing}\n${scene.description || scene.visual_description || ''}\nDialogue: ${scene.dialogue || ''}\n`
-    ).join('\n') || script.raw_script || '';
+    const scriptText = script.scenes?.map(scene => {
+      const timing = typeof scene.timing === 'string' ? scene.timing : '';
+      const desc = typeof scene.description === 'string' ? scene.description : (typeof scene.visual_description === 'string' ? scene.visual_description : '');
+      const dialogue = typeof scene.dialogue === 'string' ? scene.dialogue : (scene.dialogue?.text || '');
+      return `${timing}\n${desc}\nDialogue: ${dialogue}\n`;
+    }).join('\n') || script.raw_script || '';
     
     navigator.clipboard.writeText(scriptText);
     setCopied(true);
@@ -72,16 +75,19 @@ export default function ScriptDisplay({ script }) {
                     <p className="text-xs font-bold text-slate-400 uppercase">Scene {scene.scene_number || index + 1}</p>
                     <div className="flex items-center gap-2 mt-0.5">
                       <Clock size={12} className="text-slate-400" />
-                      <p className="text-xs text-slate-600 font-medium">{scene.timing}</p>
+                      <p className="text-xs text-slate-600 font-medium">
+                        {typeof scene.timing === 'string' ? scene.timing : 
+                         (scene.timestamp ? `${scene.timestamp.start || '00:00'} - ${scene.timestamp.end || '00:00'}` : 'N/A')}
+                      </p>
                       <span className="text-slate-300">•</span>
-                      <p className="text-xs text-slate-600">{scene.duration}s</p>
+                      <p className="text-xs text-slate-600">{scene.duration || 8}s</p>
                     </div>
                   </div>
                 </div>
                 {scene.camera_angle && (
                   <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">
                     <Camera size={10} />
-                    {scene.camera_angle}
+                    {typeof scene.camera_angle === 'string' ? scene.camera_angle : scene.camera?.shotType || 'N/A'}
                   </div>
                 )}
               </div>
