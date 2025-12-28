@@ -1405,7 +1405,8 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                     ) : generatedScript ? (
                       <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                         <p className="text-xs leading-relaxed text-slate-600 font-medium whitespace-pre-wrap">
-                          {typeof generatedScript === 'string' ? generatedScript : JSON.stringify(generatedScript)}
+                          {typeof generatedScript === 'string' ? generatedScript : 
+                           (typeof generatedScript === 'object' ? JSON.stringify(generatedScript, null, 2) : String(generatedScript))}
                         </p>
                       </div>
                     ) : (
