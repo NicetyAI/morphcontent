@@ -74,20 +74,21 @@ export default function ScriptDisplay({ script }) {
                   <div>
                     <p className="text-xs font-bold text-slate-400 uppercase">Scene {scene.scene_number || index + 1}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <Clock size={12} className="text-slate-400" />
-                      <p className="text-xs text-slate-600 font-medium">
-                        {typeof scene.timing === 'string' ? scene.timing : 
-                         (scene.timestamp ? `${scene.timestamp.start || '00:00'} - ${scene.timestamp.end || '00:00'}` : 'N/A')}
-                      </p>
-                      <span className="text-slate-300">•</span>
-                      <p className="text-xs text-slate-600">{scene.duration || 8}s</p>
+                    <Clock size={12} className="text-slate-400" />
+                    <p className="text-xs text-slate-600 font-medium">
+                      {typeof scene.timing === 'string' ? scene.timing : 
+                       (scene.timestamp?.start && scene.timestamp?.end ? `${scene.timestamp.start} - ${scene.timestamp.end}` : 'N/A')}
+                    </p>
+                    <span className="text-slate-300">•</span>
+                    <p className="text-xs text-slate-600">{scene.duration || 8}s</p>
                     </div>
                   </div>
                 </div>
                 {scene.camera_angle && (
                   <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">
                     <Camera size={10} />
-                    {typeof scene.camera_angle === 'string' ? scene.camera_angle : scene.camera?.shotType || 'N/A'}
+                    {typeof scene.camera_angle === 'string' ? scene.camera_angle : 
+                     (scene.camera?.shotType || scene.camera_angle?.shotType || 'N/A')}
                   </div>
                 )}
               </div>
@@ -124,7 +125,8 @@ export default function ScriptDisplay({ script }) {
                   <div className="flex items-center gap-2 mt-2">
                     <p className="text-xs text-slate-400">Transition:</p>
                     <span className="px-2 py-0.5 bg-pink-50 text-pink-700 rounded text-xs font-semibold">
-                      {typeof scene.transition === 'string' ? scene.transition : scene.transition.type || 'Transition'}
+                      {typeof scene.transition === 'string' ? scene.transition : 
+                       (scene.transition?.type || 'Transition')}
                     </span>
                   </div>
                 )}
@@ -143,14 +145,20 @@ export default function ScriptDisplay({ script }) {
         {script.cta && (
           <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl p-3 border border-pink-200">
             <p className="text-xs font-bold text-pink-700 uppercase mb-1">Call to Action</p>
-            <p className="text-sm text-slate-700 font-semibold">{script.cta}</p>
+            <p className="text-sm text-slate-700 font-semibold">
+              {typeof script.cta === 'string' ? script.cta : 
+               (script.cta?.text || script.cta?.content || String(script.cta))}
+            </p>
           </div>
         )}
 
         {script.music_suggestion && (
           <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-3 border border-purple-200">
             <p className="text-xs font-bold text-purple-700 uppercase mb-1">Music Suggestion</p>
-            <p className="text-sm text-slate-700">{script.music_suggestion}</p>
+            <p className="text-sm text-slate-700">
+              {typeof script.music_suggestion === 'string' ? script.music_suggestion : 
+               (script.music_suggestion?.description || script.music_suggestion?.content || String(script.music_suggestion))}
+            </p>
           </div>
         )}
       </div>
@@ -159,12 +167,16 @@ export default function ScriptDisplay({ script }) {
         <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
           <p className="text-xs font-bold text-slate-700 uppercase mb-2">Key Moments to Highlight</p>
           <ul className="space-y-1">
-            {script.key_moments.map((moment, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
-                <span className="text-pink-500 mt-0.5">•</span>
-                {typeof moment === 'string' ? moment : moment?.text || 'Key moment'}
-              </li>
-            ))}
+            {script.key_moments.map((moment, i) => {
+              const momentText = typeof moment === 'string' ? moment : 
+                                (moment?.text || moment?.content || JSON.stringify(moment));
+              return (
+                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                  <span className="text-pink-500 mt-0.5">•</span>
+                  {momentText}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
