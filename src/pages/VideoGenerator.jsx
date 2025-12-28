@@ -463,7 +463,9 @@ export default function VideoGenerator() {
         brandArchetype: selectedArchetype,
         brandPersonality,
         brandKit: brandKitSettings,
-        durationSeconds: parseInt(videoDuration)
+        durationSeconds: parseInt(videoDuration),
+        characterDescription: settings.characterDescription,
+        locationBackground: settings.locationBackground
       });
 
       toast.dismiss(loadingToast);
