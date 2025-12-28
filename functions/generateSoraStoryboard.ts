@@ -13,12 +13,26 @@ Deno.serve(async (req) => {
       shots, 
       n_frames = '15', 
       aspect_ratio = 'portrait', 
-      image_urls = [] 
+      image_urls = [],
+      characterDescription,
+      locationBackground
     } = await req.json();
 
     if (!shots || !Array.isArray(shots) || shots.length === 0) {
       return Response.json({ error: 'Shots array is required' }, { status: 400 });
     }
+
+    // Enhance shots with character and location details
+    const enhancedShots = shots.map(shot => {
+      let enhancedScene = shot.Scene;
+      if (characterDescription || locationBackground) {
+        enhancedScene = `${shot.Scene}${characterDescription ? ` Character: ${characterDescription}.` : ''}${locationBackground ? ` Location: ${locationBackground}.` : ''}`;
+      }
+      return {
+        ...shot,
+        Scene: enhancedScene
+      };
+    });
 
     const kieApiKey = Deno.env.get('KIE_AI_IMAGE_API');
     if (!kieApiKey) {
@@ -38,7 +52,7 @@ Deno.serve(async (req) => {
           n_frames,
           image_urls: image_urls.length > 0 ? image_urls : undefined,
           aspect_ratio,
-          shots
+          shots: enhancedShots
         }
       })
     });
@@ -53,7 +67,7 @@ Deno.serve(async (req) => {
     }
 
     // Create prompt summary from shots
-    const promptSummary = shots.map((shot, i) => 
+    const promptSummary = enhancedShots.map((shot, i) => 
       `Scene ${i + 1} (${shot.duration}s): ${shot.Scene.substring(0, 100)}...`
     ).join('\n');
 
@@ -67,8 +81,10 @@ Deno.serve(async (req) => {
       status: 'pending',
       settings: {
         n_frames,
-        shots,
-        image_urls
+        shots: enhancedShots,
+        image_urls,
+        characterDescription,
+        locationBackground
       }
     });
 

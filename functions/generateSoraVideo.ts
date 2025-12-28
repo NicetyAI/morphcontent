@@ -9,10 +9,24 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { prompt, aspect_ratio = 'portrait', n_frames = '10', size = 'high', remove_watermark = true } = await req.json();
+    const { 
+      prompt, 
+      aspect_ratio = 'portrait', 
+      n_frames = '10', 
+      size = 'high', 
+      remove_watermark = true,
+      characterDescription,
+      locationBackground
+    } = await req.json();
 
     if (!prompt) {
       return Response.json({ error: 'Prompt is required' }, { status: 400 });
+    }
+
+    // Enhance prompt with character and location details
+    let enhancedPrompt = prompt;
+    if (characterDescription || locationBackground) {
+      enhancedPrompt = `${prompt}${characterDescription ? ` Character: ${characterDescription}.` : ''}${locationBackground ? ` Location: ${locationBackground}.` : ''}`;
     }
 
     const kieApiKey = Deno.env.get('KIE_AI_IMAGE_API');
@@ -30,7 +44,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: 'sora-2-pro-text-to-video',
         input: {
-          prompt,
+          prompt: enhancedPrompt,
           aspect_ratio,
           n_frames,
           size,
@@ -52,14 +66,16 @@ Deno.serve(async (req) => {
     const videoRecord = await base44.asServiceRole.entities.GeneratedVideo.create({
       task_id: result.data.taskId,
       model: 'sora-2-pro',
-      prompt,
+      prompt: enhancedPrompt,
       generation_type: 'TEXT_2_VIDEO',
       aspect_ratio,
       status: 'pending',
       settings: {
         n_frames,
         size,
-        remove_watermark
+        remove_watermark,
+        characterDescription,
+        locationBackground
       }
     });
 
