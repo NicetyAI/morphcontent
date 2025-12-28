@@ -1371,18 +1371,37 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                   </div>
                   <div className="space-y-4 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
                     {generatedFullScript?.scenes && generatedFullScript.scenes.length > 0 ? (
-                      generatedFullScript.scenes.map((scene, i) => (
-                        <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                          <p className="text-[10px] font-bold text-pink-600 mb-1">
-                            {scene.timing || `Scene ${i + 1}`}
-                          </p>
-                          <p className="text-xs leading-relaxed text-slate-600 font-medium">
-                            {typeof scene.description === 'string' ? scene.description : 
-                             typeof scene.dialogue === 'string' ? scene.dialogue : 
-                             typeof scene.visual === 'string' ? scene.visual : 'No description'}
-                          </p>
-                        </div>
-                      ))
+                      generatedFullScript.scenes.map((scene, i) => {
+                        // Extract text safely from nested objects
+                        const getSceneText = (sceneData) => {
+                          if (typeof sceneData === 'string') return sceneData;
+                          if (sceneData?.visualDescription && typeof sceneData.visualDescription === 'string') return sceneData.visualDescription;
+                          if (sceneData?.description && typeof sceneData.description === 'string') return sceneData.description;
+                          if (sceneData?.dialogue?.text && typeof sceneData.dialogue.text === 'string') return sceneData.dialogue.text;
+                          if (sceneData?.dialogue && typeof sceneData.dialogue === 'string') return sceneData.dialogue;
+                          if (sceneData?.visual && typeof sceneData.visual === 'string') return sceneData.visual;
+                          return 'Scene description';
+                        };
+
+                        const getTimestamp = (sceneData) => {
+                          if (sceneData?.timestamp?.start && sceneData?.timestamp?.end) {
+                            return `${sceneData.timestamp.start} - ${sceneData.timestamp.end}`;
+                          }
+                          if (typeof sceneData?.timing === 'string') return sceneData.timing;
+                          return `Scene ${i + 1}`;
+                        };
+
+                        return (
+                          <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <p className="text-[10px] font-bold text-pink-600 mb-1">
+                              {getTimestamp(scene)}
+                            </p>
+                            <p className="text-xs leading-relaxed text-slate-600 font-medium">
+                              {getSceneText(scene)}
+                            </p>
+                          </div>
+                        );
+                      })
                     ) : generatedScript ? (
                       <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                         <p className="text-xs leading-relaxed text-slate-600 font-medium whitespace-pre-wrap">
