@@ -94,22 +94,30 @@ export default function ScriptAnalysis({ analysis, onApplyImprovement }) {
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">
-                      {improvement.priority}
+                      {typeof improvement.priority === 'string' || typeof improvement.priority === 'number' ? improvement.priority : index + 1}
                     </span>
-                    <span className="text-xs font-semibold text-amber-700 uppercase">{improvement.category}</span>
+                    <span className="text-xs font-semibold text-amber-700 uppercase">
+                      {typeof improvement.category === 'string' ? improvement.category : 'General'}
+                    </span>
                   </div>
                   <span className="text-xs px-2 py-1 bg-amber-600 text-white rounded-full font-semibold">
-                    {improvement.impact}
+                    {typeof improvement.impact === 'string' ? improvement.impact : 'Medium'}
                   </span>
                 </div>
-                <p className="text-sm font-semibold text-slate-900 mb-2">{improvement.issue}</p>
+                <p className="text-sm font-semibold text-slate-900 mb-2">
+                  {typeof improvement.issue === 'string' ? improvement.issue : 'No issue description'}
+                </p>
                 <div className="bg-white rounded-lg p-3 mb-2 border border-amber-200">
                   <p className="text-xs text-slate-500 mb-1">Current:</p>
-                  <p className="text-sm text-slate-700 line-through">{improvement.current}</p>
+                  <p className="text-sm text-slate-700 line-through">
+                    {typeof improvement.current === 'string' ? improvement.current : 'N/A'}
+                  </p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-600 mb-1 font-semibold">Improved:</p>
-                  <p className="text-sm text-slate-900 font-medium">{improvement.improved}</p>
+                  <p className="text-sm text-slate-900 font-medium">
+                    {typeof improvement.improved === 'string' ? improvement.improved : 'N/A'}
+                  </p>
                 </div>
               </div>
             ))}
