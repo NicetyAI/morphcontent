@@ -75,7 +75,8 @@ export default function SuggestionCard({ suggestion, onApply, index }) {
           </div>
           
           <p className="text-sm text-gray-700 mb-3 leading-relaxed">
-            {suggestion.explanation}
+            {typeof suggestion.explanation === 'string' ? suggestion.explanation : 
+             (suggestion.explanation?.text || suggestion.explanation?.content || 'Suggestion explanation')}
           </p>
 
           {suggestion.original && suggestion.replacement && (
@@ -83,13 +84,15 @@ export default function SuggestionCard({ suggestion, onApply, index }) {
               <div className="flex items-start gap-2 text-sm">
                 <span className="text-xs text-gray-500 mt-1 flex-shrink-0">Before:</span>
                 <span className="line-through text-gray-500 bg-gray-100 px-2 py-1 rounded flex-1">
-                  {suggestion.original}
+                  {typeof suggestion.original === 'string' ? suggestion.original : 
+                   (suggestion.original?.text || suggestion.original?.content || String(suggestion.original))}
                 </span>
               </div>
               <div className="flex items-start gap-2 text-sm">
                 <span className="text-xs text-emerald-600 font-medium mt-1 flex-shrink-0">After:</span>
                 <span className="text-gray-900 font-medium bg-emerald-50 px-2 py-1 rounded border border-emerald-200 flex-1">
-                  {suggestion.replacement}
+                  {typeof suggestion.replacement === 'string' ? suggestion.replacement : 
+                   (suggestion.replacement?.text || suggestion.replacement?.content || String(suggestion.replacement))}
                 </span>
               </div>
             </div>
@@ -99,18 +102,22 @@ export default function SuggestionCard({ suggestion, onApply, index }) {
             <div className="mb-3">
               <p className="text-xs text-gray-600 font-medium mb-2">Alternative options:</p>
               <div className="space-y-1">
-                {suggestion.alternatives.slice(0, 3).map((alt, idx) => (
-                  <div
-                    key={idx}
-                    className="text-sm text-gray-700 bg-white px-2 py-1.5 rounded border border-gray-200 hover:border-gray-300 cursor-pointer transition-colors"
-                    onClick={() => {
-                      const modifiedSuggestion = { ...suggestion, replacement: alt };
-                      suggestion.replacement = alt;
-                    }}
-                  >
-                    • {alt}
-                  </div>
-                ))}
+                {suggestion.alternatives.slice(0, 3).map((alt, idx) => {
+                  const altText = typeof alt === 'string' ? alt : 
+                                 (alt?.text || alt?.content || JSON.stringify(alt));
+                  return (
+                    <div
+                      key={idx}
+                      className="text-sm text-gray-700 bg-white px-2 py-1.5 rounded border border-gray-200 hover:border-gray-300 cursor-pointer transition-colors"
+                      onClick={() => {
+                        const modifiedSuggestion = { ...suggestion, replacement: altText };
+                        suggestion.replacement = altText;
+                      }}
+                    >
+                      • {altText}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
