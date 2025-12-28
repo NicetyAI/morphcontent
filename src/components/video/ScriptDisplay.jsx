@@ -153,78 +153,101 @@ export default function ScriptDisplay({ script }) {
         </div>
       ) : script.scenes && script.scenes.length > 0 ? (
         <div className="space-y-3">
-          {script.scenes.map((scene, index) => (
-            <div
-              key={index}
-              className="bg-white rounded-xl p-4 border border-slate-200 hover:border-pink-200 transition-colors"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm">
-                    {scene.scene_number || index + 1}
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase">Scene {scene.scene_number || index + 1}</p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                    <Clock size={12} className="text-slate-400" />
-                    <p className="text-xs text-slate-600 font-medium">
-                      {typeof scene.timing === 'string' ? scene.timing : 
-                       (scene.timestamp?.start && scene.timestamp?.end ? `${scene.timestamp.start} - ${scene.timestamp.end}` : 'N/A')}
-                    </p>
-                    <span className="text-slate-300">•</span>
-                    <p className="text-xs text-slate-600">{scene.duration || 8}s</p>
+          {script.scenes.map((scene, index) => {
+            // Extract nested data safely
+            const sceneNumber = scene.scene_number || index + 1;
+            const timestamp = typeof scene.timestamp === 'string' ? scene.timestamp : 'N/A';
+            const duration = scene.duration || 8;
+            
+            // Camera info
+            const cameraShot = scene.camera?.shot_type || scene.camera_angle || 'N/A';
+            const cameraAngle = scene.camera?.angle || '';
+            const cameraMovement = scene.camera?.movement || '';
+            
+            // Visual description - check multiple possible locations
+            const visualDesc = scene.main_visual_description || 
+                              scene.description || 
+                              scene.visual_description ||
+                              scene.visualDescription ||
+                              scene.setting?.location ||
+                              'No description available';
+            
+            // Audio/Narration - check multiple possible locations
+            const narration = scene.audio?.spoken_narration || 
+                             scene.dialogue?.text || 
+                             scene.dialogue ||
+                             scene.spoken_script ||
+                             '';
+            
+            // Transition
+            const transition = scene.transition?.type || scene.transition || '';
+            
+            return (
+              <div
+                key={index}
+                className="bg-white rounded-xl p-4 border border-slate-200 hover:border-pink-200 transition-colors"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm">
+                      {sceneNumber}
                     </div>
-                  </div>
-                </div>
-                {scene.camera_angle && (
-                  <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">
-                    <Camera size={10} />
-                    {typeof scene.camera_angle === 'string' ? scene.camera_angle : 
-                     (scene.camera?.shotType || scene.camera_angle?.shotType || 'N/A')}
-                  </div>
-                )}
-              </div>
-
-              {/* Visual Description */}
-              <div className="space-y-2">
-                <div className="flex items-start gap-2">
-                  <Sparkles size={14} className="text-purple-500 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Visual</p>
-                    <p className="text-sm text-slate-700 leading-relaxed">
-                      {typeof scene.description === 'string' ? scene.description : 
-                       typeof scene.visual_description === 'string' ? scene.visual_description :
-                       scene.visualDescription || 'No description available'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Dialogue */}
-                {scene.dialogue && (
-                  <div className="flex items-start gap-2 pt-2 border-t border-slate-100">
-                    <MessageSquare size={14} className="text-blue-500 mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Dialogue/Text</p>
-                      <p className="text-sm text-slate-700 leading-relaxed italic">
-                        "{typeof scene.dialogue === 'string' ? scene.dialogue : scene.dialogue?.text || 'No dialogue'}"
-                      </p>
+                      <p className="text-xs font-bold text-slate-400 uppercase">Scene {sceneNumber}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <Clock size={12} className="text-slate-400" />
+                        <p className="text-xs text-slate-600 font-medium">{timestamp}</p>
+                        <span className="text-slate-300">•</span>
+                        <p className="text-xs text-slate-600">{duration}s</p>
+                      </div>
                     </div>
                   </div>
-                )}
+                  {cameraShot !== 'N/A' && (
+                    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">
+                      <Camera size={10} />
+                      {cameraShot}
+                    </div>
+                  )}
+                </div>
 
-                {/* Transition */}
-                {scene.transition && (
-                  <div className="flex items-center gap-2 mt-2">
-                    <p className="text-xs text-slate-400">Transition:</p>
-                    <span className="px-2 py-0.5 bg-pink-50 text-pink-700 rounded text-xs font-semibold">
-                      {typeof scene.transition === 'string' ? scene.transition : 
-                       (scene.transition?.type || 'Transition')}
-                    </span>
+                {/* Visual Description */}
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <Sparkles size={14} className="text-purple-500 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Visual</p>
+                      <p className="text-sm text-slate-700 leading-relaxed">{visualDesc}</p>
+                    </div>
                   </div>
-                )}
+
+                  {/* Narration */}
+                  {narration && (
+                    <div className="flex items-start gap-2 pt-2 border-t border-slate-100">
+                      <MessageSquare size={14} className="text-blue-500 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Narration</p>
+                        <p className="text-sm text-slate-700 leading-relaxed italic">"{narration}"</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Camera & Transition */}
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    {cameraAngle && (
+                      <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-semibold">
+                        {cameraAngle}{cameraMovement && ` • ${cameraMovement}`}
+                      </span>
+                    )}
+                    {transition && (
+                      <span className="px-2 py-0.5 bg-pink-50 text-pink-700 rounded text-xs font-semibold">
+                        {transition}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : script.raw_script ? (
         <div className="bg-white rounded-xl p-4 border border-slate-200">
