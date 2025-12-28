@@ -32,321 +32,235 @@ Deno.serve(async (req) => {
     const sceneCount = Math.ceil(duration / 8);
     const totalDuration = sceneCount * 8;
 
-    // Industry-specific voice guides for all 12 industries
+    // Industry-specific voice guides
     const industryVoiceGuides = {
       'regenerative_medicine': {
-        toneKeywords: ['educational', 'gentle', 'trustworthy', 'hopeful', 'medically responsible'],
-        vocabularyPreferences: ['restore', 'regenerate', 'support healing', 'evidence-based', 'cellular repair'],
-        avoidWords: ['miracle', 'guarantee', 'cure-all', 'revolutionary breakthrough'],
+        toneKeywords: ['educational', 'gentle', 'trustworthy', 'hopeful'],
+        vocabularyPreferences: ['restore', 'regenerate', 'support healing', 'evidence-based'],
+        avoidWords: ['miracle', 'guarantee', 'cure-all'],
         pacing: 'moderate',
-        visualStyle: 'clean, modern medical, soft lighting, professional but warm',
-        musicStyle: 'gentle, hopeful, understated',
-        narrativeStructure: [
-          { beat: 'Empathy', purpose: 'Show understanding of pain/struggle' },
-          { beat: 'Education', purpose: 'Explain the science simply' },
-          { beat: 'Hope', purpose: 'Introduce regenerative solution' },
-          { beat: 'Proof', purpose: 'Share patient success story' },
-          { beat: 'Invitation', purpose: 'Gentle call to consultation' }
-        ]
+        visualStyle: 'clean, modern medical, soft lighting',
+        musicStyle: 'gentle, hopeful, understated'
       },
       'automation_ai': {
-        toneKeywords: ['bold', 'practical', 'ROI-driven', 'friendly', 'simple'],
-        vocabularyPreferences: ['automate', 'simplify', 'scale', 'capture leads', '24/7', 'zero manual work'],
-        avoidWords: ['complicated', 'technical jargon', 'maybe', 'possibly'],
+        toneKeywords: ['bold', 'practical', 'ROI-driven', 'friendly'],
+        vocabularyPreferences: ['automate', 'simplify', 'scale', '24/7'],
+        avoidWords: ['complicated', 'technical jargon', 'maybe'],
         pacing: 'fast',
-        visualStyle: 'modern, sleek, dynamic, high-energy visuals',
-        musicStyle: 'upbeat electronic, confident',
-        narrativeStructure: [
-          { beat: 'Pain Point', purpose: 'Show business problem clearly' },
-          { beat: 'Cost', purpose: 'Quantify what being lost' },
-          { beat: 'Solution', purpose: 'Introduce automation simply' },
-          { beat: 'Results', purpose: 'Show specific ROI metrics' },
-          { beat: 'Action', purpose: 'Direct call to start' }
-        ]
-      },
-      'chiropractic': {
-        toneKeywords: ['direct', 'simple', 'reassuring', 'community-friendly'],
-        vocabularyPreferences: ['pain relief', 'alignment', 'mobility', 'live pain-free', 'active'],
-        avoidWords: ['medical jargon', 'dramatic promises'],
-        pacing: 'moderate',
-        visualStyle: 'local, relatable, bright, clean, community-focused',
-        musicStyle: 'positive, gentle, approachable',
-        narrativeStructure: [
-          { beat: 'Pain', purpose: 'Identify the specific discomfort' },
-          { beat: 'Cause', purpose: 'Explain misalignment simply' },
-          { beat: 'Relief', purpose: 'Show adjustment benefit' },
-          { beat: 'Lifestyle', purpose: 'Connect to daily life improvement' },
-          { beat: 'Local Trust', purpose: 'Establish community presence' }
-        ]
+        visualStyle: 'modern, sleek, dynamic',
+        musicStyle: 'upbeat electronic, confident'
       },
       'business_law': {
-        toneKeywords: ['confident', 'calm', 'advisory', 'precise', 'professional'],
-        vocabularyPreferences: ['compliance', 'protection', 'risk management', 'enforceable', 'clarity'],
-        avoidWords: ['fluff', 'hype', 'emotional exaggerations', 'slang'],
+        toneKeywords: ['confident', 'calm', 'advisory', 'precise'],
+        vocabularyPreferences: ['compliance', 'protection', 'risk management'],
+        avoidWords: ['fluff', 'hype', 'emotional exaggerations'],
         pacing: 'moderate-to-slow',
-        visualStyle: 'sophisticated, professional, authoritative, classic office aesthetic',
-        musicStyle: 'subtle, professional, confidence-building',
-        narrativeStructure: [
-          { beat: 'Risk', purpose: 'Identify legal vulnerability' },
-          { beat: 'Implication', purpose: 'Show potential consequences' },
-          { beat: 'Protection', purpose: 'Present legal solution' },
-          { beat: 'Process', purpose: 'Outline clear steps' },
-          { beat: 'Confidence', purpose: 'Reassure with expertise' }
-        ]
-      },
-      'health_wellness': {
-        toneKeywords: ['encouraging', 'uplifting', 'relatable', 'coach-like'],
-        vocabularyPreferences: ['balance', 'vitality', 'reset', 'mind-body connection', 'small wins'],
-        avoidWords: ['clinical', 'guilt-driven', 'overly technical'],
-        pacing: 'moderate',
-        visualStyle: 'warm, natural, lifestyle-focused, aspirational but attainable',
-        musicStyle: 'inspirational, uplifting, organic',
-        narrativeStructure: [
-          { beat: 'Struggle', purpose: 'Validate reader challenge' },
-          { beat: 'Understanding', purpose: 'Show you get it' },
-          { beat: 'Path Forward', purpose: 'Offer achievable solution' },
-          { beat: 'Small Win', purpose: 'Highlight one simple action' },
-          { beat: 'Empowerment', purpose: 'Inspire sustainable change' }
-        ]
-      },
-      'long_term_care': {
-        toneKeywords: ['tender', 'comforting', 'emotionally safe', 'respectful'],
-        vocabularyPreferences: ['dignity', 'comfort', 'peace of mind', 'companionship', 'trust'],
-        avoidWords: ['pushy', 'clinical coldness', 'over-the-top promises'],
-        pacing: 'slow',
-        visualStyle: 'soft, warm, intimate, home-like settings, natural light',
-        musicStyle: 'gentle, comforting, emotional warmth',
-        narrativeStructure: [
-          { beat: 'Emotional Weight', purpose: 'Acknowledge family burden' },
-          { beat: 'Dignity', purpose: 'Center on loved one comfort' },
-          { beat: 'Support', purpose: 'Show daily care reality' },
-          { beat: 'Peace', purpose: 'Emphasize family reassurance' },
-          { beat: 'Partnership', purpose: 'Position as caring ally' }
-        ]
-      },
-      'medical_dental': {
-        toneKeywords: ['professional', 'reassuring', 'empathetic', 'educational'],
-        vocabularyPreferences: ['gentle care', 'comfort', 'healthy smile', 'preventive', 'modern technology'],
-        avoidWords: ['painful', 'scary', 'drill', 'surgery (unless necessary)'],
-        pacing: 'moderate',
-        visualStyle: 'clean, modern, bright clinical space with warm touches',
-        musicStyle: 'calm, reassuring, positive',
-        narrativeStructure: [
-          { beat: 'Concern', purpose: 'Address dental anxiety or issue' },
-          { beat: 'Comfort', purpose: 'Emphasize gentle approach' },
-          { beat: 'Technology', purpose: 'Show modern solutions' },
-          { beat: 'Results', purpose: 'Demonstrate beautiful outcomes' },
-          { beat: 'Care', purpose: 'Invite to experience difference' }
-        ]
-      },
-      'financial_services': {
-        toneKeywords: ['trustworthy', 'clear', 'sophisticated', 'forward-thinking'],
-        vocabularyPreferences: ['secure', 'grow wealth', 'plan ahead', 'financial freedom', 'strategic'],
-        avoidWords: ['get rich quick', 'guaranteed returns', 'risky', 'gamble'],
-        pacing: 'moderate',
-        visualStyle: 'sophisticated, clean, professional with data visualization',
-        musicStyle: 'confident, stable, aspirational',
-        narrativeStructure: [
-          { beat: 'Uncertainty', purpose: 'Acknowledge financial concerns' },
-          { beat: 'Clarity', purpose: 'Simplify complex concepts' },
-          { beat: 'Strategy', purpose: 'Present clear planning approach' },
-          { beat: 'Security', purpose: 'Show long-term stability' },
-          { beat: 'Partnership', purpose: 'Invite to financial journey' }
-        ]
-      },
-      'real_estate': {
-        toneKeywords: ['aspirational', 'knowledgeable', 'friendly', 'trustworthy'],
-        vocabularyPreferences: ['dream home', 'investment', 'neighborhood', 'lifestyle', 'opportunity'],
-        avoidWords: ['pushy sales', 'pressure', 'limited time (overused)'],
-        pacing: 'moderate',
-        visualStyle: 'aspirational lifestyle, beautiful properties, warm inviting spaces',
-        musicStyle: 'uplifting, hopeful, dreamy',
-        narrativeStructure: [
-          { beat: 'Dream', purpose: 'Connect with home ownership desire' },
-          { beat: 'Challenge', purpose: 'Acknowledge market complexity' },
-          { beat: 'Expertise', purpose: 'Show local market knowledge' },
-          { beat: 'Opportunity', purpose: 'Present perfect match' },
-          { beat: 'Journey', purpose: 'Invite to start home search' }
-        ]
-      },
-      'restaurants': {
-        toneKeywords: ['appetizing', 'inviting', 'authentic', 'passionate'],
-        vocabularyPreferences: ['fresh', 'handcrafted', 'signature', 'flavors', 'experience'],
-        avoidWords: ['cheap', 'fast food (unless that brand)', 'generic'],
-        pacing: 'moderate-to-fast',
-        visualStyle: 'appetizing close-ups, warm ambiance, happy diners',
-        musicStyle: 'upbeat, cultural (if applicable), inviting',
-        narrativeStructure: [
-          { beat: 'Craving', purpose: 'Trigger appetite and desire' },
-          { beat: 'Craft', purpose: 'Show food preparation care' },
-          { beat: 'Flavor', purpose: 'Highlight signature dishes' },
-          { beat: 'Experience', purpose: 'Show dining atmosphere' },
-          { beat: 'Visit', purpose: 'Call to come taste' }
-        ]
+        visualStyle: 'sophisticated, professional, authoritative',
+        musicStyle: 'subtle, professional'
       },
       'retail': {
-        toneKeywords: ['trendy', 'exciting', 'value-focused', 'lifestyle'],
-        vocabularyPreferences: ['discover', 'exclusive', 'style', 'curated', 'perfect for you'],
+        toneKeywords: ['trendy', 'exciting', 'value-focused'],
+        vocabularyPreferences: ['discover', 'exclusive', 'style', 'curated'],
         avoidWords: ['expensive', 'cheap', 'old'],
         pacing: 'fast',
-        visualStyle: 'dynamic, colorful, lifestyle-focused, product showcases',
-        musicStyle: 'energetic, modern, upbeat',
-        narrativeStructure: [
-          { beat: 'Desire', purpose: 'Show what customer wants' },
-          { beat: 'Discovery', purpose: 'Reveal product selection' },
-          { beat: 'Quality', purpose: 'Highlight value and craftsmanship' },
-          { beat: 'Lifestyle', purpose: 'Show how it fits their life' },
-          { beat: 'Shop', purpose: 'Direct call to browse/buy' }
-        ]
-      },
-      'home_services': {
-        toneKeywords: ['reliable', 'urgent', 'trustworthy', 'local'],
-        vocabularyPreferences: ['fast response', 'licensed', 'guaranteed', 'same-day', 'trusted'],
-        avoidWords: ['maybe', 'cheap', 'unprofessional'],
-        pacing: 'fast',
-        visualStyle: 'action-oriented, before/after, professional crew in action',
-        musicStyle: 'energetic, confident, urgent (if emergency service)',
-        narrativeStructure: [
-          { beat: 'Problem', purpose: 'Show urgent home issue' },
-          { beat: 'Urgency', purpose: 'Emphasize why act now' },
-          { beat: 'Solution', purpose: 'Introduce service clearly' },
-          { beat: 'Trust', purpose: 'Show credentials and reviews' },
-          { beat: 'Call', purpose: 'Direct call to book now' }
-        ]
+        visualStyle: 'dynamic, colorful, lifestyle-focused',
+        musicStyle: 'energetic, modern, upbeat'
       }
     };
 
     const voiceGuide = industryVoiceGuides[industry] || industryVoiceGuides['retail'];
 
-    const prompt = `You are an expert AI video script writer specializing in creating production-ready, multi-scene video scripts optimized for AI video generation models with 8-second scene limits.
-
-CRITICAL CONSTRAINTS:
-- Each scene MUST be exactly 8 seconds
-- Total video duration: ${totalDuration} seconds (${sceneCount} scenes)
-- Each scene is generated independently by AI, so extreme detail is required for visual consistency
+    const prompt = `You are an expert AI video production specialist creating COMPREHENSIVE, production-ready video scripts optimized for Gemini Veo 3.1 AI video generation.
 
 PROJECT SPECIFICATIONS:
 Topic: ${topic}
 Industry: ${industry}
-Target Audience: ${target_audience}
+Duration: ${totalDuration} seconds (${sceneCount} scenes × 8 seconds each)
 Platform: ${platform}
+Target Audience: ${target_audience}
 Keywords: ${keywords.join(', ')}
-Tone: ${tone}
 
 INDUSTRY VOICE GUIDE:
-- Tone: ${voiceGuide.toneKeywords.join(', ')}
-- Preferred vocabulary: ${voiceGuide.vocabularyPreferences.join(', ')}
-- Avoid words: ${voiceGuide.avoidWords.join(', ')}
-- Pacing: ${voiceGuide.pacing}
-- Visual Style: ${voiceGuide.visualStyle}
-- Music Style: ${voiceGuide.musicStyle}
+Tone: ${voiceGuide.toneKeywords.join(', ')}
+Visual Style: ${voiceGuide.visualStyle}
+Music: ${voiceGuide.musicStyle}
+Pacing: ${voiceGuide.pacing}
 
-NARRATIVE STRUCTURE (${voiceGuide.narrativeStructure.length} beats):
-${voiceGuide.narrativeStructure.map((beat, i) => `${i + 1}. ${beat.beat}: ${beat.purpose}`).join('\n')}
+CRITICAL: Generate a STRUCTURED JSON response with this EXACT schema:
 
-REQUIRED OUTPUT - Generate ${sceneCount} scenes following this structure for EACH scene:
+{
+  "metadata": {
+    "topic": "${topic}",
+    "total_duration": ${totalDuration},
+    "scene_count": ${sceneCount},
+    "industry": "${industry}",
+    "platform": "${platform}",
+    "target_audience": "${target_audience}",
+    "created_at": "ISO timestamp"
+  },
+  
+  "characters": [
+    {
+      "characterId": "CHAR_001",
+      "role": "primary",
+      "name": "Give them a name",
+      "appearance": {
+        "age": "Specific age or range",
+        "ethnicity": "Be specific",
+        "gender": "Male/Female/Non-binary",
+        "hairStyle": "Detailed hair description",
+        "hairColor": "Specific color",
+        "eyeColor": "Specific color",
+        "skinTone": "Detailed description",
+        "bodyType": "Build and height",
+        "distinctiveFeatures": ["Array of unique features"]
+      },
+      "clothing": {
+        "outfit": "Complete detailed outfit description",
+        "accessories": ["Array of accessories"],
+        "footwear": "Specific shoes",
+        "consistencyNote": "Note any wardrobe changes between scenes"
+      }
+    }
+  ],
+  
+  "scenes": [
+    {
+      "sceneId": "SCENE_001",
+      "sceneNumber": 1,
+      "duration": 8,
+      "timestamp": {
+        "start": "00:00",
+        "end": "00:08"
+      },
+      
+      "setting": {
+        "location": "Very specific location description",
+        "timeOfDay": "Morning/Afternoon/Evening/Night",
+        "lighting": "Detailed lighting description",
+        "atmosphere": "Emotional atmosphere",
+        "colorPalette": ["Color 1", "Color 2", "Color 3"]
+      },
+      
+      "camera": {
+        "shotType": "Wide/Medium/Close-up/Extreme close-up",
+        "angle": "Eye-level/Low-angle/High-angle/Dutch angle",
+        "movement": "Static/Pan/Tilt/Dolly/Tracking/Zoom",
+        "movementSpeed": "Slow/Medium/Fast",
+        "focusPoint": "What camera focuses on"
+      },
+      
+      "visualDescription": "Comprehensive 150-200 word description of everything visible in this 8-second scene",
+      
+      "props": [
+        {
+          "name": "Prop name",
+          "description": "Detailed prop description",
+          "placement": "Where it's positioned",
+          "significance": "Why this prop matters"
+        }
+      ],
+      
+      "characterActions": [
+        {
+          "characterId": "CHAR_001",
+          "action": "What they do in this scene",
+          "facialExpression": {
+            "primary": "Main expression",
+            "eyeExpression": "Eye details",
+            "mouthExpression": "Mouth/lip position",
+            "microExpressions": ["Subtle changes"]
+          },
+          "bodyLanguage": {
+            "posture": "How they're positioned",
+            "handPosition": "What hands are doing",
+            "movement": "How they move",
+            "energy": "Low/Medium/High"
+          },
+          "positioning": {
+            "framing": "Center/Left/Right and % of frame",
+            "depth": "Foreground/Midground/Background",
+            "eyeline": "Where they're looking"
+          }
+        }
+      ],
+      
+      "audio": {
+        "dialogue": {
+          "speaker": "Character name or 'Voiceover'",
+          "text": "15-20 words MAX for 8 seconds",
+          "delivery": "Tone and emotion",
+          "pacing": "Slow/Moderate/Fast",
+          "timing": "When spoken in scene"
+        },
+        "music": {
+          "description": "Genre and instruments",
+          "mood": "Emotional feel",
+          "energy": "Low/Medium/High",
+          "volume": "Background/Prominent"
+        },
+        "soundEffects": [
+          {
+            "effect": "Sound description",
+            "timing": 2.5,
+            "volume": "Subtle/Moderate/Prominent",
+            "purpose": "Why this sound"
+          }
+        ],
+        "ambientSound": {
+          "description": "Background environmental sounds",
+          "volume": "Low/Medium/High"
+        }
+      },
+      
+      "textOverlays": [
+        {
+          "text": "Exact text",
+          "style": "caption/title/statistic",
+          "position": "Screen position",
+          "animation": "fade-in/slide-up/typewriter",
+          "timing": {
+            "appear": 1.0,
+            "disappear": 7.0
+          }
+        }
+      ],
+      
+      "transition": {
+        "type": "cut/fade/dissolve/wipe/zoom",
+        "duration": 0.5,
+        "description": "How transition looks",
+        "narrativePurpose": "Why this transition"
+      },
+      
+      "narrativePurpose": "What this scene accomplishes in the story",
+      "emotionalBeat": "Emotion viewers should feel",
+      
+      "generationNotes": {
+        "priorityElements": ["Most important elements for AI"],
+        "potentialChallenges": ["Challenges to watch for"],
+        "styleReference": "Visual style reference"
+      }
+    }
+  ],
+  
+  "overallStyle": {
+    "visualAesthetic": "Overall visual style description",
+    "colorGrading": "Color treatment across all scenes",
+    "musicProgression": "How music evolves through scenes"
+  }
+}
 
-## SCENE [NUMBER] - "[Beat Name]" ([Start:End])
-
-### Visual Description
-**Setting:**
-- Location: [Specific detailed location]
-- Time of Day: [e.g., "Golden hour", "Midday"]
-- Lighting: [Detailed lighting - natural, artificial, mood]
-- Atmosphere: [Professional, warm, energetic, etc.]
-- Color Palette: [3-5 main colors]
-
-**Camera:**
-- Shot Type: [wide/medium/close-up/extreme-close-up]
-- Angle: [eye-level/low-angle/high-angle]
-- Movement: [static/pan-left/pan-right/zoom-in/zoom-out/dolly-forward/tracking]
-- Movement Speed: [slow/medium/fast]
-- Focus Point: [What the camera focuses on]
-
-**Scene Description (150-200 words):**
-[Comprehensive description of everything happening in this 8-second scene - actions, environment, props, movements, visual flow from start to finish]
-
-**Key Props/Objects:**
-[List 2-4 important visible objects with brief descriptions]
-
-### Characters (if people appear)
-**Character:** [Name or role - e.g., "Professional woman", "Business owner"]
-- Physical: [Age, ethnicity, gender, hair (color/style), eye color, skin tone, build, height, distinctive features]
-- Wardrobe: [Complete outfit with colors - top, bottom, shoes, accessories]
-- Consistency: [Note if same as previous scenes]
-
-**Action:** [Exactly what character does in 8 seconds]
-
-**Facial Expression:**
-- Primary: [Main expression - smile, serious, thoughtful]
-- Eyes: [Eye expression details]
-- Mouth: [Mouth/lip position]
-- Micro-expressions: [Subtle emotional shifts]
-
-**Body Language:**
-- Posture: [How standing/sitting]
-- Hand Position: [Where hands are, what doing]
-- Movement: [How moving through scene]
-- Energy: [low/medium/high]
-
-**Frame Position:**
-- Framing: [Center/left/right, % of frame occupied]
-- Depth: [foreground/midground/background]
-- Eye Line: [Looking at camera/person/object]
-
-### Audio Design
-**Dialogue/Narration:**
-- Speaker: [Character or "Voiceover"]
-- Text: "[Exact spoken words - MAX 18-20 words for 8 seconds]"
-- Delivery: [Tone, emotion, emphasis]
-- Pacing: [slow/moderate/fast]
-- Timing: [When spoken - e.g., "1.0s - 6.5s"]
-
-**Music:**
-- Description: [Genre and instruments]
-- Mood: [Emotional feel]
-- Energy: [low/medium/high]
-- Volume: [background/prominent]
-
-**Sound Effects:**
-- [Any specific sounds, when they occur, purpose]
-
-**Ambient Sound:**
-- [Background environmental sounds, volume level]
-
-### Transition
-- Type: [cut/fade/dissolve/wipe/zoom]
-- Duration: [e.g., "0.5 seconds"]
-- Purpose: [Why this transition for story flow]
-
-### Text Overlays (if any)
-- Text: "[Exact text]"
-- Style: [caption/title/statistic]
-- Position: [Where on screen]
-- Animation: [fade-in/slide-up/typewriter]
-- Timing: Appear [X]s, disappear [Y]s
-
-### Narrative Purpose
-[One sentence: what this scene accomplishes]
-
-### Emotional Beat
-[The emotion viewers should feel]
-
----
-
-CRITICAL QUALITY REQUIREMENTS:
+CRITICAL REQUIREMENTS:
 1. Each scene EXACTLY 8 seconds
-2. Timestamps: "00:00 - 00:08", "00:08 - 00:16", etc.
-3. Character appearance MUST be identical across scenes (or note changes)
-4. Dialogue: 15-20 words MAX per 8-second scene
-5. Visual descriptions detailed enough for AI consistency
-6. Use industry vocabulary from voice guide
-7. Follow narrative beat structure
-8. Smooth narrative flow between scenes
-9. Each scene visually interesting and purposeful
-10. Maintain character wardrobe consistency unless explicitly transitioning
+2. Character appearance MUST be identical across scenes (unless wardrobe change noted)
+3. All fields REQUIRED - no empty objects
+4. Props, camera movements, and character details extremely specific
+5. Dialogue: 15-20 words MAX per 8-second scene
+6. Character consistency tracking essential
+7. Generation notes guide AI video generation
 
-Generate the complete ${sceneCount}-scene production-ready script NOW:`;
+Generate the complete ${sceneCount}-scene JSON NOW with ALL fields populated:`;
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -377,67 +291,27 @@ Generate the complete ${sceneCount}-scene production-ready script NOW:`;
 
     const scriptText = result.content[0].text;
     
-    // Parse scenes from the markdown-formatted response
-    const sceneMatches = scriptText.match(/## SCENE \d+.*?(?=## SCENE \d+|$)/gs) || [];
-    
-    const scenes = sceneMatches.map((sceneText, index) => {
-      // Extract scene header
-      const titleMatch = sceneText.match(/## SCENE (\d+) - "([^"]+)" \(([^)]+)\)/);
-      const sceneNumber = titleMatch ? parseInt(titleMatch[1]) : index + 1;
-      const sceneName = titleMatch ? titleMatch[2] : `Scene ${sceneNumber}`;
-      const timing = titleMatch ? titleMatch[3] : `${index * 8}:${(index + 1) * 8}`;
-      
-      // Extract dialogue
-      const dialogueMatch = sceneText.match(/Text: "([^"]+)"/);
-      const dialogue = dialogueMatch ? dialogueMatch[1] : '';
-      
-      // Extract scene description
-      const descMatch = sceneText.match(/\*\*Scene Description.*?\*\*\s*\n([^\n#]+(?:\n(?!###|\*\*)[^\n#]+)*)/);
-      const description = descMatch ? descMatch[1].trim() : sceneText.substring(0, 300);
-      
-      // Extract visual elements
-      const visualMatch = sceneText.match(/### Visual Description([\s\S]*?)(?=###|$)/);
-      const visual = visualMatch ? visualMatch[1].trim() : '';
-      
-      return {
-        scene_number: sceneNumber,
-        scene_name: sceneName,
-        timing,
-        duration: 8,
-        description: description || `Scene ${sceneNumber} details`,
-        dialogue,
-        visual_details: visual,
-        full_scene_text: sceneText
-      };
-    });
-
-    const scriptData = {
-      metadata: {
-        topic,
-        total_duration: totalDuration,
-        scene_count: sceneCount,
-        industry,
-        platform,
-        target_audience,
-        keywords,
-        tone,
-        voice_guide: {
-          tone: voiceGuide.toneKeywords.join(', '),
-          visual_style: voiceGuide.visualStyle,
-          music_style: voiceGuide.musicStyle,
-          pacing: voiceGuide.pacing
-        },
-        created_at: new Date().toISOString()
-      },
-      scenes,
-      raw_script: scriptText,
-      narrative_structure: voiceGuide.narrativeStructure
-    };
+    // Parse JSON from response
+    let scriptData;
+    try {
+      const jsonMatch = scriptText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        scriptData = JSON.parse(jsonMatch[0]);
+      } else {
+        scriptData = JSON.parse(scriptText);
+      }
+    } catch (e) {
+      console.error('JSON parsing failed:', e);
+      return Response.json({
+        error: 'Failed to parse script structure',
+        raw_text: scriptText
+      }, { status: 500 });
+    }
 
     return Response.json({
       success: true,
       script: scriptData,
-      message: `Generated ${sceneCount} detailed 8-second scenes (${totalDuration}s total) optimized for AI video generation with full character consistency specifications`
+      message: `Generated ${sceneCount} comprehensive 8-second scenes with full character profiles, camera specs, and AI generation notes`
     });
 
   } catch (error) {
