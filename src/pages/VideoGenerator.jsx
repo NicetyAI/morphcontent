@@ -371,77 +371,16 @@ export default function VideoGenerator() {
   });
 
   const handleGenerate = async () => {
+    if (!videoTopic.trim()) {
+      toast.error('Please enter a video topic first');
+      return;
+    }
+
     setIsGenerating(true);
-    
-    const loadingToast = toast.loading('Preparing video generation...');
+    const loadingToast = toast.loading('Generating AI script...');
     
     try {
-      const aspectRatioMap = {
-        'portrait': 'portrait',
-        'landscape': 'landscape',
-        'square': 'landscape',
-        'classic': 'portrait',
-        'twitter': 'landscape'
-      };
-
-      // Handle Sora Text-to-Video model
-      if (selectedModel === 'sora-2-pro') {
-        const response = await base44.functions.invoke('generateSoraVideo', {
-          prompt: videoTopic || 'A professional product showcase video',
-          aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
-          n_frames: videoDuration,
-          size: 'high',
-          remove_watermark: true,
-          characterDescription: settings.characterDescription,
-          locationBackground: settings.locationBackground
-        });
-
-        toast.dismiss(loadingToast);
-        if (response.data?.success) {
-          toast.success('Video added to rendering queue!');
-        }
-        return;
-      }
-
-      // Handle Sora Image-to-Video model
-      if (selectedModel === 'sora-2-pro-image') {
-        toast.dismiss(loadingToast);
-        toast.error('Please upload an image first in the Input Content section');
-        return;
-      }
-
-      // Handle Sora Storyboard model
-      if (selectedModel === 'sora-2-pro-storyboard') {
-        const totalDuration = parseInt(videoDuration);
-        const shotDuration = totalDuration / 2;
-        const shots = [
-          {
-            Scene: videoTopic || 'A professional product showcase with dynamic lighting',
-            duration: shotDuration
-          },
-          {
-            Scene: 'Close-up details highlighting key features with cinematic depth',
-            duration: shotDuration
-          }
-        ];
-
-        const response = await base44.functions.invoke('generateSoraStoryboard', {
-          shots,
-          n_frames: videoDuration,
-          aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
-          image_urls: [],
-          characterDescription: settings.characterDescription,
-          locationBackground: settings.locationBackground
-        });
-
-        toast.dismiss(loadingToast);
-        if (response.data?.success) {
-          toast.success('Video added to rendering queue!');
-        }
-        return;
-      }
-
-      // Handle Veo models
+      // Generate script using the Text-to-Reel function for all content types
       const archetype = BRAND_ARCHETYPES[selectedArchetype];
       const brandPersonality = {
         archetype: selectedArchetype,
@@ -458,7 +397,7 @@ export default function VideoGenerator() {
       } : null;
 
       const response = await base44.functions.invoke('generateTextToReelVideo', {
-        topic: videoTopic || 'Sample Product Showcase',
+        topic: videoTopic,
         industry: selectedIndustry,
         platform: selectedPlatforms[0] || 'instagram_reels',
         aspectRatio: selectedRatio,
@@ -478,17 +417,17 @@ export default function VideoGenerator() {
         const scriptObj = response.data.video_script;
         // Extract text from script object
         const scriptText = typeof scriptObj === 'string' ? scriptObj : 
-                          scriptObj.scenes?.map(s => s.dialogue || '').filter(d => d).join(' ') ||
+                          scriptObj.scenes?.map(s => s.spoken_script || s.dialogue || '').filter(d => d).join(' ') ||
                           scriptObj.raw_script ||
                           '';
         setGeneratedFullScript(scriptObj);
         setGeneratedScript(scriptText);
-        toast.success('Script generated! Click "Analyze Script" to review improvements.');
+        toast.success('Script generated! Review and analyze before generating video.');
       }
     } catch (error) {
-      console.error('Generation failed:', error);
+      console.error('Script generation failed:', error);
       toast.dismiss(loadingToast);
-      toast.error('Failed to generate video: ' + error.message);
+      toast.error('Failed to generate script: ' + error.message);
     } finally {
       setIsGenerating(false);
     }
@@ -1249,15 +1188,26 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                   <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
                     <FileText size={18} className="text-pink-600" /> Generated Script
                   </h3>
-                  {!scriptAnalysis && !isAnalyzing && (
-                    <button
-                      onClick={handleAnalyzeScript}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg transition-all"
-                    >
-                      <TrendingUp size={16} />
-                      Analyze Script
-                    </button>
-                  )}
+                  <div className="flex gap-2">
+                    {!scriptAnalysis && !isAnalyzing && (
+                      <button
+                        onClick={handleAnalyzeScript}
+                        className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg transition-all"
+                      >
+                        <TrendingUp size={16} />
+                        Analyze Script
+                      </button>
+                    )}
+                    {!isAnalyzing && (
+                      <button
+                        onClick={() => setShowGenerationModal(true)}
+                        className="px-4 py-2 bg-gradient-to-r from-pink-600 to-rose-500 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg transition-all"
+                      >
+                        <Play size={16} />
+                        Generate Video
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <ScriptDisplay script={generatedFullScript} />
               </div>
@@ -1279,35 +1229,44 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                   <>
                     <ScriptAnalysis analysis={scriptAnalysis} />
                     
-                    {/* Action Button */}
+                    {/* Action Buttons */}
                     <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl p-6 border-2 border-pink-200 space-y-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Sparkles size={18} className="text-pink-600" />
-                        <h4 className="text-base font-bold text-slate-900">Analysis Complete</h4>
-                      </div>
-                      <p className="text-sm text-slate-600 mb-4">
-                        Review the analysis above and apply the recommended improvements to optimize your video script for better engagement.
-                      </p>
-                      <button
-                        onClick={handleApplyAnalysis}
-                        disabled={isApplyingImprovements || !scriptAnalysis.top_improvements}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold text-sm hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {isApplyingImprovements ? (
-                          <>
-                            <RefreshCw size={16} className="animate-spin" />
-                            Applying Recommendations...
-                          </>
-                        ) : (
-                          <>
-                            <Zap size={16} />
-                            Apply Analysis Recommendations
-                          </>
-                        )}
-                      </button>
-                      <p className="text-xs text-slate-500 text-center">
-                        💡 Improvements typically increase engagement by 20-30%
-                      </p>
+                     <div className="flex items-center gap-2 mb-2">
+                       <Sparkles size={18} className="text-pink-600" />
+                       <h4 className="text-base font-bold text-slate-900">Analysis Complete</h4>
+                     </div>
+                     <p className="text-sm text-slate-600 mb-4">
+                       Review the analysis above. Apply improvements or proceed directly to video generation.
+                     </p>
+                     <div className="flex gap-3">
+                       <button
+                         onClick={handleApplyAnalysis}
+                         disabled={isApplyingImprovements || !scriptAnalysis.top_improvements}
+                         className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-purple-200 text-purple-700 rounded-xl font-bold text-sm hover:bg-purple-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                       >
+                         {isApplyingImprovements ? (
+                           <>
+                             <RefreshCw size={16} className="animate-spin" />
+                             Applying...
+                           </>
+                         ) : (
+                           <>
+                             <Zap size={16} />
+                             Apply Improvements
+                           </>
+                         )}
+                       </button>
+                       <button
+                         onClick={() => setShowGenerationModal(true)}
+                         className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold text-sm hover:shadow-lg transition-all"
+                       >
+                         <Play size={16} />
+                         Generate Video
+                       </button>
+                     </div>
+                     <p className="text-xs text-slate-500 text-center">
+                       💡 Improvements typically increase engagement by 20-30%
+                     </p>
                     </div>
                   </>
                 ) : (
