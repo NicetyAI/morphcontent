@@ -114,7 +114,7 @@ export default function ScriptDisplay({ script }) {
                   <div className="flex items-center gap-2 mt-2">
                     <p className="text-xs text-slate-400">Transition:</p>
                     <span className="px-2 py-0.5 bg-pink-50 text-pink-700 rounded text-xs font-semibold">
-                      {scene.transition}
+                      {typeof scene.transition === 'string' ? scene.transition : scene.transition.type || 'Transition'}
                     </span>
                   </div>
                 )}
