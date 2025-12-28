@@ -335,6 +335,7 @@ export default function VideoGenerator() {
   const [videoDuration, setVideoDuration] = useState('15');
   const [isApplyingImprovements, setIsApplyingImprovements] = useState(false);
   const [showGenerationModal, setShowGenerationModal] = useState(false);
+  const [conceptInput, setConceptInput] = useState('');
   
   // Update recommendations when industry changes
   useEffect(() => {
@@ -498,6 +499,7 @@ export default function VideoGenerator() {
   const handleUseIdea = (idea) => {
     setSelectedIdea(idea);
     setVideoTopic(idea.topic);
+    setConceptInput(idea.script_angle || '');
     setSettings({
       ...settings,
       characterDescription: idea.script_angle
@@ -757,6 +759,8 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                 industry={selectedIndustry}
                 contentType={contentType}
                 onUseConcept={handleUseConcept}
+                initialConcept={conceptInput}
+                onConceptChange={setConceptInput}
               />
 
               {/* Selected Idea Preview */}
