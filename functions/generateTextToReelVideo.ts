@@ -21,7 +21,9 @@ Deno.serve(async (req) => {
       pacing,
       brandArchetype = 'everyman',
       brandPersonality = {},
-      brandKit = null
+      brandKit = null,
+      characterDescription,
+      locationBackground
     } = await req.json();
 
     // Import and format industry voice guide
@@ -63,6 +65,8 @@ Background Music: ${backgroundMusic}
 Tone: ${tone}
 Pacing: ${pacing || brandPersonality.energy || 'moderate'}
 Brand Archetype: ${brandArchetype}
+${characterDescription ? `Character Description: ${characterDescription}` : ''}
+${locationBackground ? `Location/Background: ${locationBackground}` : ''}
 
 ═══════════════════════════════════════════════════════
 BRAND PERSONALITY INTEGRATION
