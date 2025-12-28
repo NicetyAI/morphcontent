@@ -10,7 +10,6 @@ import SharedBlogPreview from './pages/SharedBlogPreview';
 import SocialMediaManager from './pages/SocialMediaManager';
 import VideoGenerationManager from './pages/VideoGenerationManager';
 import VideoGenerator from './pages/VideoGenerator';
-import VideoEditor from './pages/VideoEditor';
 import __Layout from './Layout.jsx';
 
 
@@ -27,7 +26,6 @@ export const PAGES = {
     "SocialMediaManager": SocialMediaManager,
     "VideoGenerationManager": VideoGenerationManager,
     "VideoGenerator": VideoGenerator,
-    "VideoEditor": VideoEditor,
 }
 
 export const pagesConfig = {
