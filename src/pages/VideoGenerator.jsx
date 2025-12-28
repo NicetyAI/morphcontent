@@ -546,36 +546,46 @@ export default function VideoGenerator() {
     }
 
     setIsGeneratingScript(true);
-    const loadingToast = toast.loading('Generating AI script...');
+    const loadingToast = toast.loading('Generating production-ready script...');
     
     try {
-      const response = await base44.functions.invoke('generateVideoScript', {
+      const response = await base44.functions.invoke('generateVideoScriptV2', {
         topic: videoTopic,
         keywords: keywords.split(',').map(k => k.trim()).filter(k => k),
-        target_audience: targetAudience || 'general audience',
-        duration: parseInt(videoDuration),
+        briefDescription: videoTopic,
+        targetDuration: parseInt(videoDuration),
         industry: selectedIndustry,
-        platform: selectedPlatforms[0] || 'social media',
-        tone: currentArchetype?.voiceover?.tone || 'professional'
+        targetAudience: targetAudience || 'general audience',
+        videoFormat: selectedPlatforms[0] === 'instagram_reels' ? 'instagram-reel' : 
+                     selectedPlatforms[0] === 'youtube_shorts' ? 'youtube-short' : 
+                     selectedPlatforms[0] === 'tiktok' ? 'tiktok' : 
+                     selectedPlatforms[0] === 'linkedin' ? 'linkedin' : 'instagram-reel',
+        aspectRatio: selectedRatio === 'portrait' ? '9:16' : 
+                     selectedRatio === 'landscape' ? '16:9' : 
+                     selectedRatio === 'square' ? '1:1' : '9:16',
+        useCharacters: true
       });
 
       toast.dismiss(loadingToast);
 
-      if (response.data?.script) {
-        setGeneratedFullScript(response.data.script);
-        // Extract dialogue from scenes or use raw script
-        const dialogueText = response.data.script.scenes?.map(s => s.dialogue || '').filter(d => d).join(' ') || 
-                             response.data.script.raw_script || 
-                             JSON.stringify(response.data.script);
-        setGeneratedScript(dialogueText);
-        toast.success('Script generated successfully!');
+      if (response.data?.success && response.data?.script) {
+        const script = response.data.script;
+        setGeneratedFullScript(script);
+        
+        // Build readable script text from scenes
+        const scriptText = script.scenes?.map((scene, i) => 
+          `Scene ${scene.sceneNumber}: ${scene.narrationText}`
+        ).join('\n\n') || JSON.stringify(script);
+        
+        setGeneratedScript(scriptText);
+        toast.success(`Script generated! ${script.metadata.totalScenes} scenes ready for production.`);
       } else {
         toast.error('No script data returned');
       }
     } catch (error) {
       console.error('Script generation failed:', error);
       toast.dismiss(loadingToast);
-      toast.error('Failed to generate script: ' + (error.response?.data?.error || error.message));
+      toast.error('Failed to generate script: ' + (error.response?.data?.message || error.message));
     } finally {
       setIsGeneratingScript(false);
     }
