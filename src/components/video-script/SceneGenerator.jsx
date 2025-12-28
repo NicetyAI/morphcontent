@@ -27,6 +27,8 @@ export class SceneGenerator {
    */
   async generateScene(sceneNumber, narrativeBeat, industry, character, previousScene) {
     
+    console.log(`Generating scene ${sceneNumber}: ${narrativeBeat}...`);
+    
     return this.retry.withRetry(async () => {
       const prompt = this.buildScenePrompt(
         sceneNumber,
@@ -47,15 +49,18 @@ export class SceneGenerator {
         `scene ${sceneNumber}`
       );
       
+      console.log(`Scene ${sceneNumber} complete: "${sceneData.narrationText.substring(0, 50)}..."`);
+      
       return {
         sceneNumber,
         ...sceneData
       };
       
     }, {
-      maxRetries: 3,
+      maxRetries: 2,
+      initialDelay: 500,
       onRetry: (attempt, error) => {
-        console.log(`Scene ${sceneNumber} generation retry ${attempt}: ${error.message}`);
+        console.log(`Scene ${sceneNumber} retry ${attempt}: ${error.message}`);
       }
     });
   }

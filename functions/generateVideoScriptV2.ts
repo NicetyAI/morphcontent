@@ -54,14 +54,22 @@ Deno.serve(async (req) => {
       useCharacters: input.useCharacters !== false // Default true
     };
     
-    // Generate script
+    // Generate script with error handling
+    console.log('Starting script generation with input:', scriptInput);
     const generator = new VideoScriptGenerator(claudeApiKey);
-    const script = await generator.generate(scriptInput);
     
-    return Response.json({
-      success: true,
-      script
-    });
+    try {
+      const script = await generator.generate(scriptInput);
+      console.log('Script generated successfully:', script.scriptId);
+      
+      return Response.json({
+        success: true,
+        script
+      });
+    } catch (genError) {
+      console.error('Generation error:', genError);
+      throw new Error(`Script generation failed: ${genError.message}`);
+    }
     
   } catch (error) {
     console.error('Script generation error:', error);

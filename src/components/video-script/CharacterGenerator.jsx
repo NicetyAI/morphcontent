@@ -22,6 +22,8 @@ export class CharacterGenerator {
    */
   async generateCharacter(industry, role = 'primary presenter') {
     
+    console.log(`Generating character for ${industry}...`);
+    
     return this.retry.withRetry(async () => {
       const prompt = this.buildCharacterPrompt(industry, role);
       const response = await this.claude.generate(prompt, {
@@ -29,15 +31,19 @@ export class CharacterGenerator {
         maxTokens: 1500
       });
       
-      return this.parser.parseAndValidate(
+      const character = this.parser.parseAndValidate(
         response,
         characterSchema,
         `character for ${industry}`
       );
+      
+      console.log(`Character generated: ${character.characterName}`);
+      return character;
     }, {
-      maxRetries: 3,
+      maxRetries: 2,
+      initialDelay: 500,
       onRetry: (attempt, error) => {
-        console.log(`Character generation retry ${attempt}: ${error.message}`);
+        console.log(`Character retry ${attempt}: ${error.message}`);
       }
     });
   }
