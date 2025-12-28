@@ -468,7 +468,14 @@ export default function VideoGenerator() {
       toast.dismiss(loadingToast);
 
       if (response.data?.video_script) {
-        setGeneratedScript(response.data.video_script);
+        const scriptObj = response.data.video_script;
+        // Extract text from script object
+        const scriptText = typeof scriptObj === 'string' ? scriptObj : 
+                          scriptObj.scenes?.map(s => s.dialogue || '').filter(d => d).join(' ') ||
+                          scriptObj.raw_script ||
+                          '';
+        setGeneratedFullScript(scriptObj);
+        setGeneratedScript(scriptText);
         toast.success('Script generated! Click "Analyze Script" to review improvements.');
       }
     } catch (error) {
@@ -1379,7 +1386,7 @@ Format it clearly with scene numbers and timestamps for a ${videoDuration}-secon
                     ) : generatedScript ? (
                       <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                         <p className="text-xs leading-relaxed text-slate-600 font-medium whitespace-pre-wrap">
-                          {generatedScript}
+                          {typeof generatedScript === 'string' ? generatedScript : JSON.stringify(generatedScript)}
                         </p>
                       </div>
                     ) : (
