@@ -1,5 +1,9 @@
 import { VideoScriptGenerator } from '../components/video-script/VideoScriptGenerator.js';
 
+export const config = {
+  maxDuration: 300
+};
+
 Deno.serve(async (req) => {
   try {
     // Get Claude API key from environment
