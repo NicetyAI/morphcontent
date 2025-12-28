@@ -8,17 +8,29 @@ export default function ScriptDisplay({ script }) {
   if (!script) return null;
 
   const handleCopy = () => {
-    const scriptText = script.scenes?.map(scene => {
-      const timing = typeof scene.timing === 'string' ? scene.timing : '';
-      const desc = typeof scene.description === 'string' ? scene.description : (typeof scene.visual_description === 'string' ? scene.visual_description : '');
-      const dialogue = typeof scene.dialogue === 'string' ? scene.dialogue : (scene.dialogue?.text || '');
-      return `${timing}\n${desc}\nDialogue: ${dialogue}\n`;
-    }).join('\n') || script.raw_script || '';
+    // Handle new V2 format
+    if (script.metadata && script.scenes) {
+      const scriptText = script.scenes.map(scene => 
+        `Scene ${scene.sceneNumber}: ${scene.narrationText}\n${scene.mainDescription}`
+      ).join('\n\n');
+      navigator.clipboard.writeText(scriptText);
+    } else {
+      // Handle old format
+      const scriptText = script.scenes?.map(scene => {
+        const timing = typeof scene.timing === 'string' ? scene.timing : '';
+        const desc = typeof scene.description === 'string' ? scene.description : (typeof scene.visual_description === 'string' ? scene.visual_description : '');
+        const dialogue = typeof scene.dialogue === 'string' ? scene.dialogue : (scene.dialogue?.text || '');
+        return `${timing}\n${desc}\nDialogue: ${dialogue}\n`;
+      }).join('\n') || script.raw_script || '';
+      navigator.clipboard.writeText(scriptText);
+    }
     
-    navigator.clipboard.writeText(scriptText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  // Handle new V2 format
+  const isV2Format = script.metadata && script.characters !== undefined;
 
   return (
     <motion.div
@@ -31,12 +43,30 @@ export default function ScriptDisplay({ script }) {
         <div>
           <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <Video size={20} className="text-pink-600" />
-            {script.metadata?.topic || script.title || 'Video Script'}
+            {isV2Format ? script.metadata.projectTitle : (script.metadata?.topic || script.title || 'Video Script')}
           </h3>
           {script.hook && (
             <p className="text-sm text-slate-600 mt-1">Hook: "{script.hook}"</p>
           )}
-          {script.metadata && (
+          {isV2Format && script.metadata && (
+            <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1">
+                <Clock size={12} />
+                {script.metadata.totalDuration}s
+              </span>
+              <span>•</span>
+              <span>{script.metadata.totalScenes} scenes</span>
+              <span>•</span>
+              <span className="capitalize">{script.metadata.industry.replace(/-/g, ' ')}</span>
+              {script.characters?.length > 0 && (
+                <>
+                  <span>•</span>
+                  <span>👤 {script.characters[0].characterName}</span>
+                </>
+              )}
+            </div>
+          )}
+          {!isV2Format && script.metadata && (
             <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
               <span className="flex items-center gap-1">
                 <Clock size={12} />
@@ -58,8 +88,70 @@ export default function ScriptDisplay({ script }) {
         </button>
       </div>
 
-      {/* Scenes */}
-      {script.scenes && script.scenes.length > 0 ? (
+      {/* Scenes - V2 Format */}
+      {isV2Format && script.scenes && script.scenes.length > 0 ? (
+        <div className="space-y-3">
+          {script.scenes.map((scene) => (
+            <div
+              key={scene.sceneNumber}
+              className="bg-white rounded-xl p-4 border border-slate-200 hover:border-pink-200 transition-colors"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm">
+                    {scene.sceneNumber}
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-400 uppercase">Scene {scene.sceneNumber}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <Clock size={12} className="text-slate-400" />
+                      <p className="text-xs text-slate-600 font-medium">8 seconds</p>
+                      <span className="text-slate-300">•</span>
+                      <p className="text-xs text-slate-600">{scene.location}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 rounded text-[10px] font-semibold text-slate-600">
+                  <Camera size={10} />
+                  {scene.cameraShot}
+                </div>
+              </div>
+
+              {/* Visual Description */}
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Sparkles size={14} className="text-purple-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Visual</p>
+                    <p className="text-sm text-slate-700 leading-relaxed">{scene.mainDescription}</p>
+                  </div>
+                </div>
+
+                {/* Narration */}
+                {scene.narrationText && (
+                  <div className="flex items-start gap-2 pt-2 border-t border-slate-100">
+                    <MessageSquare size={14} className="text-blue-500 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Narration</p>
+                      <p className="text-sm text-slate-700 leading-relaxed italic">"{scene.narrationText}"</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Camera & Mood */}
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-semibold">
+                    {scene.cameraAngle} • {scene.cameraMovement}
+                  </span>
+                  <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded text-xs font-semibold">
+                    {scene.musicMood}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : script.scenes && script.scenes.length > 0 ? (
         <div className="space-y-3">
           {script.scenes.map((scene, index) => (
             <div
