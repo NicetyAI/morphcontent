@@ -41,7 +41,9 @@ export default function ScriptAnalysis({ analysis, onApplyImprovement }) {
         <div className="flex items-start justify-between mb-4">
           <div>
             <h3 className="text-lg font-bold text-slate-900 mb-1">Engagement Analysis</h3>
-            <p className="text-sm text-slate-600">{analysis.summary}</p>
+            <p className="text-sm text-slate-600">
+              {typeof analysis.summary === 'string' ? analysis.summary : 'Analysis summary'}
+            </p>
           </div>
           <div className={`px-4 py-2 rounded-xl border-2 font-bold text-2xl ${getGradeColor(analysis.overall_grade)}`}>
             {analysis.overall_grade}
@@ -156,7 +158,9 @@ export default function ScriptAnalysis({ analysis, onApplyImprovement }) {
                     <p className="text-xs font-semibold text-green-600 mb-1">✓ Strengths:</p>
                     <ul className="text-xs text-slate-700 space-y-0.5 ml-4">
                       {data.strengths.map((strength, i) => (
-                        <li key={i} className="list-disc">{strength}</li>
+                        <li key={i} className="list-disc">
+                          {typeof strength === 'string' ? strength : strength?.text || 'Strength'}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -167,7 +171,9 @@ export default function ScriptAnalysis({ analysis, onApplyImprovement }) {
                     <p className="text-xs font-semibold text-amber-600 mb-1">⚠ Weaknesses:</p>
                     <ul className="text-xs text-slate-700 space-y-0.5 ml-4">
                       {data.weaknesses.map((weakness, i) => (
-                        <li key={i} className="list-disc">{weakness}</li>
+                        <li key={i} className="list-disc">
+                          {typeof weakness === 'string' ? weakness : weakness?.text || 'Weakness'}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -178,7 +184,9 @@ export default function ScriptAnalysis({ analysis, onApplyImprovement }) {
                     <p className="text-xs font-semibold text-blue-600 mb-1">💡 Recommendations:</p>
                     <ul className="text-xs text-slate-700 space-y-0.5 ml-4">
                       {data.recommendations.map((rec, i) => (
-                        <li key={i} className="list-disc">{rec}</li>
+                        <li key={i} className="list-disc">
+                          {typeof rec === 'string' ? rec : rec?.text || 'Recommendation'}
+                        </li>
                       ))}
                     </ul>
                   </div>
