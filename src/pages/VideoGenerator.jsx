@@ -391,7 +391,9 @@ export default function VideoGenerator() {
           aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
           n_frames: videoDuration,
           size: 'high',
-          remove_watermark: true
+          remove_watermark: true,
+          characterDescription: settings.characterDescription,
+          locationBackground: settings.locationBackground
         });
 
         toast.dismiss(loadingToast);
@@ -427,7 +429,9 @@ export default function VideoGenerator() {
           shots,
           n_frames: videoDuration,
           aspect_ratio: aspectRatioMap[selectedRatio] || 'portrait',
-          image_urls: []
+          image_urls: [],
+          characterDescription: settings.characterDescription,
+          locationBackground: settings.locationBackground
         });
 
         toast.dismiss(loadingToast);
