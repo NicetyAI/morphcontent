@@ -3,10 +3,17 @@ import { Sparkles, Wand2, Check, RefreshCw } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { motion } from 'framer-motion';
 
-export default function VideoConceptGenerator({ industry, contentType, onUseConcept }) {
-  const [concept, setConcept] = useState('');
+export default function VideoConceptGenerator({ industry, contentType, onUseConcept, initialConcept = '', onConceptChange }) {
+  const [concept, setConcept] = useState(initialConcept);
   const [generatedConcept, setGeneratedConcept] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+
+  // Update concept when initialConcept prop changes
+  React.useEffect(() => {
+    if (initialConcept) {
+      setConcept(initialConcept);
+    }
+  }, [initialConcept]);
 
   const handleGenerate = async () => {
     if (!concept.trim()) {
@@ -44,7 +51,10 @@ export default function VideoConceptGenerator({ industry, contentType, onUseConc
       <div className="space-y-3">
         <textarea
           value={concept}
-          onChange={(e) => setConcept(e.target.value)}
+          onChange={(e) => {
+            setConcept(e.target.value);
+            onConceptChange?.(e.target.value);
+          }}
           placeholder="E.g., Show a customer unboxing our new product and being amazed by its features..."
           rows={3}
           className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 outline-none transition-all resize-none"
