@@ -1,0 +1,103 @@
+{
+  "name": "BrandKit",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Brand kit name"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "URL to brand logo file"
+    },
+    "brand_colors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "hex": {
+            "type": "string"
+          },
+          "usage": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Brand color palette with names and usage"
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "primary_font": {
+          "type": "string"
+        },
+        "secondary_font": {
+          "type": "string"
+        },
+        "font_styles": {
+          "type": "object"
+        }
+      },
+      "description": "Typography settings"
+    },
+    "brand_voice": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "type": "string"
+        },
+        "personality": {
+          "type": "string"
+        },
+        "key_messages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "words_to_use": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "words_to_avoid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Brand voice guidelines"
+    },
+    "visual_style": {
+      "type": "object",
+      "properties": {
+        "aesthetic": {
+          "type": "string"
+        },
+        "mood": {
+          "type": "string"
+        },
+        "preferred_transitions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Visual style preferences"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set as default brand kit"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

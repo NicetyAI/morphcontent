@@ -1,0 +1,80 @@
+{
+  "name": "SocialMediaPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Post title or topic"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "linkedin",
+        "facebook",
+        "instagram",
+        "twitter",
+        "ad_copy"
+      ],
+      "description": "Target platform"
+    },
+    "industry": {
+      "type": "string",
+      "description": "Industry/niche"
+    },
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "post",
+        "carousel",
+        "story",
+        "ad",
+        "thread"
+      ],
+      "description": "Type of content"
+    },
+    "variations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Generated content variations"
+    },
+    "selected_variation": {
+      "type": "number",
+      "default": 0,
+      "description": "Index of selected variation"
+    },
+    "goal": {
+      "type": "string",
+      "description": "Campaign goal"
+    },
+    "settings": {
+      "type": "object",
+      "description": "Additional settings used"
+    },
+    "generated_image_url": {
+      "type": "string",
+      "description": "Generated image URL if any"
+    },
+    "scheduled_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the post is scheduled to be published"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "published"
+      ],
+      "default": "draft",
+      "description": "Post status"
+    }
+  },
+  "required": [
+    "title",
+    "platform",
+    "variations"
+  ]
+}

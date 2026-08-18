@@ -1,0 +1,44 @@
+{
+  "name": "SharedBlogPreview",
+  "type": "object",
+  "properties": {
+    "share_id": {
+      "type": "string",
+      "description": "Unique shareable ID"
+    },
+    "title": {
+      "type": "string",
+      "description": "Blog post title"
+    },
+    "outline": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Blog outline structure"
+    },
+    "sections": {
+      "type": "object",
+      "description": "Blog sections content"
+    },
+    "section_images": {
+      "type": "object",
+      "description": "Section images URLs"
+    },
+    "word_count": {
+      "type": "number",
+      "description": "Total word count"
+    },
+    "views": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of views"
+    }
+  },
+  "required": [
+    "share_id",
+    "title",
+    "outline",
+    "sections"
+  ]
+}

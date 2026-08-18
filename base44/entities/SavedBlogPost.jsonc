@@ -1,0 +1,71 @@
+{
+  "name": "SavedBlogPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Blog post title"
+    },
+    "content": {
+      "type": "string",
+      "description": "Full blog post content"
+    },
+    "outline": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Blog outline structure"
+    },
+    "sections": {
+      "type": "object",
+      "description": "Individual sections with their content"
+    },
+    "section_images": {
+      "type": "object",
+      "description": "Image URLs for each section, keyed by section ID"
+    },
+    "industry": {
+      "type": "string",
+      "description": "Industry/niche category"
+    },
+    "target_audience": {
+      "type": "string",
+      "description": "Target audience"
+    },
+    "writing_tone": {
+      "type": "string",
+      "description": "Writing tone used"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "AI-generated tags for categorization"
+    },
+    "word_count": {
+      "type": "number",
+      "description": "Total word count"
+    },
+    "seo_keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "SEO keywords"
+    },
+    "readability_score": {
+      "type": "number",
+      "description": "Readability score"
+    },
+    "seo_score": {
+      "type": "number",
+      "description": "SEO score"
+    }
+  },
+  "required": [
+    "title",
+    "content"
+  ]
+}

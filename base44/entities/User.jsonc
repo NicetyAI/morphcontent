@@ -1,0 +1,48 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "writing_goals": {
+      "type": "object",
+      "description": "User's writing goals configuration",
+      "properties": {
+        "daily_word_count": {
+          "type": "number",
+          "description": "Target daily word count"
+        },
+        "session_word_count": {
+          "type": "number",
+          "description": "Target session word count"
+        },
+        "daily_time_minutes": {
+          "type": "number",
+          "description": "Target daily writing time in minutes"
+        },
+        "session_time_minutes": {
+          "type": "number",
+          "description": "Target session writing time in minutes"
+        }
+      }
+    },
+    "daily_stats": {
+      "type": "object",
+      "description": "Daily writing statistics",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "words_written": {
+          "type": "number"
+        },
+        "time_spent_minutes": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "required": [
+    "writing_goals",
+    "daily_stats"
+  ]
+}

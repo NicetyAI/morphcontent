@@ -1,0 +1,96 @@
+{
+  "name": "ImageGenerationJob",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Template/job name"
+    },
+    "template_description": {
+      "type": "string",
+      "description": "Detailed description of what this template is for"
+    },
+    "folder": {
+      "type": "string",
+      "description": "Folder/category name for organization"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for easier filtering and search"
+    },
+    "creative_type": {
+      "type": "string",
+      "description": "Creative type (social_media_ad, display_ad, etc.)"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Target platforms"
+    },
+    "industry": {
+      "type": "string",
+      "description": "Industry/niche"
+    },
+    "headline": {
+      "type": "string",
+      "description": "Ad headline"
+    },
+    "description": {
+      "type": "string",
+      "description": "Ad description/prompt"
+    },
+    "cta_type": {
+      "type": "string",
+      "description": "Call to action type"
+    },
+    "advanced_settings": {
+      "type": "object",
+      "description": "Advanced generation settings"
+    },
+    "is_template": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marked as reusable template"
+    },
+    "is_favorite": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marked as favorite"
+    },
+    "version": {
+      "type": "number",
+      "default": 1,
+      "description": "Template version number"
+    },
+    "parent_template_id": {
+      "type": "string",
+      "description": "ID of the original template if this is a version"
+    },
+    "share_id": {
+      "type": "string",
+      "description": "Unique ID for sharing the template"
+    },
+    "shared_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of user emails this template is shared with"
+    },
+    "is_public": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this template is publicly accessible"
+    }
+  },
+  "required": [
+    "name",
+    "creative_type",
+    "industry"
+  ]
+}

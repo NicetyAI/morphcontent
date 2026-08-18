@@ -1,0 +1,60 @@
+{
+  "name": "MediaImage",
+  "type": "object",
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "description": "The prompt used to generate the image"
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "description": "Image aspect ratio"
+    },
+    "task_id": {
+      "type": "string",
+      "description": "KIE API task ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed"
+      ],
+      "default": "pending",
+      "description": "Image generation status"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL of the generated image"
+    },
+    "error_message": {
+      "type": "string",
+      "description": "Error message if generation failed"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for categorizing images"
+    },
+    "blog_post_id": {
+      "type": "string",
+      "description": "Associated blog post ID if any"
+    },
+    "parent_image_id": {
+      "type": "string",
+      "description": "ID of the original image if this is a variation"
+    },
+    "variation_number": {
+      "type": "number",
+      "description": "Variation number if this is a variation"
+    }
+  },
+  "required": [
+    "prompt",
+    "task_id",
+    "status"
+  ]
+}

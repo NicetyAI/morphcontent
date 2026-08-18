@@ -1,0 +1,118 @@
+{
+  "name": "ImageBrandKit",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Brand kit name"
+    },
+    "client_name": {
+      "type": "string",
+      "description": "Client or company name"
+    },
+    "campaign_name": {
+      "type": "string",
+      "description": "Campaign or project name"
+    },
+    "industry": {
+      "type": "string",
+      "description": "Industry/niche"
+    },
+    "share_id": {
+      "type": "string",
+      "description": "Unique ID for sharing"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Target platforms"
+    },
+    "color_palette": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": "string"
+        },
+        "accent": {
+          "type": "string"
+        },
+        "background": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "description": "Brand color palette with AI rationale"
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "primary_font": {
+          "type": "string"
+        },
+        "secondary_font": {
+          "type": "string"
+        },
+        "font_pairing": {
+          "type": "string"
+        }
+      },
+      "description": "Typography recommendations with AI reasoning"
+    },
+    "brand_voice": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Brand voice guidelines"
+    },
+    "visual_style": {
+      "type": "object",
+      "properties": {
+        "mood": {
+          "type": "string"
+        },
+        "aesthetic": {
+          "type": "string"
+        },
+        "design_elements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Visual style recommendations"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set as default brand kit"
+    }
+  },
+  "required": [
+    "name",
+    "industry",
+    "color_palette"
+  ]
+}

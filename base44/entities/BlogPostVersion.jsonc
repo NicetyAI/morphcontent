@@ -1,0 +1,47 @@
+{
+  "name": "BlogPostVersion",
+  "type": "object",
+  "properties": {
+    "post_id": {
+      "type": "string",
+      "description": "Reference to the SavedBlogPost ID"
+    },
+    "version_number": {
+      "type": "number",
+      "description": "Sequential version number"
+    },
+    "title": {
+      "type": "string",
+      "description": "Blog post title at this version"
+    },
+    "content": {
+      "type": "string",
+      "description": "Full blog post content at this version"
+    },
+    "outline": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Blog outline structure at this version"
+    },
+    "sections": {
+      "type": "object",
+      "description": "Individual sections at this version"
+    },
+    "change_summary": {
+      "type": "string",
+      "description": "Brief description of what changed"
+    },
+    "word_count": {
+      "type": "number",
+      "description": "Total word count at this version"
+    }
+  },
+  "required": [
+    "post_id",
+    "version_number",
+    "title",
+    "content"
+  ]
+}

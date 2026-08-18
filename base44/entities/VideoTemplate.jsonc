@@ -1,0 +1,59 @@
+{
+  "name": "VideoTemplate",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Template name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Template description"
+    },
+    "content_type": {
+      "type": "string",
+      "description": "Type of video content"
+    },
+    "industry": {
+      "type": "string",
+      "description": "Industry/niche"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Target platforms"
+    },
+    "archetype": {
+      "type": "string",
+      "description": "Brand archetype"
+    },
+    "video_style": {
+      "type": "string",
+      "description": "Visual style"
+    },
+    "music_style": {
+      "type": "string",
+      "description": "Background music style"
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "description": "Video aspect ratio"
+    },
+    "settings": {
+      "type": "object",
+      "description": "Advanced settings"
+    },
+    "is_favorite": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marked as favorite"
+    }
+  },
+  "required": [
+    "name",
+    "content_type",
+    "industry"
+  ]
+}

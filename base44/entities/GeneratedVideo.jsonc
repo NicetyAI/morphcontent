@@ -1,0 +1,63 @@
+{
+  "name": "GeneratedVideo",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "KIE API task ID"
+    },
+    "model": {
+      "type": "string",
+      "description": "AI model used (veo3 or veo3_fast)"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "Video generation prompt"
+    },
+    "generation_type": {
+      "type": "string",
+      "description": "Generation mode (TEXT_2_VIDEO, REFERENCE_2_VIDEO, etc.)"
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "description": "Video aspect ratio"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "processing",
+        "completed",
+        "failed"
+      ],
+      "default": "pending",
+      "description": "Video generation status"
+    },
+    "video_url": {
+      "type": "string",
+      "description": "URL of the generated video"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "description": "Video thumbnail URL"
+    },
+    "duration": {
+      "type": "number",
+      "description": "Video duration in seconds"
+    },
+    "error_message": {
+      "type": "string",
+      "description": "Error message if generation failed"
+    },
+    "settings": {
+      "type": "object",
+      "description": "Generation settings used"
+    }
+  },
+  "required": [
+    "task_id",
+    "model",
+    "prompt",
+    "status"
+  ]
+}
